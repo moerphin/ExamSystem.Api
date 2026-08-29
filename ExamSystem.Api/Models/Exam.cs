@@ -1,0 +1,27 @@
+namespace ExamSystem.Api.Models;
+
+public class Exam
+{
+    public int Id { get; set; }
+
+    public string Name { get; set; } = "";
+
+    // Tantárgy
+    public int SubjectId { get; set; }
+    public required Subject Subject { get; set; }
+
+    // OU (ahol a vizsga történik)
+    public int OrganizationUnitId { get; set; }
+    public required OrganizationUnit OrganizationUnit { get; set; }
+
+    // Ki hozta létre (teacher vagy admin)
+    public int CreatorId { get; set; }
+    public required User Creator { get; set; }
+
+    // Mikor van
+    public DateTime StartTime { get; set; }
+    public DateTime EndTime { get; set; }
+
+    // Aktív / inaktív
+    public bool IsActive { get; set; } = true;
+}
