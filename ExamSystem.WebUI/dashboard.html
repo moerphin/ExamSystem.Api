@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
     <title>ExamSystem - Vezérlőpult</title>
     <link href="lib/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
@@ -141,8 +142,8 @@
                         </div>
                         <div class="card-body">
                             <button class="btn btn-primary me-2" id="createUserBtn">Felhasználó hozzáadása</button>
-                            <button class="btn btn-secondary me-2" id="createOrgBtn">Szervezeti egység</button>
-                            <button class="btn btn-secondary" id="createSubjectBtn">Tantárgy</button>
+                            <button class="btn btn-secondary me-2" id="createOrgBtn"><span data-term="OrganizationUnitPlural">Osztályok</span></button>
+                            <button class="btn btn-secondary" id="createSubjectBtn"><span data-term="SubjectPlural">Tantárgyak</span></button>
                         </div>
                     </div>
                 </div>
@@ -200,14 +201,14 @@
 
             if (role === 'student') {
                 document.getElementById('studentDashboard').style.display = 'block';
-                document.getElementById('pageTitle').textContent = 'Diák vezérlőpult';
+                document.getElementById('pageTitle').textContent = `${t('Student')} vezérlőpult`;
                 document.getElementById('pageDescription').textContent = 'Tekintsd meg az elérhető vizsgákat és az elért eredményeket';
                 examsLink.style.display = 'block';
                 examsLink.href = 'student/exams.html';
                 loadStudentDashboard();
             } else if (role === 'teacher') {
                 document.getElementById('teacherDashboard').style.display = 'block';
-                document.getElementById('pageTitle').textContent = 'Tanári vezérlőpult';
+                document.getElementById('pageTitle').textContent = `${t('Teacher')} vezérlőpult`;
                 document.getElementById('pageDescription').textContent = 'Kezeld a vizsgákat, kérdéseket és értékeléseket';
                 examsLink.style.display = 'block';
                 examsLink.href = 'teacher.html';

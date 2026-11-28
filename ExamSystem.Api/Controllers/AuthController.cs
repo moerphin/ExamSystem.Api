@@ -4,6 +4,7 @@ using ExamSystem.Api.Models;
 using ExamSystem.Api.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace ExamSystem.Api.Controllers;
@@ -21,6 +22,7 @@ public class AuthController : ApiControllerBase
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("login")]
     [HttpPost("register-student")]
     public async Task<IActionResult> RegisterStudent(StudentRegisterDto dto)
     {
@@ -57,6 +59,7 @@ public class AuthController : ApiControllerBase
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("login")]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginDto dto, [FromServices] JwtService jwt)
     {

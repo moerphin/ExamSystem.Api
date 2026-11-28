@@ -156,10 +156,8 @@ public class ExamAttemptController : ApiControllerBase
         if (attempt.Status != AttemptStatus.InProgress)
             return ConflictMessage("A vizsga már be lett adva, a válasz nem módosítható.");
 
-        if (!attempt.Exam!.IsActive)
-            return BadRequest("A vizsga jelenleg nem aktív.");
-
-        var question = attempt.Exam.Questions.FirstOrDefault(q => q.Id == dto.QuestionId);
+        // Inaktiválás csak az új kitöltések indítását tiltja: a már elkezdett kitöltés menthető és beadható marad
+        var question = attempt.Exam!.Questions.FirstOrDefault(q => q.Id == dto.QuestionId);
         if (question == null)
             return BadRequest("A kérdés nem ehhez a vizsgához tartozik.");
 
@@ -368,8 +366,94 @@ public class ExamAttemptController : ApiControllerBase
     }
 
     // ---------------------------------------------------------
+    // EXPORT (tanár/admin): eredmények CSV-ben, Excelben közvetlenül megnyitható
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpGet("exam/{examId:int}/export")]
+    public async Task<IActionResult> ExportExamResults(int examId)
+    {
+        var exam = await _db.Exams.AsNoTracking()
+            .Include(e => e.Questions)
+            .FirstOrDefaultAsync(e => e.Id == examId);
+        if (exam == null)
+            return NotFound("Vizsga nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, exam))
+            return Forbidden("Nincs jogosultság ehhez a vizsgához.");
+
+        await FinalizeExpiredAttemptsAsync(_db.ExamAttempts.Where(a => a.ExamId == examId));
+
+        var attempts = await _db.ExamAttempts.AsNoTracking()
+            .Where(a => a.ExamId == examId)
+            .Include(a => a.Student)
+            .Include(a => a.Answers)
+            .OrderBy(a => a.Student!.Name)
+            .ToListAsync();
+
+        var questions = exam.Questions.OrderBy(q => q.Order).ThenBy(q => q.Id).ToList();
+        var studentLabel = await GetTermAsync("Student");
+
+        static string Cell(string? value)
+        {
+            value ??= "";
+            return value.IndexOfAny(new[] { ';', '"', '\n', '\r' }) >= 0
+                ? "\"" + value.Replace("\"", "\"\"") + "\""
+                : value;
+        }
+        static string Local(DateTime? utc) =>
+            utc.HasValue ? utc.Value.ToLocalTime().ToString("yyyy.MM.dd HH:mm") : "";
+        static string StatusText(string status) => status switch
+        {
+            AttemptStatus.InProgress => "Folyamatban",
+            AttemptStatus.Submitted => "Javításra vár",
+            AttemptStatus.Graded => "Értékelve",
+            _ => status
+        };
+
+        var sb = new System.Text.StringBuilder();
+        var header = new List<string> { studentLabel, "Email", "Állapot", "Kezdés", "Beadás", "Pontszám", "Maximum", "Százalék" };
+        header.AddRange(questions.Select((q, i) => $"{i + 1}. kérdés ({q.MaxPoints} p)"));
+        sb.AppendLine(string.Join(';', header.Select(Cell)));
+
+        foreach (var a in attempts)
+        {
+            var row = new List<string>
+            {
+                a.Student?.Name ?? "",
+                a.Student?.Email ?? "",
+                StatusText(a.Status),
+                Local(a.StartedAt),
+                Local(a.FinishedAt),
+                a.TotalScore?.ToString() ?? "",
+                a.MaxScore.ToString(),
+                a.TotalScore.HasValue && a.MaxScore > 0
+                    ? Math.Round(100.0 * a.TotalScore.Value / a.MaxScore, 1).ToString(System.Globalization.CultureInfo.GetCultureInfo("hu-HU"))
+                    : ""
+            };
+            row.AddRange(questions.Select(q =>
+                a.Answers.FirstOrDefault(ans => ans.QuestionId == q.Id)?.PointsAwarded?.ToString() ?? ""));
+            sb.AppendLine(string.Join(';', row.Select(Cell)));
+        }
+
+        // UTF-8 BOM, hogy az Excel helyesen ismerje fel az ékezeteket
+        var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        var safeName = string.Concat(exam.Name.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+        return File(bytes, "text/csv; charset=utf-8", $"{safeName}_eredmenyek.csv");
+    }
+
+    // ---------------------------------------------------------
     // Segédfüggvények
     // ---------------------------------------------------------
+    private async Task<string> GetTermAsync(string key)
+    {
+        var envValue = await _db.SystemSettings.AsNoTracking()
+            .Where(s => s.Key == TerminologyKeys.EnvironmentSettingKey).Select(s => s.Value).FirstOrDefaultAsync();
+        var env = int.TryParse(envValue, out var e) && TerminologyKeys.Environments.ContainsKey(e) ? e : 1;
+        return await _db.Terminologies.AsNoTracking()
+                   .Where(t => t.EnvId == env && t.Key == key).Select(t => t.Value).FirstOrDefaultAsync()
+               ?? TerminologyKeys.Defaults[env][key];
+    }
+
     private Task<ExamAttempt?> LoadAttemptWithDetailsAsync(int id) =>
         _db.ExamAttempts
             .Include(a => a.Exam!).ThenInclude(e => e.Questions)

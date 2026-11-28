@@ -112,6 +112,23 @@ public static class PermissionService
         return false;
     }
 
+    /// <summary>
+    /// Törlés: admin diákot és tanárt, superadmin bárkit (kivéve superadmint); saját magát senki.
+    /// (Hogy van-e a felhasználóhoz eredmény vagy vizsga, azt a controller ellenőrzi.)
+    /// </summary>
+    public static bool CanDeleteUser(string actorRole, int actorId, string targetRole, int targetId)
+    {
+        if (actorId == targetId) return false;
+
+        var actor = N(actorRole);
+        var target = N(targetRole);
+
+        if (target == Roles.SuperAdmin) return false;
+        if (actor == Roles.Admin) return target is Roles.Student or Roles.Teacher;
+        if (actor == Roles.SuperAdmin) return true;
+        return false;
+    }
+
     // ---------------------------------------------------------
     // Szervezeti egységek, tantárgyak
     // ---------------------------------------------------------

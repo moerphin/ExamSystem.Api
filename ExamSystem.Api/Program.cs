@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.RateLimiting;
 using ExamSystem.Api.Data;
 using ExamSystem.Api.Services;
 using ExamSystem.Api.Utils;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration.Memory;
@@ -13,6 +15,12 @@ using Microsoft.IdentityModel.Tokens;
 
 // Ékezetek és keretes üzenetek helyes megjelenítése a Windows-konzolon
 Console.OutputEncoding = Encoding.UTF8;
+
+// Elfelejtett superadmin-jelszó: ExamSystem.exe --reset-superadmin-password
+// (a kapcsolót kivesszük az argumentumok közül, mert érték nélkül a konfiguráció nem értelmezné)
+const string ResetSuperAdminFlag = "--reset-superadmin-password";
+var resetSuperAdmin = args.Any(a => a.Equals(ResetSuperAdminFlag, StringComparison.OrdinalIgnoreCase));
+args = args.Where(a => !a.Equals(ResetSuperAdminFlag, StringComparison.OrdinalIgnoreCase)).ToArray();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +37,7 @@ builder.Configuration.Sources.Insert(0, new MemoryConfigurationSource
         ["Jwt:Issuer"] = "ExamSystem",
         ["Jwt:Audience"] = "ExamSystemUsers",
         ["Seed:DemoData"] = "false",
+        ["RateLimit:LoginPerMinute"] = "10",
         ["Logging:LogLevel:Default"] = "Information",
         ["Logging:LogLevel:Microsoft.AspNetCore"] = "Warning",
         ["Logging:LogLevel:Microsoft.EntityFrameworkCore"] = "Warning",
@@ -149,6 +158,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
+// ---------------------------------------------------------
+// Kéréskorlát a belépésre és a regisztrációra (jelszópróbálgatás ellen), IP-címenként
+// ---------------------------------------------------------
+var loginPerMinute = Math.Max(1, builder.Configuration.GetValue("RateLimit:LoginPerMinute", 10));
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "ismeretlen",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = loginPerMinute,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+        await context.HttpContext.Response.WriteAsync("Túl sok próbálkozás. Várj egy percet, majd próbáld újra.", token);
+    };
+});
+
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<AccessService>();
 
@@ -192,6 +223,7 @@ app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = webUi });
 app.UseStaticFiles(new StaticFileOptions { FileProvider = webUi });
 
 app.UseCors("Frontend");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -207,6 +239,13 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
     DbSeeder.Seed(db, app.Configuration, app.Environment, app.Logger);
+
+    if (resetSuperAdmin)
+    {
+        // Csak a jelszót állítjuk vissza, a szerver nem indul el
+        DbSeeder.ResetSuperAdminPassword(db, app.Configuration);
+        return;
+    }
 }
 
 // Hordozható módban (Production) induláskor kiírjuk a címet és megnyitjuk a böngészőt

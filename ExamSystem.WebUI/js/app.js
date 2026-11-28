@@ -57,6 +57,81 @@ function handleError(error, defaultMessage = 'Hiba történt') {
     showAlert((error && error.message) || defaultMessage, 'danger');
 }
 
+// ---------------------------------------------------------
+// Megnevezések (iskolai / vállalati) – a superadmin állítja, minden felületre hat.
+// A legutóbbi értékek a localStorage-ban vannak (azonnal használhatók a rendereléskor);
+// betöltéskor frissítjük a szerverről, és ha változtak, az oldal egyszer újratölt.
+// ---------------------------------------------------------
+const DEFAULT_TERMS = {
+    Subject: 'Tantárgy', SubjectPlural: 'Tantárgyak',
+    OrganizationUnit: 'Osztály', OrganizationUnitPlural: 'Osztályok',
+    Teacher: 'Tanár', TeacherPlural: 'Tanárok',
+    Student: 'Diák', StudentPlural: 'Diákok'
+};
+
+function getTerms() {
+    try {
+        return { ...DEFAULT_TERMS, ...JSON.parse(localStorage.getItem('terms') || '{}') };
+    } catch {
+        return { ...DEFAULT_TERMS };
+    }
+}
+
+// t('Subject') → „Tantárgy”, t('Subject', true) → „tantárgy” (mondat közepére)
+function t(key, lower = false) {
+    const value = getTerms()[key] || key;
+    return lower ? value.charAt(0).toLocaleLowerCase('hu-HU') + value.slice(1) : value;
+}
+
+// <span data-term="Subject"></span>, kisbetűs: <span data-term="Subject" data-term-lower></span>
+function applyTerms(root = document) {
+    root.querySelectorAll('[data-term]').forEach(el => {
+        el.textContent = t(el.dataset.term, el.hasAttribute('data-term-lower'));
+    });
+    root.querySelectorAll('[data-term-placeholder]').forEach(el => {
+        el.placeholder = el.dataset.termPlaceholder.replace(/\{(\w+)(!)?\}/g, (_, key, low) => t(key, !!low));
+    });
+}
+
+async function refreshTerms() {
+    try {
+        const response = await settingsApi.terminology();
+        const fresh = JSON.stringify(response.terms);
+        if (fresh !== localStorage.getItem('terms')) {
+            const hadCache = localStorage.getItem('terms') !== null;
+            localStorage.setItem('terms', fresh);
+            const changed = JSON.stringify({ ...DEFAULT_TERMS, ...response.terms }) !== JSON.stringify(DEFAULT_TERMS);
+            // csak akkor töltünk újra, ha a már kirajzolt szövegek ténylegesen mások lettek
+            if (hadCache || changed) location.reload();
+        }
+    } catch {
+        // a szerver nem elérhető: maradnak a tárolt / alap megnevezések
+    }
+}
+
+// ---------------------------------------------------------
+// Lapozó: renderPager(elem, { totalCount, page, pageSize }, oldal => betöltés(oldal))
+// ---------------------------------------------------------
+function renderPager(container, { totalCount, page, pageSize }, onPage) {
+    const pages = Math.max(1, Math.ceil(totalCount / pageSize));
+    const from = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
+    const to = Math.min(totalCount, page * pageSize);
+
+    const nav = document.createElement('div');
+    nav.className = 'd-flex justify-content-between align-items-center mt-2';
+    nav.innerHTML = `
+        <small class="text-muted">${from}–${to} / ${totalCount}</small>
+        <div class="btn-group btn-group-sm">
+            <button type="button" class="btn btn-outline-secondary" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>‹ Előző</button>
+            <span class="btn btn-outline-secondary disabled">${page} / ${pages}</span>
+            <button type="button" class="btn btn-outline-secondary" data-page="${page + 1}" ${page >= pages ? 'disabled' : ''}>Következő ›</button>
+        </div>
+    `;
+    nav.querySelectorAll('button[data-page]').forEach(btn =>
+        btn.addEventListener('click', () => onPage(parseInt(btn.dataset.page))));
+    container.appendChild(nav);
+}
+
 // Navbar update
 function updateNavbar() {
     const user = getCurrentUser();
@@ -68,5 +143,7 @@ function updateNavbar() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    applyTerms();
     updateNavbar();
+    refreshTerms();
 });

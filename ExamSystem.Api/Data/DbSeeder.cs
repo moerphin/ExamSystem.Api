@@ -31,17 +31,16 @@ public static class DbSeeder
             });
         }
 
-        if (!db.Terminologies.Any())
+        // Hiányzó megnevezések pótlása (meglévő adatbázisnál is, pl. az új többes számú kulcsok)
+        var existing = db.Terminologies.Select(t => new { t.EnvId, t.Key }).ToList()
+            .Select(t => (t.EnvId, t.Key)).ToHashSet();
+        foreach (var (envId, terms) in TerminologyKeys.Defaults)
         {
-            db.Terminologies.AddRange(
-                new Terminology { EnvId = 1, Key = "Subject", Value = "Tantárgy" },
-                new Terminology { EnvId = 1, Key = "OrganizationUnit", Value = "Osztály" },
-                new Terminology { EnvId = 1, Key = "Teacher", Value = "Tanár" },
-                new Terminology { EnvId = 1, Key = "Student", Value = "Diák" },
-                new Terminology { EnvId = 2, Key = "Subject", Value = "Témakör" },
-                new Terminology { EnvId = 2, Key = "OrganizationUnit", Value = "Részleg" },
-                new Terminology { EnvId = 2, Key = "Teacher", Value = "Oktató" },
-                new Terminology { EnvId = 2, Key = "Student", Value = "Tanuló" });
+            foreach (var (key, value) in terms)
+            {
+                if (!existing.Contains((envId, key)))
+                    db.Terminologies.Add(new Terminology { EnvId = envId, Key = key, Value = value });
+            }
         }
 
         db.SaveChanges();
@@ -60,19 +59,9 @@ public static class DbSeeder
 
         if (string.IsNullOrWhiteSpace(password))
         {
-            // Könnyen begépelhető, félreolvasható karakterek (0/O, 1/l/I) nélkül
-            const string alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-            password = RandomNumberGenerator.GetString(alphabet, 14);
-
+            password = GeneratePassword();
             logger.LogWarning("Superadmin létrehozva ({Email}) generált jelszóval – első belépés után változtasd meg!", email);
-            Console.WriteLine();
-            Console.WriteLine("  ╔══════════════════════════════════════════════════════════╗");
-            Console.WriteLine("  ║  ELSŐ INDÍTÁS – superadmin fiók létrehozva               ║");
-            Console.WriteLine($"  ║  Email:  {email,-48}║");
-            Console.WriteLine($"  ║  Jelszó: {password,-48}║");
-            Console.WriteLine("  ║  Jegyezd fel! Belépés után a jelszót megváltoztathatod.  ║");
-            Console.WriteLine("  ╚══════════════════════════════════════════════════════════╝");
-            Console.WriteLine();
+            PrintPasswordBox("ELSŐ INDÍTÁS – superadmin fiók létrehozva", email, password);
         }
 
         db.Users.Add(new User
@@ -84,6 +73,47 @@ public static class DbSeeder
             PasswordHash = PasswordHelper.HashPassword(password)
         });
         db.SaveChanges();
+    }
+
+    /// <summary>
+    /// Elfelejtett superadmin-jelszó visszaállítása (ExamSystem.exe --reset-superadmin-password).
+    /// Csak az futtathatja, aki hozzáfér a géphez és az adatfájlokhoz. A fiókot újra aktiválja.
+    /// </summary>
+    public static bool ResetSuperAdminPassword(AppDbContext db, IConfiguration config)
+    {
+        var superAdmin = db.Users.OrderBy(u => u.Id).FirstOrDefault(u => u.Role == Roles.SuperAdmin);
+        if (superAdmin == null)
+        {
+            Console.WriteLine("Nincs superadmin fiók az adatbázisban.");
+            return false;
+        }
+
+        var password = config["Seed:SuperAdminPassword"];
+        if (string.IsNullOrWhiteSpace(password))
+            password = GeneratePassword();
+
+        superAdmin.PasswordHash = PasswordHelper.HashPassword(password);
+        superAdmin.IsActive = true;
+        db.SaveChanges();
+
+        PrintPasswordBox("Superadmin jelszó visszaállítva", superAdmin.Email, password);
+        return true;
+    }
+
+    /// <summary>Könnyen begépelhető jelszó, félreolvasható karakterek (0/O, 1/l/I) nélkül.</summary>
+    private static string GeneratePassword() =>
+        RandomNumberGenerator.GetString("abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", 14);
+
+    private static void PrintPasswordBox(string title, string email, string password)
+    {
+        Console.WriteLine();
+        Console.WriteLine("  ╔══════════════════════════════════════════════════════════╗");
+        Console.WriteLine($"  ║  {title,-56}║");
+        Console.WriteLine($"  ║  Email:  {email,-48}║");
+        Console.WriteLine($"  ║  Jelszó: {password,-48}║");
+        Console.WriteLine("  ║  Jegyezd fel! Belépés után a jelszót megváltoztathatod.  ║");
+        Console.WriteLine("  ╚══════════════════════════════════════════════════════════╝");
+        Console.WriteLine();
     }
 
     private static void SeedDemoData(AppDbContext db, string demoPassword)

@@ -23,6 +23,9 @@ public abstract class ApiTestBase : IDisposable
 
     protected static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
+    /// <summary>Belépési kéréskorlát a tesztben (percenként).</summary>
+    protected virtual int LoginRateLimit => 100_000;
+
     protected ApiTestBase()
     {
         _dbPath = Path.Combine(Path.GetTempPath(), $"examsystem-test-{Guid.NewGuid():N}.db");
@@ -34,6 +37,8 @@ public abstract class ApiTestBase : IDisposable
             builder.UseSetting("Jwt:Key", "integration-test-key-that-is-long-enough-1234567890");
             builder.UseSetting("Seed:DemoData", "true");
             builder.UseSetting("Seed:DemoPassword", Password);
+            // a tesztek sokszor jelentkeznek be; a korlátot külön teszt ellenőrzi
+            builder.UseSetting("RateLimit:LoginPerMinute", LoginRateLimit.ToString());
         });
     }
 

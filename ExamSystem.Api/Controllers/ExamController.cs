@@ -95,6 +95,8 @@ public class ExamController : ApiControllerBase
         var exams = await _db.Exams
             .AsNoTracking()
             .Where(e => e.IsActive &&
+                        e.OrganizationUnit!.IsActive &&
+                        e.Subject!.IsActive &&
                         e.EndTime >= now &&
                         e.OrganizationUnitId == student.PrimaryOrganizationUnitId &&
                         student.SubjectIds.Contains(e.SubjectId))

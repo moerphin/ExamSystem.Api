@@ -1,0 +1,182 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using ExamSystem.Api.Data;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ExamSystem.Tests;
+
+/// <summary>Megnevezések, export, törlés, keresés, inaktiválás, jelszó-visszaállítás.</summary>
+public class FeatureTests : ApiTestBase
+{
+    [Fact]
+    public async Task Superadmin_switches_terminology_for_everyone()
+    {
+        var anon = Anonymous();
+        var school = await ReadJsonAsync(await anon.GetAsync("/api/settings/terminology"));
+        Assert.Equal(1, school.GetProperty("environment").GetInt32());
+        Assert.Equal("Osztály", school.GetProperty("terms").GetProperty("OrganizationUnit").GetString());
+        Assert.Equal("Diákok", school.GetProperty("terms").GetProperty("StudentPlural").GetString());
+
+        var sa = await LoginAsync(SuperAdminEmail);
+        await ReadJsonAsync(await sa.PutAsJsonAsync("/api/settings/environment", new { environment = 2 }));
+
+        var company = await ReadJsonAsync(await anon.GetAsync("/api/settings/terminology"));
+        Assert.Equal("Részleg", company.GetProperty("terms").GetProperty("OrganizationUnit").GetString());
+        Assert.Equal("Oktató", company.GetProperty("terms").GetProperty("Teacher").GetString());
+
+        // egyedi megnevezés
+        await ReadJsonAsync(await sa.PutAsJsonAsync("/api/settings/terminology", new { envId = 2, key = "Student", value = "Résztvevő" }));
+        var custom = await ReadJsonAsync(await anon.GetAsync("/api/settings/terminology"));
+        Assert.Equal("Résztvevő", custom.GetProperty("terms").GetProperty("Student").GetString());
+    }
+
+    [Fact]
+    public async Task Only_superadmin_can_change_terminology()
+    {
+        await CreateUserAsync("admin", "admin3@system.local");
+        var admin = await LoginAsync("admin3@system.local");
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await admin.PutAsJsonAsync("/api/settings/environment", new { environment = 2 })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await admin.PutAsJsonAsync("/api/settings/terminology", new { envId = 1, key = "Student", value = "X" })).StatusCode);
+
+        var sa = await LoginAsync(SuperAdminEmail);
+        Assert.Equal(HttpStatusCode.BadRequest, (await sa.PutAsJsonAsync("/api/settings/terminology", new { envId = 1, key = "Nemletezo", value = "X" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Inactive_class_or_subject_hides_exam_from_students()
+    {
+        var student = await LoginAsync(StudentEmail);
+        Assert.Equal(1, (await ReadJsonAsync(await student.GetAsync("/api/exam/available"))).GetArrayLength());
+
+        var sa = await LoginAsync(SuperAdminEmail);
+        await ReadJsonAsync(await sa.PostAsJsonAsync("/api/subject/change-active", new { id = 1, isActive = false }));
+
+        Assert.Equal(0, (await ReadJsonAsync(await student.GetAsync("/api/exam/available"))).GetArrayLength());
+        Assert.Equal(HttpStatusCode.Forbidden, (await student.PostAsJsonAsync("/api/examattempt/start", new { examId = DemoExamId })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Deactivating_a_running_exam_still_lets_started_students_save_and_submit()
+    {
+        var student = await LoginAsync(StudentEmail);
+        var attemptId = (await ReadJsonAsync(await student.PostAsJsonAsync("/api/examattempt/start", new { examId = DemoExamId })))
+            .GetProperty("id").GetInt32();
+
+        var teacher = await LoginAsync(TeacherEmail);
+        await ReadJsonAsync(await teacher.PostAsJsonAsync("/api/exam/change-active", new { id = DemoExamId, isActive = false }));
+
+        var questions = await ReadJsonAsync(await student.GetAsync($"/api/question/exam/{DemoExamId}"));
+        var questionId = questions.GetProperty("items")[0].GetProperty("id").GetInt32();
+
+        await ReadJsonAsync(await student.PostAsJsonAsync("/api/examattempt/submit-answer",
+            new { examAttemptId = attemptId, questionId, responseText = "4" }));
+        await ReadJsonAsync(await student.PostAsJsonAsync("/api/examattempt/submit", new { examAttemptId = attemptId }));
+    }
+
+    [Fact]
+    public async Task Results_export_is_excel_friendly_csv()
+    {
+        var student = await LoginAsync(StudentEmail);
+        var attemptId = (await ReadJsonAsync(await student.PostAsJsonAsync("/api/examattempt/start", new { examId = DemoExamId })))
+            .GetProperty("id").GetInt32();
+        await ReadJsonAsync(await student.PostAsJsonAsync("/api/examattempt/submit", new { examAttemptId = attemptId }));
+
+        var teacher = await LoginAsync(TeacherEmail);
+        var response = await teacher.GetAsync($"/api/examattempt/exam/{DemoExamId}/export");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/csv", response.Content.Headers.ContentType?.MediaType);
+
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, bytes.Take(3).ToArray()); // UTF-8 BOM
+
+        var lines = System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3)
+            .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(2, lines.Length);
+        Assert.StartsWith("Diák;Email;Állapot", lines[0]);
+        Assert.Contains("1. kérdés (1 p)", lines[0]);
+        Assert.StartsWith("Kis Pista;student@system.local;", lines[1]);
+
+        await CreateUserAsync("teacher", "outsider2@system.local");
+        var outsider = await LoginAsync("outsider2@system.local");
+        Assert.Equal(HttpStatusCode.Forbidden, (await outsider.GetAsync($"/api/examattempt/exam/{DemoExamId}/export")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Users_without_history_can_be_deleted_others_must_be_disabled()
+    {
+        var sa = await LoginAsync(SuperAdminEmail);
+        var freshId = await CreateUserAsync("student", "fresh@system.local");
+        await ReadJsonAsync(await sa.DeleteAsync($"/api/user/{freshId}"));
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await Anonymous().PostAsJsonAsync("/api/auth/login", new { email = "fresh@system.local", password = Password })).StatusCode);
+
+        // a demo tanár hozta létre a vizsgát → nem törölhető
+        var users = await ReadJsonAsync(await sa.GetAsync("/api/user/list?role=teacher"));
+        var teacherId = users.GetProperty("items")[0].GetProperty("id").GetInt32();
+        Assert.Equal(HttpStatusCode.Conflict, (await sa.DeleteAsync($"/api/user/{teacherId}")).StatusCode);
+
+        // admin nem törölhet admint, senki önmagát
+        var adminId = await CreateUserAsync("admin", "admin4@system.local");
+        var otherAdminId = await CreateUserAsync("admin", "admin5@system.local");
+        var admin = await LoginAsync("admin4@system.local");
+        Assert.Equal(HttpStatusCode.Forbidden, (await admin.DeleteAsync($"/api/user/{otherAdminId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await admin.DeleteAsync($"/api/user/{adminId}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task User_list_supports_search_and_paging()
+    {
+        for (var i = 0; i < 25; i++)
+            await CreateUserAsync("student", $"bulk{i:00}@system.local");
+
+        var sa = await LoginAsync(SuperAdminEmail);
+        var page2 = await ReadJsonAsync(await sa.GetAsync("/api/user/list?role=student&page=2&pageSize=20"));
+        Assert.Equal(26, page2.GetProperty("totalCount").GetInt32());
+        Assert.Equal(6, page2.GetProperty("items").GetArrayLength());
+
+        var search = await ReadJsonAsync(await sa.GetAsync("/api/user/list?q=bulk07"));
+        Assert.Equal(1, search.GetProperty("totalCount").GetInt32());
+
+        var byName = await ReadJsonAsync(await sa.GetAsync("/api/user/list?q=kis%20pista"));
+        Assert.Equal(1, byName.GetProperty("totalCount").GetInt32());
+    }
+
+    [Fact]
+    public async Task Forgotten_superadmin_password_can_be_reset_offline()
+    {
+        await LoginAsync(SuperAdminEmail); // az alkalmazás elindul, az adatbázis létrejön
+
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Seed:SuperAdminPassword"] = "UjJelszo2026" })
+            .Build();
+
+        Assert.True(DbSeeder.ResetSuperAdminPassword(db, config));
+
+        await LoginAsync(SuperAdminEmail, "UjJelszo2026");
+        var old = await Anonymous().PostAsJsonAsync("/api/auth/login", new { email = SuperAdminEmail, password = Password });
+        Assert.Equal(HttpStatusCode.Unauthorized, old.StatusCode);
+    }
+}
+
+/// <summary>Belépési kéréskorlát (alacsony limittel).</summary>
+public class RateLimitTests : ApiTestBase
+{
+    protected override int LoginRateLimit => 3;
+
+    [Fact]
+    public async Task Too_many_login_attempts_are_rejected()
+    {
+        var anon = Anonymous();
+        var codes = new List<HttpStatusCode>();
+        for (var i = 0; i < 5; i++)
+            codes.Add((await anon.PostAsJsonAsync("/api/auth/login", new { email = SuperAdminEmail, password = "rossz" })).StatusCode);
+
+        Assert.Equal(new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized,
+                             HttpStatusCode.TooManyRequests, HttpStatusCode.TooManyRequests }, codes);
+    }
+}

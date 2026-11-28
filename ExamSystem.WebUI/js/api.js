@@ -89,8 +89,11 @@ const authApi = {
 const userApi = {
     me: () => apiCall('/user/me'),
 
+    // filters: { q, ouId, subjectId, active }
     list: (role, page = 1, pageSize = 20, filters = {}) =>
         apiCall(`/user/list${qs({ role, page, pageSize, ...filters })}`),
+
+    delete: (userId) => apiCall(`/user/${userId}`, 'DELETE'),
 
     createTeacher: (name, email, password, organizationUnitIds = [], subjectIds = []) =>
         apiCall('/user/create-teacher', 'POST', { name, email, password, organizationUnitIds, subjectIds }),
@@ -197,5 +200,36 @@ const examAttemptApi = {
         apiCall(`/examattempt/exam/${examId}/attempts${qs({ status, studentId, page, pageSize })}`),
 
     gradeAnswer: (answerId, points, notes) =>
-        apiCall('/examattempt/grade-answer', 'POST', { answerId, points, notes })
+        apiCall('/examattempt/grade-answer', 'POST', { answerId, points, notes }),
+
+    // Eredmények letöltése CSV-ben (a token miatt fetch + blob, nem sima link)
+    exportResults: async (examId) => {
+        const response = await fetch(`${API_BASE_URL}/examattempt/exam/${examId}/export`, {
+            headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        });
+        if (!response.ok) {
+            throw new Error(extractErrorMessage(await response.text(), response.status));
+        }
+        const disposition = response.headers.get('content-disposition') || '';
+        const utf8Name = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+        const plainName = /filename="?([^";]+)"?/i.exec(disposition);
+        const fileName = utf8Name ? decodeURIComponent(utf8Name[1]) : plainName ? plainName[1] : `eredmenyek_${examId}.csv`;
+
+        const url = URL.createObjectURL(await response.blob());
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+};
+
+// Rendszerbeállítások (megnevezések)
+const settingsApi = {
+    terminology: () => apiCall('/settings/terminology', 'GET', null, false),
+    allTerminology: () => apiCall('/settings/terminology/all'),
+    setEnvironment: (environment) => apiCall('/settings/environment', 'PUT', { environment }),
+    setTerm: (envId, key, value) => apiCall('/settings/terminology', 'PUT', { envId, key, value })
 };

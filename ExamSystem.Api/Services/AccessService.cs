@@ -106,6 +106,7 @@ public class AccessService
             u.Role == Roles.Student &&
             u.IsActive &&
             u.PrimaryOrganizationUnitId == exam.OrganizationUnitId &&
-            u.Subjects.Any(s => s.Id == exam.SubjectId));
+            u.PrimaryOrganizationUnit!.IsActive &&
+            u.Subjects.Any(s => s.Id == exam.SubjectId && s.IsActive));
     }
 }

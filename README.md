@@ -33,6 +33,10 @@ Parancssori kapcsolók (opcionálisak):
 | `--Seed:DemoData=true` | Demo adatok (osztályok, tantárgyak, tanár, diák, vizsga; jelszó: `passw0rd`) – **csak üres adatbázisnál** |
 | `--Seed:SuperAdminPassword=...` | Saját superadmin-jelszó az első indításhoz |
 | `--DataDirectory=D:\ExamData` | Az adatok máshol legyenek |
+| `--reset-superadmin-password` | Elfelejtett superadmin-jelszó visszaállítása (új jelszót ír ki, majd kilép) |
+| `--RateLimit:LoginPerMinute=10` | Belépési próbálkozások száma percenként, gépenként |
+
+A superadmin az Admin oldal **Beállítások** menüjében válthat iskolai és vállalati megnevezések között (pl. „Osztály” / „Részleg”, „Tanár” / „Oktató”); ez minden felületre hat.
 
 Ugyanezek az exe mellé tett `ExamSystem.settings.json` fájlban is megadhatók, pl. `{ "OpenBrowser": false, "urls": "http://0.0.0.0:5293" }`.
 

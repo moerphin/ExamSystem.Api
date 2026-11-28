@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
     <title>ExamSystem - Vizsgák kezelése</title>
     <link href="lib/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
@@ -57,8 +58,9 @@
             <div class="col-md-12">
                 <div class="card">
                     <div class="card-header">
-                        <h5>Diákjaim</h5>
-                        <small class="text-muted">A saját egységeidbe tartozó, illetve a még be nem sorolt (újonnan regisztrált) diákok</small>
+                        <h5>Saját <span data-term="StudentPlural" data-term-lower>diákok</span></h5>
+                        <small class="text-muted">A saját <span data-term="OrganizationUnitPlural" data-term-lower>osztályok</span> tagjai, illetve a még be nem sorolt (újonnan regisztrált) <span data-term="StudentPlural" data-term-lower>diákok</span></small>
+                        <input type="search" class="form-control form-control-sm mt-2" id="studentSearch" placeholder="Keresés névre vagy e-mailre…">
                     </div>
                     <div class="card-body" id="studentsList">
                         <div class="spinner-border"></div>
@@ -84,11 +86,11 @@
                             <input type="text" class="form-control" id="examName" maxlength="200" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="examSubject">Tantárgy</label>
+                            <label class="form-label" for="examSubject"><span data-term="Subject">Tantárgy</span></label>
                             <select class="form-select" id="examSubject" required></select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="examOrganization">Szervezeti egység</label>
+                            <label class="form-label" for="examOrganization"><span data-term="OrganizationUnit">Osztály</span></label>
                             <select class="form-select" id="examOrganization" required></select>
                         </div>
                         <div class="mb-3">
@@ -121,19 +123,19 @@
                 <div class="modal-body">
                     <input type="hidden" id="assignStudentId">
                     <div class="mb-3">
-                        <label class="form-label" for="assignOu">Szervezeti egység</label>
+                        <label class="form-label" for="assignOu"><span data-term="OrganizationUnit">Osztály</span></label>
                         <div class="input-group">
                             <select class="form-select" id="assignOu"></select>
                             <button class="btn btn-outline-primary" type="button" id="assignOuBtn">Besorol</button>
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="assignSubject">Tantárgy</label>
+                        <label class="form-label" for="assignSubject"><span data-term="Subject">Tantárgy</span></label>
                         <div class="input-group">
                             <select class="form-select" id="assignSubject"></select>
                             <button class="btn btn-outline-primary" type="button" id="assignSubjectBtn">Hozzárendel</button>
                         </div>
-                        <small class="text-muted">Előbb sorold be a diákot, utána rendelhetsz hozzá tantárgyat.</small>
+                        <small class="text-muted">Előbb a(z) <span data-term="OrganizationUnit" data-term-lower>osztály</span> legyen beállítva, utána rendelhető hozzá <span data-term="Subject" data-term-lower>tantárgy</span>.</small>
                     </div>
                 </div>
             </div>
@@ -188,7 +190,7 @@
                 fillSelect(document.getElementById('examOrganization'), myOrganizations, '- Válassz -');
 
                 if (isTeacher && (myOrganizations.length === 0 || mySubjects.length === 0)) {
-                    showAlert('Még nincs hozzád rendelve szervezeti egység vagy tantárgy – kérd meg az admint.', 'warning');
+                    showAlert(`Még nincs hozzád rendelve ${t('OrganizationUnit', true)} vagy ${t('Subject', true)} – kérd meg az admint.`, 'warning');
                 }
             } catch (error) {
                 handleError(error);
@@ -198,10 +200,12 @@
         // ---------------- Exams ----------------
         let examsById = {};
 
+        let examsPage = 1;
+
         async function loadExams() {
             const list = document.getElementById('examsList');
             try {
-                const response = await examApi.list(null, null, null, 1, 100);
+                const response = await examApi.list(null, null, null, examsPage, 10);
                 examsById = Object.fromEntries(response.items.map(e => [e.id, e]));
 
                 if (response.items.length === 0) {
@@ -239,6 +243,7 @@
                         </div>
                     </div>
                 `).join('');
+                renderPager(list, response, (page) => { examsPage = page; loadExams(); });
             } catch (error) {
                 list.innerHTML = '';
                 handleError(error);
@@ -338,21 +343,33 @@
 
         // ---------------- Students ----------------
         let studentsById = {};
+        const studentsState = { page: 1, q: '' };
+        let studentSearchTimer = null;
+
+        document.getElementById('studentSearch').addEventListener('input', (e) => {
+            clearTimeout(studentSearchTimer);
+            studentSearchTimer = setTimeout(() => {
+                studentsState.q = e.target.value.trim();
+                studentsState.page = 1;
+                loadStudents();
+            }, 300);
+        });
 
         async function loadStudents() {
             const list = document.getElementById('studentsList');
             try {
-                const response = await userApi.list('student', 1, 100);
+                const response = await userApi.list('student', studentsState.page, 20, { q: studentsState.q });
                 studentsById = Object.fromEntries(response.items.map(s => [s.id, s]));
 
                 if (response.items.length === 0) {
-                    list.innerHTML = '<p class="text-muted">Nincsenek diákok.</p>';
+                    list.innerHTML = studentsState.q ? '<p class="text-muted">Nincs találat.</p>'
+                        : `<p class="text-muted">Nincsenek ${escapeHtml(t('StudentPlural', true))}.</p>`;
                     return;
                 }
 
                 list.innerHTML = `
                     <table class="table table-sm align-middle">
-                        <thead><tr><th>Név</th><th>Email</th><th>Egység</th><th>Tantárgyak</th><th>Állapot</th><th></th></tr></thead>
+                        <thead><tr><th>Név</th><th>Email</th><th>${escapeHtml(t('OrganizationUnit'))}</th><th>${escapeHtml(t('SubjectPlural'))}</th><th>Állapot</th><th></th></tr></thead>
                         <tbody>
                             ${response.items.map(s => `
                                 <tr>
@@ -362,6 +379,7 @@
                                     <td>${escapeHtml(s.subjects.map(x => x.name).join(', ')) || '<span class="text-muted">-</span>'}</td>
                                     <td>${s.isActive ? '<span class="text-success">✓ aktív</span>' : '<span class="text-danger">✗ inaktív</span>'}</td>
                                     <td class="text-end text-nowrap">
+                                        <button class="btn btn-sm btn-outline-secondary" data-action="rename" data-id="${Number(s.id)}">Név</button>
                                         <button class="btn btn-sm btn-outline-primary" data-action="assign" data-id="${Number(s.id)}">Besorolás</button>
                                         ${s.primaryOU
                                             ? `<button class="btn btn-sm ${s.isActive ? 'btn-outline-danger' : 'btn-success'}" data-action="toggle" data-id="${Number(s.id)}">${s.isActive ? 'Tiltás' : 'Aktiválás'}</button>`
@@ -372,6 +390,7 @@
                         </tbody>
                     </table>
                 `;
+                renderPager(list, response, (page) => { studentsState.page = page; loadStudents(); });
             } catch (error) {
                 list.innerHTML = '';
                 handleError(error);
@@ -398,6 +417,16 @@
                 } catch (error) {
                     handleError(error);
                 }
+            } else if (btn.dataset.action === 'rename') {
+                const newName = prompt('Új név:', student.name);
+                if (newName === null || newName.trim() === '' || newName.trim() === student.name) return;
+                try {
+                    await userApi.changeName(student.id, newName.trim());
+                    showAlert('Név módosítva.', 'success');
+                    await loadStudents();
+                } catch (error) {
+                    handleError(error);
+                }
             }
         });
 
@@ -406,7 +435,7 @@
                 await userApi.assignOrganization(
                     parseInt(document.getElementById('assignStudentId').value),
                     parseInt(document.getElementById('assignOu').value));
-                showAlert('Diák besorolva.', 'success');
+                showAlert(`${t('Student')} besorolva.`, 'success');
                 await loadStudents();
             } catch (error) {
                 handleError(error);
@@ -418,7 +447,7 @@
                 await userApi.assignSubject(
                     parseInt(document.getElementById('assignStudentId').value),
                     parseInt(document.getElementById('assignSubject').value));
-                showAlert('Tantárgy hozzárendelve.', 'success');
+                showAlert(`${t('Subject')} hozzárendelve.`, 'success');
                 await loadStudents();
             } catch (error) {
                 handleError(error);

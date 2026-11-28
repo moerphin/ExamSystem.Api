@@ -310,6 +310,36 @@ public class UserController : ApiControllerBase
     }
 
     // ---------------------------------------------------------
+    // TÖRLÉS – csak eredmény és vizsga nélküli felhasználó (különben tiltani kell)
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Admins)]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteUser(int id)
+    {
+        var target = await _db.Users
+            .Include(u => u.OrganizationUnits)
+            .Include(u => u.Subjects)
+            .FirstOrDefaultAsync(u => u.Id == id);
+        if (target == null) return NotFound("Felhasználó nem található.");
+
+        if (!PermissionService.CanDeleteUser(ActorRole, ActorId, target.Role, target.Id))
+            return Forbidden("Nincs jogosultság a felhasználó törléséhez.");
+
+        if (await _db.ExamAttempts.AnyAsync(a => a.StudentId == id))
+            return ConflictMessage("A felhasználónak vannak vizsgaeredményei, ezért nem törölhető (az eredmények elvesznének). Tiltsd le helyette.");
+
+        if (await _db.Exams.AnyAsync(e => e.CreatorId == id))
+            return ConflictMessage("A felhasználó vizsgákat hozott létre, ezért nem törölhető. Tiltsd le helyette.");
+
+        target.OrganizationUnits.Clear();
+        target.Subjects.Clear();
+        _db.Users.Remove(target);
+        await _db.SaveChangesAsync();
+
+        return Ok(new { Message = "Felhasználó törölve.", Id = id });
+    }
+
+    // ---------------------------------------------------------
     // LISTÁZÁS
     // ---------------------------------------------------------
     [Authorize(Roles = Roles.Staff)]
@@ -319,6 +349,7 @@ public class UserController : ApiControllerBase
         int? ouId,
         int? subjectId,
         bool? active,
+        string? q = null,
         int page = 1,
         int pageSize = 20,
         string sort = "name")
@@ -351,6 +382,13 @@ public class UserController : ApiControllerBase
 
         if (active.HasValue)
             query = query.Where(u => u.IsActive == active.Value);
+
+        // Keresés névben vagy e-mailben
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var pattern = "%" + q.Trim().Replace("%", "").Replace("_", "") + "%";
+            query = query.Where(u => EF.Functions.Like(u.Name, pattern) || EF.Functions.Like(u.Email, pattern));
+        }
 
         query = sort.Trim().ToLowerInvariant() switch
         {

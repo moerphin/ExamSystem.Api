@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
     <title>ExamSystem - Vizsga megoldása</title>
     <link href="../lib/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
@@ -87,7 +88,7 @@
                     <h5>${escapeHtml(formatStatus(result.status))}</h5>
                     ${result.totalScore !== null && result.totalScore !== undefined
                         ? `<p class="mb-0">Eredmény: <strong>${Number(result.totalScore)}/${Number(result.maxScore)} pont</strong></p>`
-                        : '<p class="mb-0">A kifejtős válaszokat a tanár még értékeli. Az eredményt a vezérlőpulton látod majd.</p>'}
+                        : `<p class="mb-0">A kifejtős válaszokat a(z) ${escapeHtml(t('Teacher', true))} még értékeli. Az eredményt a vezérlőpulton látod majd.</p>`}
                 </div>
             `;
         }
@@ -210,10 +211,12 @@
                     submitExam(true);
                     return;
                 }
-                const h = Math.floor(remaining / 3600);
+                const d = Math.floor(remaining / 86400);
+                const h = Math.floor((remaining % 86400) / 3600);
                 const m = Math.floor((remaining % 3600) / 60);
                 const s = remaining % 60;
-                timerEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                const hms = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                timerEl.textContent = d > 0 ? `${d} nap ${hms}` : hms;
                 timerEl.classList.toggle('warning', remaining < 300 && remaining >= 60);
                 timerEl.classList.toggle('danger', remaining < 60);
             };

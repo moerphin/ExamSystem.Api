@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
     <title>ExamSystem - Admin Panel</title>
     <link href="lib/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
@@ -21,10 +22,13 @@
                         <a class="nav-link" href="#" data-section="users">Felhasználók</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#" data-section="organizations">Szervezeti egységek</a>
+                        <a class="nav-link" href="#" data-section="organizations"><span data-term="OrganizationUnitPlural">Osztályok</span></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#" data-section="subjects">Tantárgyak</a>
+                        <a class="nav-link" href="#" data-section="subjects"><span data-term="SubjectPlural">Tantárgyak</span></a>
+                    </li>
+                    <li class="nav-item" id="navSettings" style="display: none;">
+                        <a class="nav-link" href="#" data-section="settings">Beállítások</a>
                     </li>
                 </ul>
                 <button class="btn btn-sm btn-outline-danger ms-3" id="logoutBtn">Kijelentkezés</button>
@@ -39,14 +43,26 @@
     <div class="dashboard-container">
         <div class="dashboard-header">
             <h1>Admin Panel</h1>
-            <p>Kezeld a felhasználókat, szervezeti egységeket és tantárgyakat</p>
+            <p>Felhasználók, <span data-term="OrganizationUnitPlural" data-term-lower>osztályok</span> és <span data-term="SubjectPlural" data-term-lower>tantárgyak</span> kezelése</p>
         </div>
 
         <!-- Users Section -->
         <div id="usersSection" class="admin-section">
             <div class="row mb-4">
-                <div class="col-md-12">
+                <div class="col-md-3 mb-2">
                     <button class="btn btn-primary" id="addUserBtn">+ Új felhasználó</button>
+                </div>
+                <div class="col-md-5 mb-2">
+                    <input type="search" class="form-control" id="userSearch" placeholder="Keresés névre vagy e-mailre…">
+                </div>
+                <div class="col-md-4 mb-2">
+                    <select class="form-select" id="userRoleFilter">
+                        <option value="">Minden szerepkör</option>
+                        <option value="student" data-term="StudentPlural">Diákok</option>
+                        <option value="teacher" data-term="TeacherPlural">Tanárok</option>
+                        <option value="admin">Adminok</option>
+                        <option value="superadmin">Szuperadmin</option>
+                    </select>
                 </div>
             </div>
 
@@ -68,7 +84,7 @@
         <div id="organizationsSection" class="admin-section" style="display: none;">
             <div class="row mb-4">
                 <div class="col-md-12">
-                    <button class="btn btn-primary" id="addOrgBtn">+ Új szervezeti egység</button>
+                    <button class="btn btn-primary" id="addOrgBtn">+ Új <span data-term="OrganizationUnit" data-term-lower>osztály</span></button>
                 </div>
             </div>
 
@@ -76,7 +92,7 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <h5>Szervezeti egységek</h5>
+                            <h5><span data-term="OrganizationUnitPlural">Osztályok</span></h5>
                         </div>
                         <div class="card-body" id="orgsList">
                             <div class="spinner-border"></div>
@@ -90,7 +106,7 @@
         <div id="subjectsSection" class="admin-section" style="display: none;">
             <div class="row mb-4">
                 <div class="col-md-12">
-                    <button class="btn btn-primary" id="addSubjectBtn">+ Új tantárgy</button>
+                    <button class="btn btn-primary" id="addSubjectBtn">+ Új <span data-term="Subject" data-term-lower>tantárgy</span></button>
                 </div>
             </div>
 
@@ -98,12 +114,34 @@
                 <div class="col-md-12">
                     <div class="card">
                         <div class="card-header">
-                            <h5>Tantárgyak</h5>
+                            <h5><span data-term="SubjectPlural">Tantárgyak</span></h5>
                         </div>
                         <div class="card-body" id="subjectsList">
                             <div class="spinner-border"></div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section (csak superadmin) -->
+        <div id="settingsSection" class="admin-section" style="display: none;">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Környezet</h5>
+                    <small class="text-muted">Meghatározza, milyen megnevezéseket lát mindenki a felületen (pl. „Osztály” vagy „Részleg”).</small>
+                </div>
+                <div class="card-body" id="environmentChoice">
+                    <div class="spinner-border"></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h5>Megnevezések</h5>
+                    <small class="text-muted">A két környezet megnevezései egyenként is átírhatók.</small>
+                </div>
+                <div class="card-body" id="termsEditor">
+                    <div class="spinner-border"></div>
                 </div>
             </div>
         </div>
@@ -135,8 +173,8 @@
                             <label class="form-label">Szerepkör</label>
                             <select class="form-select" id="userRole" required>
                                 <option value="">- Válassz -</option>
-                                <option value="student">Hallgató</option>
-                                <option value="teacher">Tanár</option>
+                                <option value="student" data-term="Student">Diák</option>
+                                <option value="teacher" data-term="Teacher">Tanár</option>
                                 <option value="admin">Admin</option>
                             </select>
                         </div>
@@ -152,7 +190,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Szervezeti egység hozzáadása</h5>
+                    <h5 class="modal-title"><span data-term="OrganizationUnit">Osztály</span> hozzáadása</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -173,7 +211,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Tantárgy hozzáadása</h5>
+                    <h5 class="modal-title"><span data-term="Subject">Tantárgy</span> hozzáadása</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -210,8 +248,8 @@
                         <div class="mb-3">
                             <label class="form-label" for="editRole">Szerepkör</label>
                             <select class="form-select" id="editRole">
-                                <option value="student">Diák</option>
-                                <option value="teacher">Tanár</option>
+                                <option value="student" data-term="Student">Diák</option>
+                                <option value="teacher" data-term="Teacher">Tanár</option>
                                 <option value="admin">Admin</option>
                                 <option value="superadmin" disabled>Szuperadmin</option>
                             </select>
@@ -238,15 +276,15 @@
                 <div class="modal-body">
                     <input type="hidden" id="assignUserId">
                     <div class="mb-3">
-                        <label class="form-label" for="assignOu">Szervezeti egység</label>
+                        <label class="form-label" for="assignOu"><span data-term="OrganizationUnit">Osztály</span></label>
                         <div class="input-group">
                             <select class="form-select" id="assignOu"></select>
                             <button class="btn btn-outline-primary" type="button" id="assignOuBtn">Hozzárendel</button>
                         </div>
-                        <small class="text-muted">Diáknál ez lesz az egyetlen (elsődleges) egysége, tanárnál hozzáadódik.</small>
+                        <small class="text-muted"><span data-term="Student">Diák</span> esetén ez lesz az egyetlen (elsődleges) egysége, <span data-term="Teacher" data-term-lower>tanár</span> esetén hozzáadódik a meglévőkhöz.</small>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="assignSubject">Tantárgy</label>
+                        <label class="form-label" for="assignSubject"><span data-term="Subject">Tantárgy</span></label>
                         <div class="input-group">
                             <select class="form-select" id="assignSubject"></select>
                             <button class="btn btn-outline-primary" type="button" id="assignSubjectBtn">Hozzárendel</button>
@@ -279,6 +317,7 @@
                 if (section === 'users') loadUsers();
                 if (section === 'organizations') loadOrganizations();
                 if (section === 'subjects') loadSubjects();
+                if (section === 'settings') loadSettings();
             });
         });
 
@@ -295,13 +334,30 @@
         }
 
         // ---------------- Users ----------------
+        const usersState = { page: 1, q: '', role: '' };
+        let searchTimer = null;
+
+        document.getElementById('userSearch').addEventListener('input', (e) => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                usersState.q = e.target.value.trim();
+                usersState.page = 1;
+                loadUsers();
+            }, 300);
+        });
+        document.getElementById('userRoleFilter').addEventListener('change', (e) => {
+            usersState.role = e.target.value;
+            usersState.page = 1;
+            loadUsers();
+        });
+
         async function loadUsers() {
             const list = document.getElementById('usersList');
             try {
-                const response = await userApi.list(null, 1, 100);
+                const response = await userApi.list(usersState.role || null, usersState.page, 20, { q: usersState.q });
                 usersById = Object.fromEntries((response.items || []).map(u => [u.id, u]));
                 if (!response.items || response.items.length === 0) {
-                    list.innerHTML = '<p class="text-muted">Nincsenek felhasználók.</p>';
+                    list.innerHTML = '<p class="text-muted">Nincs találat.</p>';
                     return;
                 }
 
@@ -312,8 +368,8 @@
                                 <th>Név</th>
                                 <th>Email</th>
                                 <th>Szerepkör</th>
-                                <th>Egység(ek)</th>
-                                <th>Tantárgyak</th>
+                                <th>${escapeHtml(t('OrganizationUnit'))}</th>
+                                <th>${escapeHtml(t('SubjectPlural'))}</th>
                                 <th>Állapot</th>
                                 <th></th>
                             </tr>
@@ -346,6 +402,10 @@
                                             <button class="btn btn-sm btn-outline-primary" data-action="assign"
                                                     data-id="${Number(user.id)}" data-name="${escapeHtml(user.name)}">
                                                 Hozzárendelés
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" data-action="delete"
+                                                    data-id="${Number(user.id)}" data-name="${escapeHtml(user.name)}">
+                                                Törlés
                                             </button>` : ''}
                                     </td>
                                 </tr>`;
@@ -353,6 +413,7 @@
                         </tbody>
                     </table>
                 `;
+                renderPager(list, response, (page) => { usersState.page = page; loadUsers(); });
             } catch (error) {
                 list.innerHTML = '';
                 handleError(error);
@@ -376,6 +437,15 @@
                 await openAssignModal(userId, btn.dataset.name);
             } else if (btn.dataset.action === 'edit') {
                 openEditModal(usersById[userId]);
+            } else if (btn.dataset.action === 'delete') {
+                if (!confirm(`Biztosan törlöd: ${btn.dataset.name}? Ez nem vonható vissza.`)) return;
+                try {
+                    await userApi.delete(userId);
+                    showAlert('Felhasználó törölve.', 'success');
+                    await loadUsers();
+                } catch (error) {
+                    handleError(error);
+                }
             }
         });
 
@@ -451,7 +521,7 @@
                 await userApi.assignOrganization(
                     parseInt(document.getElementById('assignUserId').value),
                     parseInt(document.getElementById('assignOu').value));
-                showAlert('Szervezeti egység hozzárendelve.', 'success');
+                showAlert(`${t('OrganizationUnit')} hozzárendelve.`, 'success');
                 await loadUsers();
             } catch (error) {
                 handleError(error);
@@ -463,7 +533,7 @@
                 await userApi.assignSubject(
                     parseInt(document.getElementById('assignUserId').value),
                     parseInt(document.getElementById('assignSubject').value));
-                showAlert('Tantárgy hozzárendelve.', 'success');
+                showAlert(`${t('Subject')} hozzárendelve.`, 'success');
                 await loadUsers();
             } catch (error) {
                 handleError(error);
@@ -498,7 +568,7 @@
             try {
                 const response = await organizationApi.list();
                 list.innerHTML = response.length === 0
-                    ? '<p class="text-muted">Nincsenek szervezeti egységek.</p>'
+                    ? `<p class="text-muted">Nincsenek ${escapeHtml(t('OrganizationUnitPlural', true))}.</p>`
                     : renderCatalogTable(response, 'org');
             } catch (error) {
                 list.innerHTML = '';
@@ -511,7 +581,7 @@
             try {
                 const response = await subjectApi.list();
                 list.innerHTML = response.length === 0
-                    ? '<p class="text-muted">Nincsenek tantárgyak.</p>'
+                    ? `<p class="text-muted">Nincsenek ${escapeHtml(t('SubjectPlural', true))}.</p>`
                     : renderCatalogTable(response, 'subject');
             } catch (error) {
                 list.innerHTML = '';
@@ -561,7 +631,7 @@
                 } else if (role === 'admin') {
                     await userApi.createAdmin(name, email, password);
                 }
-                showAlert('Felhasználó létrehozva! Az egységeket és tantárgyakat a „Hozzárendelés” gombbal állíthatod be.', 'success');
+                showAlert(`Felhasználó létrehozva! A(z) ${t('OrganizationUnit', true)} és ${t('Subject', true)} a „Hozzárendelés” gombbal állítható be.`, 'success');
                 bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
                 await loadUsers();
             } catch (error) {
@@ -578,7 +648,7 @@
             e.preventDefault();
             try {
                 await organizationApi.create(document.getElementById('orgName').value);
-                showAlert('Szervezeti egység létrehozva!', 'success');
+                showAlert(`${t('OrganizationUnit')} létrehozva!`, 'success');
                 bootstrap.Modal.getInstance(document.getElementById('orgModal')).hide();
                 await loadOrganizations();
             } catch (error) {
@@ -595,7 +665,7 @@
             e.preventDefault();
             try {
                 await subjectApi.create(document.getElementById('subjectName').value);
-                showAlert('Tantárgy létrehozva!', 'success');
+                showAlert(`${t('Subject')} létrehozva!`, 'success');
                 bootstrap.Modal.getInstance(document.getElementById('subjectModal')).hide();
                 await loadSubjects();
             } catch (error) {
@@ -603,7 +673,111 @@
             }
         });
 
-        loadUsers();
+        // ---------------- Settings (superadmin) ----------------
+        const TERM_LABELS = {
+            Subject: 'Tantárgy (egyes szám)', SubjectPlural: 'Tantárgy (többes szám)',
+            OrganizationUnit: 'Szervezeti egység (egyes szám)', OrganizationUnitPlural: 'Szervezeti egység (többes szám)',
+            Teacher: 'Tanár (egyes szám)', TeacherPlural: 'Tanár (többes szám)',
+            Student: 'Diák (egyes szám)', StudentPlural: 'Diák (többes szám)'
+        };
+
+        if (getCurrentRole() === 'superadmin') {
+            document.getElementById('navSettings').style.display = 'block';
+        }
+
+        // A módosítás után a saját oldalunkon is azonnal frissüljenek a megnevezések
+        async function reloadWithFreshTerms(message) {
+            const fresh = await settingsApi.terminology();
+            localStorage.setItem('terms', JSON.stringify(fresh.terms));
+            sessionStorage.setItem('flash', message);
+            location.hash = 'settings';
+            location.reload();
+        }
+
+        async function loadSettings() {
+            const envBox = document.getElementById('environmentChoice');
+            const editor = document.getElementById('termsEditor');
+            try {
+                const data = await settingsApi.allTerminology();
+                const value = (envId, key) => (data.terms.find(x => x.envId === envId && x.key === key) || {}).value || '';
+
+                envBox.innerHTML = data.environments.map(env => `
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="environment" id="env-${Number(env.id)}"
+                               value="${Number(env.id)}" ${env.id === data.environment ? 'checked' : ''}>
+                        <label class="form-check-label" for="env-${Number(env.id)}">${escapeHtml(env.name)}</label>
+                    </div>
+                `).join('') + '<button class="btn btn-primary btn-sm ms-3" id="saveEnvironmentBtn">Mentés</button>';
+
+                editor.innerHTML = `
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th></th>${data.environments.map(e => `<th>${escapeHtml(e.name)}</th>`).join('')}</tr></thead>
+                        <tbody>
+                            ${data.keys.map(key => `
+                                <tr>
+                                    <td>${escapeHtml(TERM_LABELS[key] || key)}</td>
+                                    ${data.environments.map(env => `
+                                        <td><input type="text" class="form-control form-control-sm" maxlength="50"
+                                                   data-env="${Number(env.id)}" data-key="${escapeHtml(key)}"
+                                                   value="${escapeHtml(value(env.id, key))}"></td>
+                                    `).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <button class="btn btn-primary" id="saveTermsBtn">Megnevezések mentése</button>
+                `;
+
+                document.getElementById('saveEnvironmentBtn').addEventListener('click', async () => {
+                    const selected = document.querySelector('input[name="environment"]:checked');
+                    try {
+                        await settingsApi.setEnvironment(parseInt(selected.value));
+                        await reloadWithFreshTerms('Környezet mentve. A megnevezések minden felületen frissültek.');
+                    } catch (error) {
+                        handleError(error);
+                    }
+                });
+
+                document.getElementById('saveTermsBtn').addEventListener('click', async () => {
+                    const inputs = [...editor.querySelectorAll('input[data-key]')];
+                    const changed = inputs.filter(i => i.value.trim() !== value(parseInt(i.dataset.env), i.dataset.key));
+                    if (changed.some(i => !i.value.trim())) {
+                        showAlert('A megnevezés nem lehet üres.', 'danger');
+                        return;
+                    }
+                    try {
+                        for (const input of changed) {
+                            await settingsApi.setTerm(parseInt(input.dataset.env), input.dataset.key, input.value.trim());
+                        }
+                        await reloadWithFreshTerms(changed.length ? 'Megnevezések mentve.' : 'Nem volt változás.');
+                    } catch (error) {
+                        handleError(error);
+                    }
+                });
+            } catch (error) {
+                envBox.innerHTML = '';
+                editor.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.admin-section').forEach(el => el.style.display = 'none');
+            document.getElementById(section + 'Section').style.display = 'block';
+        }
+
+        const flash = sessionStorage.getItem('flash');
+        if (flash) {
+            sessionStorage.removeItem('flash');
+            document.addEventListener('DOMContentLoaded', () => showAlert(flash, 'success'));
+        }
+
+        if (location.hash === '#settings' && getCurrentRole() === 'superadmin') {
+            showSection('settings');
+            loadSettings();
+        } else {
+            loadUsers();
+        }
     </script>
 </body>
 </html>

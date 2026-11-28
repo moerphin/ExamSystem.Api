@@ -83,9 +83,10 @@ function redirectIfLoggedIn() {
 
 // Format role name for display
 function formatRole(role) {
+    // a diák / tanár megnevezése a beállított terminológiából jön (pl. Tanuló / Oktató)
     const roleMap = {
-        'student': 'Diák',
-        'teacher': 'Tanár',
+        'student': t('Student'),
+        'teacher': t('Teacher'),
         'admin': 'Admin',
         'superadmin': 'Szuperadmin'
     };

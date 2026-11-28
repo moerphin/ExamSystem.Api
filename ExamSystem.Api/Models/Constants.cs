@@ -43,3 +43,37 @@ public static class QuestionTypes
 
     public static bool IsValid(string? type) => All.Contains(Normalize(type));
 }
+
+/// <summary>Iskolai / vállalati megnevezések (Terminologies tábla, superadmin állítja).</summary>
+public static class TerminologyKeys
+{
+    public const string EnvironmentSettingKey = "Environment";
+
+    public static readonly IReadOnlyDictionary<int, string> Environments = new Dictionary<int, string>
+    {
+        [1] = "Iskolai",
+        [2] = "Vállalati"
+    };
+
+    /// <summary>Alapértékek környezetenként (a seeder ezekkel pótolja a hiányzó kulcsokat).</summary>
+    public static readonly IReadOnlyDictionary<int, IReadOnlyDictionary<string, string>> Defaults =
+        new Dictionary<int, IReadOnlyDictionary<string, string>>
+        {
+            [1] = new Dictionary<string, string>
+            {
+                ["Subject"] = "Tantárgy", ["SubjectPlural"] = "Tantárgyak",
+                ["OrganizationUnit"] = "Osztály", ["OrganizationUnitPlural"] = "Osztályok",
+                ["Teacher"] = "Tanár", ["TeacherPlural"] = "Tanárok",
+                ["Student"] = "Diák", ["StudentPlural"] = "Diákok"
+            },
+            [2] = new Dictionary<string, string>
+            {
+                ["Subject"] = "Témakör", ["SubjectPlural"] = "Témakörök",
+                ["OrganizationUnit"] = "Részleg", ["OrganizationUnitPlural"] = "Részlegek",
+                ["Teacher"] = "Oktató", ["TeacherPlural"] = "Oktatók",
+                ["Student"] = "Tanuló", ["StudentPlural"] = "Tanulók"
+            }
+        };
+
+    public static bool IsValidKey(string key) => Defaults[1].ContainsKey(key);
+}
