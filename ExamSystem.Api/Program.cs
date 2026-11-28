@@ -1,22 +1,60 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text;
 using ExamSystem.Api.Data;
 using ExamSystem.Api.Services;
 using ExamSystem.Api.Utils;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration.Memory;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
+// Ékezetek és keretes üzenetek helyes megjelenítése a Windows-konzolon
+Console.OutputEncoding = Encoding.UTF8;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// ---------------------------------------------------------
+// Alapbeállítások (legalacsonyabb prioritás).
+// A hordozható exe mellett nincs appsettings.json, ezért minden kötelező érték itt is megvan.
+// Felülírható: appsettings.json, ExamSystem.settings.json (az exe mellett), környezeti változó, parancssor.
+// ---------------------------------------------------------
+builder.Configuration.Sources.Insert(0, new MemoryConfigurationSource
+{
+    InitialData = new Dictionary<string, string?>
+    {
+        ["ConnectionStrings:Default"] = "Data Source=exam.db",
+        ["Jwt:Issuer"] = "ExamSystem",
+        ["Jwt:Audience"] = "ExamSystemUsers",
+        ["Seed:DemoData"] = "false",
+        ["Logging:LogLevel:Default"] = "Information",
+        ["Logging:LogLevel:Microsoft.AspNetCore"] = "Warning",
+        ["Logging:LogLevel:Microsoft.EntityFrameworkCore"] = "Warning",
+        ["Logging:LogLevel:Microsoft.Hosting.Lifetime"] = "Information"
+    }
+});
+
+// Opcionális beállítófájl az exe mellett
+builder.Configuration.AddJsonFile(Path.Combine(AppContext.BaseDirectory, "ExamSystem.settings.json"), optional: true);
+
+// Adatkönyvtár: fejlesztésben a projektmappa, egyébként az exe mappája (hordozható)
+var dataDirectory = builder.Configuration["DataDirectory"]
+    ?? (builder.Environment.IsDevelopment() ? builder.Environment.ContentRootPath : AppContext.BaseDirectory);
+Directory.CreateDirectory(dataDirectory);
+
+// Ha nincs megadva cím, a megszokott porton figyelünk
+if (string.IsNullOrWhiteSpace(builder.Configuration["urls"]))
+    builder.WebHost.UseUrls("http://localhost:5293");
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // ---------------------------------------------------------
-// CORS
-// Az engedélyezett origin-ek a "Cors:AllowedOrigins" beállításból jönnek.
-// Fejlesztés alatt, ha nincs megadva semmi, minden origin engedélyezett
-// (pl. ha a WebUI-t file://-ból vagy Live Serverről nyitod meg).
+// CORS – csak ha a frontendet KÜLÖN originről nyitod meg (a beépített frontendhez nem kell).
+// Fejlesztés alatt, ha nincs megadva semmi, minden origin engedélyezett.
 // ---------------------------------------------------------
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(options =>
@@ -33,24 +71,41 @@ builder.Services.AddCors(options =>
 });
 
 // ---------------------------------------------------------
-// DB (SQLite)
+// DB (SQLite) – a relatív útvonal az adatkönyvtárhoz képest értendő
 // ---------------------------------------------------------
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
+var connectionString = new SqliteConnectionStringBuilder(builder.Configuration.GetConnectionString("Default"));
+if (!string.IsNullOrEmpty(connectionString.DataSource) &&
+    connectionString.DataSource != ":memory:" &&
+    !Path.IsPathRooted(connectionString.DataSource))
+{
+    connectionString.DataSource = Path.Combine(dataDirectory, connectionString.DataSource);
+}
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString.ToString()));
 
 // ---------------------------------------------------------
 // JWT
-// A kulcs NINCS a repóban. Fejlesztéshez:
-//   dotnet user-secrets set "Jwt:Key" "<legalább 32 karakteres véletlen szöveg>"
-// Élesben: Jwt__Key környezeti változó.
+// Sorrend: Jwt:Key beállítás (user-secrets / környezeti változó) → jwt.key fájl az adatkönyvtárban
+// → ha egyik sincs: új véletlen kulcs generálása és mentése jwt.key-be (így újraindítás után is érvényes marad).
 // ---------------------------------------------------------
 var jwtKey = builder.Configuration["Jwt:Key"];
-if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+if (string.IsNullOrWhiteSpace(jwtKey))
 {
-    throw new InvalidOperationException(
-        "Hiányzik vagy túl rövid a 'Jwt:Key' beállítás (legalább 32 bájt kell). " +
-        "Fejlesztéshez: dotnet user-secrets set \"Jwt:Key\" \"<véletlen szöveg>\" az ExamSystem.Api mappában.");
+    var keyFile = Path.Combine(dataDirectory, "jwt.key");
+    if (File.Exists(keyFile))
+    {
+        jwtKey = File.ReadAllText(keyFile).Trim();
+    }
+    else
+    {
+        jwtKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+        File.WriteAllText(keyFile, jwtKey);
+    }
+
+    // A JwtService ugyanezt a kulcsot olvassa a konfigurációból
+    builder.Configuration["Jwt:Key"] = jwtKey;
 }
+if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException("A 'Jwt:Key' túl rövid, legalább 32 bájt kell.");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -65,6 +120,31 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience = builder.Configuration["Jwt:Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ClockSkew = TimeSpan.FromMinutes(1)
+        };
+
+        // A token 12 óráig érvényes; ha közben a felhasználót letiltották, törölték vagy megváltozott
+        // a szerepköre, a régi token azonnal érvénytelen legyen.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal!;
+                if (!int.TryParse(principal.FindFirst("UserId")?.Value, out var userId))
+                {
+                    context.Fail("Érvénytelen token.");
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var user = await db.Users.AsNoTracking()
+                    .Where(u => u.Id == userId)
+                    .Select(u => new { u.IsActive, u.Role })
+                    .FirstOrDefaultAsync();
+
+                var tokenRole = principal.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+                if (user == null || !user.IsActive || !string.Equals(user.Role, tokenRole, StringComparison.OrdinalIgnoreCase))
+                    context.Fail("A fiók le van tiltva vagy megváltozott, jelentkezz be újra.");
+            }
         };
     });
 builder.Services.AddAuthorization();
@@ -100,8 +180,16 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-if (!app.Environment.IsDevelopment())
+// HTTPS-átirányítás csak kérésre (a hordozható exe sima http-n fut a helyi gépen)
+if (app.Configuration.GetValue<bool>("Https:Redirect"))
     app.UseHttpsRedirection();
+
+// ---------------------------------------------------------
+// Beépített frontend (a binárisba ágyazott ExamSystem.WebUI): http://localhost:5293/
+// ---------------------------------------------------------
+var webUi = new ManifestEmbeddedFileProvider(typeof(Program).Assembly, "WebUI");
+app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = webUi });
+app.UseStaticFiles(new StaticFileOptions { FileProvider = webUi });
 
 app.UseCors("Frontend");
 app.UseAuthentication();
@@ -109,12 +197,44 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+// A beágyazott frontend ugyanazon az originen éri el az API-t
+app.MapGet("/js/config.js", () => Results.Text("window.EXAMSYSTEM_API_BASE = '/api';", "application/javascript"))
+    .ExcludeFromDescription();
+
 // Migrációk futtatása és kezdeti adatok
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
     DbSeeder.Seed(db, app.Configuration, app.Environment, app.Logger);
+}
+
+// Hordozható módban (Production) induláskor kiírjuk a címet és megnyitjuk a böngészőt
+if (app.Environment.IsProduction())
+{
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        var url = (app.Urls.FirstOrDefault() ?? "http://localhost:5293")
+            .Replace("://0.0.0.0", "://localhost").Replace("://[::]", "://localhost").Replace("://+", "://localhost");
+
+        Console.WriteLine();
+        Console.WriteLine("  ExamSystem fut:  " + url);
+        Console.WriteLine("  Adatok helye:    " + dataDirectory);
+        Console.WriteLine("  Leállítás:       zárd be ezt az ablakot (vagy Ctrl+C)");
+        Console.WriteLine();
+
+        if (app.Configuration.GetValue("OpenBrowser", true))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                app.Logger.LogWarning("Nem sikerült megnyitni a böngészőt: {Message}", ex.Message);
+            }
+        }
+    });
 }
 
 app.Run();

@@ -7,6 +7,36 @@ Vizsgarendszer: ASP.NET Core (.NET 10) API + SQLite, és egy build nélküli HTM
 | `ExamSystem.Api` | REST API (JWT, EF Core, SQLite) |
 | `ExamSystem.WebUI` | Statikus frontend (`index.html` a belépés) |
 | `ExamSystem.Tests` | xUnit egység- és integrációs tesztek |
+| `docs` | Felhasználói és technikai dokumentáció (Word és PDF) |
+
+## Hordozható Windows verzió (egyetlen exe)
+
+```powershell
+.\publish.ps1            # tesztek + build → dist\win-x64\ExamSystem.exe
+.\publish.ps1 -SkipTests # csak build
+```
+
+Az `ExamSystem.exe` önálló: nem kell hozzá .NET, és a frontend is benne van. Másold egy tetszőleges, írható mappába (pl. pendrive-ra), és indítsd el:
+
+- a böngésző automatikusan megnyílik a `http://localhost:5293` címen;
+- **első indításkor** a konzolablak kiírja a generált superadmin-jelszót. Jegyezd fel, és belépés után a „Jelszócsere” gombbal változtasd meg;
+- az adatok az exe mellé kerülnek: `exam.db` (adatbázis) és `jwt.key` (bejelentkezési kulcs). Ezekkel együtt másolható vagy menthető;
+- leállítás: zárd be a konzolablakot.
+
+Parancssori kapcsolók (opcionálisak):
+
+| Kapcsoló | Hatás |
+|---|---|
+| `--urls=http://localhost:8080` | Másik port |
+| `--urls=http://0.0.0.0:5293` | Elérhető a helyi hálózatról is (pl. osztályteremben; a Windows tűzfal rákérdez) |
+| `--OpenBrowser=false` | Ne nyissa meg a böngészőt |
+| `--Seed:DemoData=true` | Demo adatok (osztályok, tantárgyak, tanár, diák, vizsga; jelszó: `passw0rd`) – **csak üres adatbázisnál** |
+| `--Seed:SuperAdminPassword=...` | Saját superadmin-jelszó az első indításhoz |
+| `--DataDirectory=D:\ExamData` | Az adatok máshol legyenek |
+
+Ugyanezek az exe mellé tett `ExamSystem.settings.json` fájlban is megadhatók, pl. `{ "OpenBrowser": false, "urls": "http://0.0.0.0:5293" }`.
+
+Az exe nincs digitálisan aláírva, ezért első indításkor a Windows SmartScreen figyelmeztethet („További információ” → „Futtatás mindenképp”).
 
 ## Első indítás (fejlesztés)
 

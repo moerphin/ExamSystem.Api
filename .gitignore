@@ -23,3 +23,6 @@ appsettings.*.local.json
 Thumbs.db
 node_modules/
 *.log
+
+# Hordozható build kimenete (publish.ps1)
+dist/

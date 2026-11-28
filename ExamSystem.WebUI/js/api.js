@@ -1,5 +1,6 @@
 // API Configuration
-const API_BASE_URL = 'http://localhost:5293/api';
+// Az API címe a js/config.js-ből jön (fejlesztés: localhost:5293, hordozható exe: ugyanaz az origin)
+const API_BASE_URL = window.EXAMSYSTEM_API_BASE || 'http://localhost:5293/api';
 
 // A WebUI gyökere (ahol az index.html van) – almappákból (student/, teacher/) is helyes átirányításhoz
 const APP_ROOT = new URL('../', document.currentScript.src).href;

@@ -198,6 +198,12 @@ public class ExamController : ApiControllerBase
         if (!await _access.CanManageExamAsync(ActorRole, ActorId, exam))
             return Forbidden("Nincs jogosultság a vizsga módosításához.");
 
+        // Elkezdett vizsga nem tehető át másik egységbe / tantárgyba (a kitöltők más osztályhoz tartoznának).
+        // A név, az időpontok és az aktív állapot továbbra is módosítható.
+        if ((dto.OrganizationUnitId != exam.OrganizationUnitId || dto.SubjectId != exam.SubjectId) &&
+            await _db.ExamAttempts.AnyAsync(a => a.ExamId == exam.Id))
+            return ConflictMessage("A vizsgát már elkezdték, ezért a szervezeti egysége és tantárgya nem módosítható.");
+
         var error = await ValidateExamDataAsync(dto);
         if (error != null) return error;
 

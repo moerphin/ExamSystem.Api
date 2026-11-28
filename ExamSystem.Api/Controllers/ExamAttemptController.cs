@@ -180,7 +180,21 @@ public class ExamAttemptController : ApiControllerBase
             answer.SubmittedAt = now;
         }
 
-        await _db.SaveChangesAsync();
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException) when (answer == null)
+        {
+            // Párhuzamos mentés (pl. gépelés utáni automatikus mentés + mező elhagyása) ugyanarra az új válaszra:
+            // a másik kérés már beszúrta, ezért azt frissítjük.
+            _db.ChangeTracker.Clear();
+            var existing = await _db.Answers.FirstAsync(a => a.ExamAttemptId == attempt.Id && a.QuestionId == question.Id);
+            existing.ResponseText = response;
+            existing.SubmittedAt = now;
+            await _db.SaveChangesAsync();
+        }
+
         return Ok(new { Message = "Válasz mentve.", QuestionId = question.Id });
     }
 

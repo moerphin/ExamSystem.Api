@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ExamSystem - Admin Panel</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="lib/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -190,6 +190,44 @@
     </div>
 
     <!-- Assign Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Szerkesztés: <span id="editUserTitle"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editForm">
+                        <div class="mb-3">
+                            <label class="form-label" for="editName">Név</label>
+                            <input type="text" class="form-control" id="editName" minlength="2" maxlength="100" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="editEmail">Email</label>
+                            <input type="email" class="form-control" id="editEmail" maxlength="200" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="editRole">Szerepkör</label>
+                            <select class="form-select" id="editRole">
+                                <option value="student">Diák</option>
+                                <option value="teacher">Tanár</option>
+                                <option value="admin">Admin</option>
+                                <option value="superadmin" disabled>Szuperadmin</option>
+                            </select>
+                        </div>
+                        <div class="mb-3" id="editPasswordGroup">
+                            <label class="form-label" for="editPassword">Új jelszó (visszaállítás)</label>
+                            <input type="password" class="form-control" id="editPassword" minlength="8" autocomplete="new-password"
+                                   placeholder="Hagyd üresen, ha nem változik">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Mentés</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="assignModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -219,7 +257,8 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/app.js"></script>
@@ -260,6 +299,7 @@
             const list = document.getElementById('usersList');
             try {
                 const response = await userApi.list(null, 1, 100);
+                usersById = Object.fromEntries((response.items || []).map(u => [u.id, u]));
                 if (!response.items || response.items.length === 0) {
                     list.innerHTML = '<p class="text-muted">Nincsenek felhasználók.</p>';
                     return;
@@ -282,7 +322,9 @@
                             ${response.items.map(user => {
                                 const ous = user.primaryOU ? [user.primaryOU] : user.organizationUnits;
                                 const isSelf = user.id === currentUserId;
-                                const canEdit = !isSelf && user.role !== 'superadmin';
+                                // admin csak diákot és tanárt kezelhet, superadmin mindenkit (kivéve superadmint)
+                                const canEdit = !isSelf && user.role !== 'superadmin' &&
+                                    (getCurrentRole() === 'superadmin' || user.role === 'student' || user.role === 'teacher');
                                 return `
                                 <tr>
                                     <td>${escapeHtml(user.name)}</td>
@@ -292,6 +334,10 @@
                                     <td>${escapeHtml(user.subjects.map(s => s.name).join(', ')) || '<span class="text-muted">-</span>'}</td>
                                     <td>${activeMark(user.isActive)}</td>
                                     <td class="text-end text-nowrap">
+                                        ${canEdit || isSelf ? `
+                                            <button class="btn btn-sm btn-outline-secondary" data-action="edit" data-id="${Number(user.id)}">
+                                                Szerkesztés
+                                            </button>` : ''}
                                         ${canEdit ? `
                                             <button class="btn btn-sm ${user.isActive ? 'btn-outline-danger' : 'btn-success'}"
                                                     data-action="toggle-active" data-id="${Number(user.id)}" data-active="${!user.isActive}">
@@ -328,7 +374,53 @@
                 }
             } else if (btn.dataset.action === 'assign') {
                 await openAssignModal(userId, btn.dataset.name);
+            } else if (btn.dataset.action === 'edit') {
+                openEditModal(usersById[userId]);
             }
+        });
+
+        // ---------------- Edit user (név, e-mail, szerepkör, jelszó-visszaállítás) ----------------
+        let usersById = {};
+        let editingUser = null;
+
+        function openEditModal(user) {
+            if (!user) return;
+            editingUser = user;
+            const isSelf = user.id === currentUserId;
+            document.getElementById('editForm').reset();
+            document.getElementById('editUserTitle').textContent = user.name;
+            document.getElementById('editName').value = user.name;
+            document.getElementById('editEmail').value = user.email;
+            document.getElementById('editRole').value = user.role;
+            // saját szerepkör nem módosítható; a saját jelszó a vezérlőpult „Jelszócsere” gombjával
+            document.getElementById('editRole').disabled = isSelf || user.role === 'superadmin';
+            document.getElementById('editPasswordGroup').style.display = isSelf ? 'none' : 'block';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('editModal')).show();
+        }
+
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = editingUser;
+            const name = document.getElementById('editName').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+            const role = document.getElementById('editRole').value;
+            const password = document.getElementById('editPassword').value;
+
+            // csak a megváltozott mezőket küldjük; az első hibánál megállunk
+            const changes = [];
+            try {
+                if (name !== user.name) { await userApi.changeName(user.id, name); changes.push('név'); }
+                if (email.toLowerCase() !== user.email) { await userApi.changeEmail(user.id, email); changes.push('e-mail'); }
+                if (!document.getElementById('editRole').disabled && role !== user.role) { await userApi.changeRole(user.id, role); changes.push('szerepkör'); }
+                if (password) { await userApi.changePassword(user.id, password); changes.push('jelszó'); }
+
+                bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                showAlert(changes.length ? `Mentve: ${changes.join(', ')}.` : 'Nem volt változás.', changes.length ? 'success' : 'info');
+            } catch (error) {
+                if (changes.length) showAlert(`Részben mentve: ${changes.join(', ')}.`, 'warning');
+                handleError(error);
+            }
+            await loadUsers();
         });
 
         function fillSelect(select, items) {

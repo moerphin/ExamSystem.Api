@@ -39,7 +39,15 @@ public class AuthController : ApiControllerBase
         };
 
         _db.Users.Add(student);
-        await _db.SaveChangesAsync();
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Dupla kattintás: a párhuzamos kérés már létrehozta (egyedi e-mail index)
+            return ConflictMessage("Ezzel az email címmel már regisztráltak.");
+        }
 
         return Ok(new
         {

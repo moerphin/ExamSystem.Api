@@ -257,7 +257,9 @@ public class UserController : ApiControllerBase
     [HttpPost("change-role")]
     public async Task<IActionResult> ChangeRole(ChangeRoleDto dto)
     {
-        var target = await _db.Users.FindAsync(dto.UserId);
+        var target = await _db.Users
+            .Include(u => u.OrganizationUnits)
+            .FirstOrDefaultAsync(u => u.Id == dto.UserId);
         if (target == null) return NotFound("Felhasználó nem található.");
 
         if (!Roles.IsValid(dto.NewRole))
@@ -266,7 +268,27 @@ public class UserController : ApiControllerBase
         if (!PermissionService.CanModifyRole(ActorRole, ActorId, target.Role, target.Id, dto.NewRole))
             return Forbidden("Nincs jogosultság a szerepkör módosításához.");
 
-        target.Role = Roles.Normalize(dto.NewRole);
+        var newRole = Roles.Normalize(dto.NewRole);
+        var wasStudent = target.Role == Roles.Student;
+        var becomesStudent = newRole == Roles.Student;
+
+        if (becomesStudent && !wasStudent)
+        {
+            // Lefokozás diákká: a tanári egység-hozzárendelések megszűnnek (különben megmaradna a hatóköre);
+            // az elsődleges egységet újra be kell állítani.
+            target.OrganizationUnits.Clear();
+            target.PrimaryOrganizationUnitId = null;
+        }
+        else if (wasStudent && !becomesStudent && target.PrimaryOrganizationUnitId is int primaryOuId)
+        {
+            // Diákból tanár/admin: az eddigi osztálya a tanári egységei közé kerül
+            var ou = await _db.OrganizationUnits.FindAsync(primaryOuId);
+            if (ou != null && !target.OrganizationUnits.Any(o => o.Id == ou.Id))
+                target.OrganizationUnits.Add(ou);
+            target.PrimaryOrganizationUnitId = null;
+        }
+
+        target.Role = newRole;
         await _db.SaveChangesAsync();
         return Ok("Szerepkör módosítva.");
     }

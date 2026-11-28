@@ -56,14 +56,23 @@ public static class DbSeeder
         var password = config["Seed:SuperAdminPassword"];
 
         if (string.IsNullOrWhiteSpace(password) && config.GetValue<bool>("Seed:DemoData"))
-            password = config["Seed:DemoPassword"];
+            password = config["Seed:DemoPassword"] ?? "passw0rd";
 
         if (string.IsNullOrWhiteSpace(password))
         {
-            password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(18));
-            logger.LogWarning(
-                "Superadmin létrehozva ({Email}) generált jelszóval: {Password} — első belépés után változtasd meg!",
-                email, password);
+            // Könnyen begépelhető, félreolvasható karakterek (0/O, 1/l/I) nélkül
+            const string alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            password = RandomNumberGenerator.GetString(alphabet, 14);
+
+            logger.LogWarning("Superadmin létrehozva ({Email}) generált jelszóval – első belépés után változtasd meg!", email);
+            Console.WriteLine();
+            Console.WriteLine("  ╔══════════════════════════════════════════════════════════╗");
+            Console.WriteLine("  ║  ELSŐ INDÍTÁS – superadmin fiók létrehozva               ║");
+            Console.WriteLine($"  ║  Email:  {email,-48}║");
+            Console.WriteLine($"  ║  Jelszó: {password,-48}║");
+            Console.WriteLine("  ║  Jegyezd fel! Belépés után a jelszót megváltoztathatod.  ║");
+            Console.WriteLine("  ╚══════════════════════════════════════════════════════════╝");
+            Console.WriteLine();
         }
 
         db.Users.Add(new User

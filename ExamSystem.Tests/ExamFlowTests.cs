@@ -91,6 +91,52 @@ public class ExamFlowTests : ApiTestBase
     }
 
     [Fact]
+    public async Task Started_exam_cannot_be_moved_to_another_class_but_can_be_rescheduled()
+    {
+        var student = await LoginAsync(StudentEmail);
+        await ReadJsonAsync(await student.PostAsJsonAsync("/api/examattempt/start", new { examId = DemoExamId }));
+
+        var sa = await LoginAsync(SuperAdminEmail);
+        var exam = await ReadJsonAsync(await sa.GetAsync($"/api/exam/{DemoExamId}"));
+        var start = exam.GetProperty("startTime").GetDateTime();
+        var end = exam.GetProperty("endTime").GetDateTime();
+
+        var move = await sa.PutAsJsonAsync("/api/exam/update", new
+        {
+            id = DemoExamId, name = "Áthelyezett", subjectId = 1, organizationUnitId = 2,
+            startTime = start, endTime = end, isActive = true
+        });
+        Assert.Equal(HttpStatusCode.Conflict, move.StatusCode);
+
+        var extend = await sa.PutAsJsonAsync("/api/exam/update", new
+        {
+            id = DemoExamId, name = "Hosszabbított", subjectId = 1, organizationUnitId = 1,
+            startTime = start, endTime = end.AddDays(1), isActive = true
+        });
+        Assert.Equal(HttpStatusCode.OK, extend.StatusCode);
+    }
+
+    [Fact]
+    public async Task Concurrent_saves_of_the_same_new_answer_do_not_fail()
+    {
+        var student = await LoginAsync(StudentEmail);
+        var attempt = await ReadJsonAsync(await student.PostAsJsonAsync("/api/examattempt/start", new { examId = DemoExamId }));
+        var attemptId = attempt.GetProperty("id").GetInt32();
+        var questions = await ReadJsonAsync(await student.GetAsync($"/api/question/exam/{DemoExamId}"));
+        var essay = QuestionId(questions, "essay");
+
+        // Gépelés utáni automatikus mentés és a mező elhagyása egyszerre
+        var responses = await Task.WhenAll(Enumerable.Range(0, 5).Select(i =>
+            student.PostAsJsonAsync("/api/examattempt/submit-answer",
+                new { examAttemptId = attemptId, questionId = essay, responseText = $"válasz {i}" })));
+
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+
+        var details = await ReadJsonAsync(await student.GetAsync($"/api/examattempt/{attemptId}"));
+        Assert.Single(details.GetProperty("answers").EnumerateArray(), a => a.GetProperty("questionId").GetInt32() == essay);
+    }
+
+    [Fact]
     public async Task Teacher_can_create_exam_only_in_own_class_and_subject()
     {
         var teacher = await LoginAsync(TeacherEmail);

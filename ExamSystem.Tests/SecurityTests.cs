@@ -125,6 +125,55 @@ public class SecurityTests : ApiTestBase
     }
 
     [Fact]
+    public async Task Deactivated_user_token_stops_working_immediately()
+    {
+        var student = await LoginAsync(StudentEmail);
+        var me = await ReadJsonAsync(await student.GetAsync("/api/user/me"));
+        var studentId = me.GetProperty("id").GetInt32();
+
+        var teacher = await LoginAsync(TeacherEmail);
+        await EnsureOkAsync(await teacher.PostAsJsonAsync("/api/user/change-active", new { userId = studentId, isActive = false }));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await student.GetAsync("/api/user/me")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Role_change_invalidates_old_token()
+    {
+        var teacherId = await CreateUserAsync("teacher", "demoted@system.local");
+        var demoted = await LoginAsync("demoted@system.local");
+        Assert.Equal(HttpStatusCode.OK, (await demoted.GetAsync("/api/exam/list")).StatusCode);
+
+        var sa = await LoginAsync(SuperAdminEmail);
+        await EnsureOkAsync(await sa.PostAsJsonAsync("/api/user/change-role", new { userId = teacherId, newRole = "student" }));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await demoted.GetAsync("/api/exam/list")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Demoted_teacher_loses_class_assignments_and_promoted_student_keeps_class()
+    {
+        var sa = await LoginAsync(SuperAdminEmail);
+        var teacherId = await CreateUserAsync("teacher", "t2@system.local",
+            new { organizationUnitIds = new[] { 1 }, subjectIds = new[] { 1 } });
+        var studentId = await CreateUserAsync("student", "s2@system.local", new { organizationUnitId = 2 });
+
+        await EnsureOkAsync(await sa.PostAsJsonAsync("/api/user/change-role", new { userId = teacherId, newRole = "student" }));
+        await EnsureOkAsync(await sa.PostAsJsonAsync("/api/user/change-role", new { userId = studentId, newRole = "teacher" }));
+
+        var users = await ReadJsonAsync(await sa.GetAsync("/api/user/list?pageSize=100"));
+        var byId = users.GetProperty("items").EnumerateArray().ToDictionary(u => u.GetProperty("id").GetInt32());
+
+        var demoted = byId[teacherId];
+        Assert.Equal(0, demoted.GetProperty("organizationUnits").GetArrayLength());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, demoted.GetProperty("primaryOU").ValueKind);
+
+        var promoted = byId[studentId];
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, promoted.GetProperty("primaryOU").ValueKind);
+        Assert.Equal(2, promoted.GetProperty("organizationUnits")[0].GetProperty("id").GetInt32());
+    }
+
+    [Fact]
     public async Task Registration_validates_input_and_rejects_duplicate_email()
     {
         var anon = Anonymous();
