@@ -1,105 +1,59 @@
 using ExamSystem.Api.Data;
+using ExamSystem.Api.Dtos;
 using ExamSystem.Api.Models;
-using Microsoft.AspNetCore.Mvc;
+using ExamSystem.Api.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ExamSystem.Api.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class ExamController : ControllerBase
+public class ExamController : ApiControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly AccessService _access;
 
-    public ExamController(AppDbContext db)
+    public ExamController(AppDbContext db, AccessService access)
     {
         _db = db;
+        _access = access;
     }
 
-    private string ActorRole => User.FindFirst(System.Security.Claims.ClaimTypes.Role)!.Value;
-    private int ActorId => int.Parse(User.FindFirst("UserId")!.Value);
-
     // ---------------------------------------------------------
-    // LIST EXAMS
-    // Admin → mindent lát
-    // Teacher → csak saját OU + saját tantárgy vizsgáit látja
+    // LIST EXAMS (tanár: csak a saját egység + tantárgy vizsgái)
     // ---------------------------------------------------------
-    [Authorize(Roles = "admin,superadmin,teacher")]
+    [Authorize(Roles = Roles.Staff)]
     [HttpGet("list")]
-    public IActionResult ListExams(
+    public async Task<IActionResult> ListExams(
         int? ouId,
         int? subjectId,
         bool? active,
         int page = 1,
         int pageSize = 20,
-        string sort = "start"
-    )
+        string sort = "start")
     {
-        var query = _db.Exams
-            .Include(e => e.Subject)
-            .Include(e => e.OrganizationUnit)
-            .Include(e => e.Creator)
-            .AsQueryable();
+        (page, pageSize) = NormalizePaging(page, pageSize);
 
-        // ---------------------------------------------------------
-        // TEACHER SZŰRÉS: csak saját OU + saját tantárgy
-        // ---------------------------------------------------------
-        if (ActorRole == "teacher")
-        {
-            var teacher = _db.Users
-                .Include(t => t.OrganizationUnits)
-                .Include(t => t.Subjects)
-                .FirstOrDefault(t => t.Id == ActorId);
+        var query = await _access.ScopeExamsAsync(_db.Exams.AsNoTracking(), ActorRole, ActorId);
 
-            if (teacher == null)
-                return Unauthorized("Teacher nem található.");
-
-            var teacherOuIds = teacher.OrganizationUnits.Select(ou => ou.Id).ToList();
-            var teacherSubjectIds = teacher.Subjects.Select(s => s.Id).ToList();
-
-            query = query.Where(e =>
-                teacherOuIds.Contains(e.OrganizationUnitId) &&
-                teacherSubjectIds.Contains(e.SubjectId)
-            );
-        }
-
-        // ---------------------------------------------------------
-        // OU SZŰRÉS
-        // ---------------------------------------------------------
         if (ouId.HasValue)
             query = query.Where(e => e.OrganizationUnitId == ouId.Value);
-
-        // ---------------------------------------------------------
-        // TANTÁRGY SZŰRÉS
-        // ---------------------------------------------------------
         if (subjectId.HasValue)
             query = query.Where(e => e.SubjectId == subjectId.Value);
-
-        // ---------------------------------------------------------
-        // ACTIVE / INACTIVE SZŰRÉS
-        // ---------------------------------------------------------
         if (active.HasValue)
             query = query.Where(e => e.IsActive == active.Value);
 
-        // ---------------------------------------------------------
-        // SORTING
-        // ---------------------------------------------------------
-        query = sort switch
+        query = sort.Trim().ToLowerInvariant() switch
         {
             "name" => query.OrderBy(e => e.Name),
-            "subject" => query.OrderBy(e => e.Subject.Name),
-            "ou" => query.OrderBy(e => e.OrganizationUnit.Name),
-            "start" => query.OrderBy(e => e.StartTime),
+            "subject" => query.OrderBy(e => e.Subject!.Name).ThenBy(e => e.StartTime),
+            "ou" => query.OrderBy(e => e.OrganizationUnit!.Name).ThenBy(e => e.StartTime),
             "end" => query.OrderBy(e => e.EndTime),
             _ => query.OrderBy(e => e.StartTime)
         };
 
-        // ---------------------------------------------------------
-        // PAGING
-        // ---------------------------------------------------------
-        var totalCount = query.Count();
-        var exams = query
+        var totalCount = await query.CountAsync();
+        var exams = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(e => new
@@ -109,19 +63,236 @@ public class ExamController : ControllerBase
                 e.StartTime,
                 e.EndTime,
                 e.IsActive,
-
-                Subject = new { e.Subject.Id, e.Subject.Name },
-                OrganizationUnit = new { e.OrganizationUnit.Id, e.OrganizationUnit.Name },
-                Creator = new { e.Creator.Id, e.Creator.Name }
+                Subject = new { e.Subject!.Id, e.Subject.Name },
+                OrganizationUnit = new { e.OrganizationUnit!.Id, e.OrganizationUnit.Name },
+                Creator = new { e.Creator!.Id, e.Creator.Name },
+                QuestionCount = e.Questions.Count,
+                AttemptCount = e.Attempts.Count
             })
-            .ToList();
+            .ToListAsync();
+
+        return Ok(new { TotalCount = totalCount, Page = page, PageSize = pageSize, Items = exams });
+    }
+
+    // ---------------------------------------------------------
+    // AVAILABLE EXAMS (diák: saját egység + saját tantárgy, aktív, még nem járt le)
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Student)]
+    [HttpGet("available")]
+    public async Task<IActionResult> ListAvailableExams()
+    {
+        var studentId = ActorId;
+        var student = await _db.Users
+            .AsNoTracking()
+            .Where(u => u.Id == studentId)
+            .Select(u => new { u.PrimaryOrganizationUnitId, SubjectIds = u.Subjects.Select(s => s.Id).ToList() })
+            .FirstOrDefaultAsync();
+
+        if (student?.PrimaryOrganizationUnitId == null)
+            return Ok(Array.Empty<object>());
+
+        var now = DateTime.UtcNow;
+        var exams = await _db.Exams
+            .AsNoTracking()
+            .Where(e => e.IsActive &&
+                        e.EndTime >= now &&
+                        e.OrganizationUnitId == student.PrimaryOrganizationUnitId &&
+                        student.SubjectIds.Contains(e.SubjectId))
+            .OrderBy(e => e.StartTime)
+            .Select(e => new
+            {
+                e.Id,
+                e.Name,
+                e.StartTime,
+                e.EndTime,
+                Subject = new { e.Subject!.Id, e.Subject.Name },
+                OrganizationUnit = new { e.OrganizationUnit!.Id, e.OrganizationUnit.Name },
+                QuestionCount = e.Questions.Count,
+                MyAttempt = e.Attempts
+                    .Where(a => a.StudentId == studentId)
+                    .Select(a => new { a.Id, a.Status, a.TotalScore, a.MaxScore })
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
+
+        return Ok(exams);
+    }
+
+    // ---------------------------------------------------------
+    // GET EXAM DETAILS
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetExam(int id)
+    {
+        var exam = await _db.Exams
+            .AsNoTracking()
+            .Include(e => e.Subject)
+            .Include(e => e.OrganizationUnit)
+            .Include(e => e.Creator)
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+        if (exam == null)
+            return NotFound("Vizsga nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, exam))
+            return Forbidden("Nincs jogosultság ehhez a vizsgához.");
 
         return Ok(new
         {
-            TotalCount = totalCount,
-            Page = page,
-            PageSize = pageSize,
-            Items = exams
+            exam.Id,
+            exam.Name,
+            exam.StartTime,
+            exam.EndTime,
+            exam.IsActive,
+            Subject = new { exam.Subject!.Id, exam.Subject.Name },
+            OrganizationUnit = new { exam.OrganizationUnit!.Id, exam.OrganizationUnit.Name },
+            Creator = new { exam.Creator!.Id, exam.Creator.Name },
+            QuestionCount = await _db.Questions.CountAsync(q => q.ExamId == id),
+            AttemptCount = await _db.ExamAttempts.CountAsync(a => a.ExamId == id)
         });
     }
+
+    // ---------------------------------------------------------
+    // CREATE EXAM
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpPost("create")]
+    public async Task<IActionResult> CreateExam(CreateExamDto dto)
+    {
+        var error = await ValidateExamDataAsync(dto);
+        if (error != null) return error;
+
+        var creator = await _db.Users.FindAsync(ActorId);
+        if (creator == null || !creator.IsActive)
+            return Forbidden("A felhasználó inaktív, ezért nem hozhat létre vizsgát.");
+
+        var exam = new Exam
+        {
+            Name = dto.Name.Trim(),
+            SubjectId = dto.SubjectId,
+            OrganizationUnitId = dto.OrganizationUnitId,
+            CreatorId = creator.Id,
+            StartTime = dto.StartTime,
+            EndTime = dto.EndTime,
+            IsActive = dto.IsActive
+        };
+
+        _db.Exams.Add(exam);
+        await _db.SaveChangesAsync();
+
+        return Ok(ToSummary(exam));
+    }
+
+    // ---------------------------------------------------------
+    // UPDATE EXAM
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpPut("update")]
+    public async Task<IActionResult> UpdateExam(UpdateExamDto dto)
+    {
+        var exam = await _db.Exams.FindAsync(dto.Id);
+        if (exam == null)
+            return NotFound("Vizsga nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, exam))
+            return Forbidden("Nincs jogosultság a vizsga módosításához.");
+
+        var error = await ValidateExamDataAsync(dto);
+        if (error != null) return error;
+
+        exam.Name = dto.Name.Trim();
+        exam.SubjectId = dto.SubjectId;
+        exam.OrganizationUnitId = dto.OrganizationUnitId;
+        exam.StartTime = dto.StartTime;
+        exam.EndTime = dto.EndTime;
+        exam.IsActive = dto.IsActive;
+
+        await _db.SaveChangesAsync();
+        return Ok(ToSummary(exam));
+    }
+
+    // ---------------------------------------------------------
+    // CHANGE EXAM ACTIVE STATE
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpPost("change-active")]
+    public async Task<IActionResult> ChangeExamActive(ChangeActiveDto dto)
+    {
+        var exam = await _db.Exams.FindAsync(dto.Id);
+        if (exam == null)
+            return NotFound("Vizsga nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, exam))
+            return Forbidden("Nincs jogosultság a vizsga állapotának módosításához.");
+
+        exam.IsActive = dto.IsActive;
+        await _db.SaveChangesAsync();
+
+        return Ok(new { exam.Id, exam.Name, exam.IsActive });
+    }
+
+    // ---------------------------------------------------------
+    // DELETE EXAM (csak ha még senki nem kezdte el – különben inaktiválni kell)
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteExam(int id)
+    {
+        var exam = await _db.Exams.FindAsync(id);
+        if (exam == null)
+            return NotFound("Vizsga nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, exam))
+            return Forbidden("Nincs jogosultság a vizsga törléséhez.");
+
+        if (await _db.ExamAttempts.AnyAsync(a => a.ExamId == id))
+            return ConflictMessage("A vizsgát már elkezdték, ezért nem törölhető (az eredmények elvesznének). Inaktiváld helyette.");
+
+        _db.Exams.Remove(exam);
+        await _db.SaveChangesAsync();
+
+        return Ok(new { Message = "Vizsga törölve.", Id = id });
+    }
+
+    // ---------------------------------------------------------
+    // Segédfüggvények
+    // ---------------------------------------------------------
+    private async Task<IActionResult?> ValidateExamDataAsync(CreateExamDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+            return BadRequest("A vizsga neve kötelező.");
+
+        if (dto.EndTime <= dto.StartTime)
+            return BadRequest("A záró időnek nagyobbnak kell lennie a kezdő időnél.");
+
+        var subject = await _db.Subjects.FindAsync(dto.SubjectId);
+        if (subject == null)
+            return NotFound("Tantárgy nem található.");
+        if (!subject.IsActive)
+            return BadRequest("A kiválasztott tantárgy inaktív.");
+
+        var ou = await _db.OrganizationUnits.FindAsync(dto.OrganizationUnitId);
+        if (ou == null)
+            return NotFound("Szervezeti egység nem található.");
+        if (!ou.IsActive)
+            return BadRequest("A kiválasztott szervezeti egység inaktív.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, dto.OrganizationUnitId, dto.SubjectId))
+            return Forbidden("Tanár csak a saját tantárgyához és saját szervezeti egységéhez kezelhet vizsgát.");
+
+        return null;
+    }
+
+    private static object ToSummary(Exam exam) => new
+    {
+        exam.Id,
+        exam.Name,
+        exam.StartTime,
+        exam.EndTime,
+        exam.IsActive,
+        exam.SubjectId,
+        exam.OrganizationUnitId,
+        exam.CreatorId
+    };
 }

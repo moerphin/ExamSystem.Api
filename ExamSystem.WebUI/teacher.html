@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamSystem - Vizsgák kezelése</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">ExamSystem</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">Vissza a vezérlőpulthoz</a>
+                    </li>
+                </ul>
+                <button class="btn btn-sm btn-outline-danger ms-3" id="logoutBtn">Kijelentkezés</button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="alertContainer" class="container mt-3"></div>
+
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Vizsgák kezelése</h1>
+            <p>Hozz létre, szerkessz és értékelj vizsgákat</p>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <button class="btn btn-primary" id="createExamBtn">+ Új vizsga</button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Vizsgák</h5>
+                    </div>
+                    <div class="card-body" id="examsList">
+                        <div class="spinner-border"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Diákjaim</h5>
+                        <small class="text-muted">A saját egységeidbe tartozó, illetve a még be nem sorolt (újonnan regisztrált) diákok</small>
+                    </div>
+                    <div class="card-body" id="studentsList">
+                        <div class="spinner-border"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exam Modal (create / edit) -->
+    <div class="modal fade" id="examModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="examModalTitle">Új vizsga</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="examForm">
+                        <input type="hidden" id="examId">
+                        <div class="mb-3">
+                            <label class="form-label" for="examName">Vizsga neve</label>
+                            <input type="text" class="form-control" id="examName" maxlength="200" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="examSubject">Tantárgy</label>
+                            <select class="form-select" id="examSubject" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="examOrganization">Szervezeti egység</label>
+                            <select class="form-select" id="examOrganization" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="examStart">Kezdés</label>
+                            <input type="datetime-local" class="form-control" id="examStart" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="examEnd">Vége</label>
+                            <input type="datetime-local" class="form-control" id="examEnd" required>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="examActive" checked>
+                            <label class="form-check-label" for="examActive">Aktív</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="examSubmitBtn">Vizsga létrehozása</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Student Modal -->
+    <div class="modal fade" id="assignModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Besorolás: <span id="assignStudentName"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="assignStudentId">
+                    <div class="mb-3">
+                        <label class="form-label" for="assignOu">Szervezeti egység</label>
+                        <div class="input-group">
+                            <select class="form-select" id="assignOu"></select>
+                            <button class="btn btn-outline-primary" type="button" id="assignOuBtn">Besorol</button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="assignSubject">Tantárgy</label>
+                        <div class="input-group">
+                            <select class="form-select" id="assignSubject"></select>
+                            <button class="btn btn-outline-primary" type="button" id="assignSubjectBtn">Hozzárendel</button>
+                        </div>
+                        <small class="text-muted">Előbb sorold be a diákot, utána rendelhetsz hozzá tantárgyat.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        requireRole('teacher', 'admin', 'superadmin');
+
+        const isTeacher = getCurrentRole() === 'teacher';
+        let myOrganizations = [];
+        let mySubjects = [];
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Biztosan ki szeretnél jelentkezni?')) logout();
+        });
+
+        function fillSelect(select, items, placeholder) {
+            select.innerHTML = '';
+            if (placeholder) {
+                const empty = document.createElement('option');
+                empty.value = '';
+                empty.textContent = placeholder;
+                select.appendChild(empty);
+            }
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = item.name;
+                select.appendChild(option);
+            });
+        }
+
+        // Tanár: csak a saját egységei / tantárgyai választhatók; admin: minden aktív
+        async function loadSelectOptions() {
+            try {
+                if (isTeacher) {
+                    const me = await userApi.me();
+                    myOrganizations = me.organizationUnits;
+                    mySubjects = me.subjects;
+                } else {
+                    const [orgs, subjects] = await Promise.all([organizationApi.list(), subjectApi.list()]);
+                    myOrganizations = orgs.filter(o => o.isActive);
+                    mySubjects = subjects.filter(s => s.isActive);
+                }
+                fillSelect(document.getElementById('examSubject'), mySubjects, '- Válassz -');
+                fillSelect(document.getElementById('examOrganization'), myOrganizations, '- Válassz -');
+
+                if (isTeacher && (myOrganizations.length === 0 || mySubjects.length === 0)) {
+                    showAlert('Még nincs hozzád rendelve szervezeti egység vagy tantárgy – kérd meg az admint.', 'warning');
+                }
+            } catch (error) {
+                handleError(error);
+            }
+        }
+
+        // ---------------- Exams ----------------
+        let examsById = {};
+
+        async function loadExams() {
+            const list = document.getElementById('examsList');
+            try {
+                const response = await examApi.list(null, null, null, 1, 100);
+                examsById = Object.fromEntries(response.items.map(e => [e.id, e]));
+
+                if (response.items.length === 0) {
+                    list.innerHTML = '<p class="text-muted">Nincsenek vizsgák.</p>';
+                    return;
+                }
+
+                list.innerHTML = response.items.map(exam => `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-7">
+                                    <h6 class="mb-1">
+                                        ${escapeHtml(exam.name)}
+                                        ${exam.isActive ? '<span class="badge bg-success">aktív</span>' : '<span class="badge bg-secondary">inaktív</span>'}
+                                    </h6>
+                                    <small class="text-muted">
+                                        ${escapeHtml(exam.subject.name)} | ${escapeHtml(exam.organizationUnit.name)}<br>
+                                        ${escapeHtml(formatDate(exam.startTime))} – ${escapeHtml(formatDate(exam.endTime))}<br>
+                                        ${Number(exam.questionCount)} kérdés · ${Number(exam.attemptCount)} kitöltés
+                                    </small>
+                                </div>
+                                <div class="col-md-5 text-end">
+                                    <button class="btn btn-sm btn-outline-primary mb-1" data-action="edit" data-id="${Number(exam.id)}">Szerkesztés</button>
+                                    <a class="btn btn-sm btn-outline-success mb-1" href="teacher/questions.html?exam=${Number(exam.id)}">Kérdések</a>
+                                    <a class="btn btn-sm btn-outline-info mb-1" href="teacher/attempts.html?exam=${Number(exam.id)}">Kitöltések</a>
+                                    <button class="btn btn-sm btn-outline-secondary mb-1" data-action="toggle" data-id="${Number(exam.id)}">
+                                        ${exam.isActive ? 'Inaktiválás' : 'Aktiválás'}
+                                    </button>
+                                    ${exam.attemptCount === 0
+                                        ? `<button class="btn btn-sm btn-outline-danger mb-1" data-action="delete" data-id="${Number(exam.id)}">Törlés</button>`
+                                        : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                list.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        document.getElementById('examsList').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const exam = examsById[parseInt(btn.dataset.id)];
+            if (!exam) return;
+
+            try {
+                if (btn.dataset.action === 'edit') {
+                    openExamModal(exam);
+                } else if (btn.dataset.action === 'toggle') {
+                    await examApi.changeActive(exam.id, !exam.isActive);
+                    showAlert('Vizsga állapota módosítva.', 'success');
+                    await loadExams();
+                } else if (btn.dataset.action === 'delete') {
+                    if (!confirm(`Biztosan törlöd a(z) „${exam.name}” vizsgát?`)) return;
+                    await examApi.delete(exam.id);
+                    showAlert('Vizsga törölve.', 'success');
+                    await loadExams();
+                }
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        function openExamModal(exam) {
+            const form = document.getElementById('examForm');
+            form.reset();
+            document.getElementById('examId').value = exam ? exam.id : '';
+            document.getElementById('examModalTitle').textContent = exam ? 'Vizsga szerkesztése' : 'Új vizsga';
+            document.getElementById('examSubmitBtn').textContent = exam ? 'Mentés' : 'Vizsga létrehozása';
+
+            if (exam) {
+                // A szerkesztett vizsga egysége/tantárgya akkor is választható legyen, ha (adminnál) már nincs a listában
+                const subjectSelect = document.getElementById('examSubject');
+                const ouSelect = document.getElementById('examOrganization');
+                if (![...subjectSelect.options].some(o => o.value == exam.subject.id)) {
+                    fillSelect(subjectSelect, [...mySubjects, exam.subject], '- Válassz -');
+                }
+                if (![...ouSelect.options].some(o => o.value == exam.organizationUnit.id)) {
+                    fillSelect(ouSelect, [...myOrganizations, exam.organizationUnit], '- Válassz -');
+                }
+                document.getElementById('examName').value = exam.name;
+                subjectSelect.value = exam.subject.id;
+                ouSelect.value = exam.organizationUnit.id;
+                document.getElementById('examStart').value = toLocalInputValue(exam.startTime);
+                document.getElementById('examEnd').value = toLocalInputValue(exam.endTime);
+                document.getElementById('examActive').checked = exam.isActive;
+            }
+
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('examModal')).show();
+        }
+
+        document.getElementById('createExamBtn').addEventListener('click', () => openExamModal(null));
+
+        document.getElementById('examForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = parseInt(document.getElementById('examId').value);
+            const name = document.getElementById('examName').value;
+            const subjectId = parseInt(document.getElementById('examSubject').value);
+            const organizationUnitId = parseInt(document.getElementById('examOrganization').value);
+            // A datetime-local helyi időt ad; toISOString() UTC-re váltja
+            const startTime = new Date(document.getElementById('examStart').value).toISOString();
+            const endTime = new Date(document.getElementById('examEnd').value).toISOString();
+            const isActive = document.getElementById('examActive').checked;
+
+            if (new Date(endTime) <= new Date(startTime)) {
+                showAlert('A vége időpontnak a kezdés után kell lennie.', 'danger');
+                return;
+            }
+
+            try {
+                if (id) {
+                    await examApi.update(id, name, subjectId, organizationUnitId, startTime, endTime, isActive);
+                    showAlert('Vizsga mentve!', 'success');
+                } else {
+                    await examApi.create(name, subjectId, organizationUnitId, startTime, endTime, isActive);
+                    showAlert('Vizsga létrehozva! Most add hozzá a kérdéseket.', 'success');
+                }
+                bootstrap.Modal.getInstance(document.getElementById('examModal')).hide();
+                await loadExams();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        // ---------------- Students ----------------
+        let studentsById = {};
+
+        async function loadStudents() {
+            const list = document.getElementById('studentsList');
+            try {
+                const response = await userApi.list('student', 1, 100);
+                studentsById = Object.fromEntries(response.items.map(s => [s.id, s]));
+
+                if (response.items.length === 0) {
+                    list.innerHTML = '<p class="text-muted">Nincsenek diákok.</p>';
+                    return;
+                }
+
+                list.innerHTML = `
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th>Név</th><th>Email</th><th>Egység</th><th>Tantárgyak</th><th>Állapot</th><th></th></tr></thead>
+                        <tbody>
+                            ${response.items.map(s => `
+                                <tr>
+                                    <td>${escapeHtml(s.name)}</td>
+                                    <td>${escapeHtml(s.email)}</td>
+                                    <td>${s.primaryOU ? escapeHtml(s.primaryOU.name) : '<span class="badge bg-warning text-dark">nincs besorolva</span>'}</td>
+                                    <td>${escapeHtml(s.subjects.map(x => x.name).join(', ')) || '<span class="text-muted">-</span>'}</td>
+                                    <td>${s.isActive ? '<span class="text-success">✓ aktív</span>' : '<span class="text-danger">✗ inaktív</span>'}</td>
+                                    <td class="text-end text-nowrap">
+                                        <button class="btn btn-sm btn-outline-primary" data-action="assign" data-id="${Number(s.id)}">Besorolás</button>
+                                        ${s.primaryOU
+                                            ? `<button class="btn btn-sm ${s.isActive ? 'btn-outline-danger' : 'btn-success'}" data-action="toggle" data-id="${Number(s.id)}">${s.isActive ? 'Tiltás' : 'Aktiválás'}</button>`
+                                            : ''}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                list.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        document.getElementById('studentsList').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const student = studentsById[parseInt(btn.dataset.id)];
+            if (!student) return;
+
+            if (btn.dataset.action === 'assign') {
+                document.getElementById('assignStudentId').value = student.id;
+                document.getElementById('assignStudentName').textContent = student.name;
+                fillSelect(document.getElementById('assignOu'), myOrganizations);
+                fillSelect(document.getElementById('assignSubject'), mySubjects);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('assignModal')).show();
+            } else if (btn.dataset.action === 'toggle') {
+                try {
+                    await userApi.changeActive(student.id, !student.isActive);
+                    showAlert('Állapot módosítva.', 'success');
+                    await loadStudents();
+                } catch (error) {
+                    handleError(error);
+                }
+            }
+        });
+
+        document.getElementById('assignOuBtn').addEventListener('click', async () => {
+            try {
+                await userApi.assignOrganization(
+                    parseInt(document.getElementById('assignStudentId').value),
+                    parseInt(document.getElementById('assignOu').value));
+                showAlert('Diák besorolva.', 'success');
+                await loadStudents();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        document.getElementById('assignSubjectBtn').addEventListener('click', async () => {
+            try {
+                await userApi.assignSubject(
+                    parseInt(document.getElementById('assignStudentId').value),
+                    parseInt(document.getElementById('assignSubject').value));
+                showAlert('Tantárgy hozzárendelve.', 'success');
+                await loadStudents();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        loadSelectOptions();
+        loadExams();
+        loadStudents();
+    </script>
+</body>
+</html>

@@ -1,346 +1,345 @@
 using ExamSystem.Api.Data;
 using ExamSystem.Api.Dtos;
 using ExamSystem.Api.Models;
-using ExamSystem.Api.Utils;
 using ExamSystem.Api.Services;
-using Microsoft.AspNetCore.Mvc;
+using ExamSystem.Api.Utils;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace ExamSystem.Api.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class UserController : ControllerBase
+public class UserController : ApiControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly AccessService _access;
 
-    public UserController(AppDbContext db)
+    public UserController(AppDbContext db, AccessService access)
     {
         _db = db;
+        _access = access;
     }
 
-    private string ActorRole => User.FindFirst(System.Security.Claims.ClaimTypes.Role)!.Value;
-    private int ActorId => int.Parse(User.FindFirst("UserId")!.Value);
-
-    [Authorize(Roles = "admin,superadmin,teacher")]
-    [HttpPost("assign-organization")]
-    public IActionResult AssignOrganization(AssignOrganizationDto dto)
+    // ---------------------------------------------------------
+    // SAJÁT ADATOK
+    // ---------------------------------------------------------
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<IActionResult> Me()
     {
-        if (!PermissionService.CanAssignOrganization(ActorRole))
-            return Unauthorized("Nincs jogosultság szervezet hozzárendeléséhez.");
+        var me = await _db.Users
+            .Where(u => u.Id == ActorId)
+            .Select(u => new
+            {
+                u.Id,
+                u.Name,
+                u.Email,
+                u.Role,
+                u.IsActive,
+                PrimaryOrganizationUnit = u.PrimaryOrganizationUnit == null ? null : new { u.PrimaryOrganizationUnit.Id, u.PrimaryOrganizationUnit.Name },
+                OrganizationUnits = u.OrganizationUnits.Select(o => new { o.Id, o.Name }).ToList(),
+                Subjects = u.Subjects.Select(s => new { s.Id, s.Name }).ToList()
+            })
+            .FirstOrDefaultAsync();
 
-        var user = _db.Users
+        return me == null ? NotFound("Felhasználó nem található.") : Ok(me);
+    }
+
+    // ---------------------------------------------------------
+    // HOZZÁRENDELÉSEK
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpPost("assign-organization")]
+    public async Task<IActionResult> AssignOrganization(AssignOrganizationDto dto)
+    {
+        var user = await _db.Users
             .Include(u => u.OrganizationUnits)
-            .FirstOrDefault(u => u.Id == dto.UserId);
-
+            .FirstOrDefaultAsync(u => u.Id == dto.UserId);
         if (user == null)
             return NotFound("Felhasználó nem található.");
 
-        if (user.Role == "superadmin")
-            return BadRequest("Superadmin nem rendelhető szervezethez.");
+        if (!PermissionService.CanAssign(ActorRole, user.Role))
+            return Forbidden("Nincs jogosultság ennek a felhasználónak a szervezeti egységét módosítani.");
 
-        var ou = _db.OrganizationUnits.Find(dto.OrganizationUnitId);
+        var ou = await _db.OrganizationUnits.FindAsync(dto.OrganizationUnitId);
         if (ou == null)
-            return NotFound("Szervezet nem található.");
+            return NotFound("Szervezeti egység nem található.");
+        if (!ou.IsActive)
+            return BadRequest("A szervezeti egység inaktív.");
 
-        // STUDENT → csak 1 OU
-        if (user.Role == "student")
+        if (ActorRole == Roles.Teacher)
         {
-            user.PrimaryOrganizationUnitId = ou.Id;
-            _db.SaveChanges();
-            return Ok("Szervezet hozzárendelve a diákhoz.");
+            var scope = await _access.GetTeacherScopeAsync(ActorId);
+            // Tanár: saját egységébe sorolhat, és csak még be nem sorolt vagy a saját egységében lévő diákot
+            if (!scope.OrganizationUnitIds.Contains(ou.Id))
+                return Forbidden("Csak a saját szervezeti egységedbe sorolhatsz diákot.");
+            if (user.PrimaryOrganizationUnitId != null && !scope.CoversStudent(user))
+                return Forbidden("Ez a diák egy másik szervezeti egységhez tartozik.");
         }
 
-        // TEACHER / ADMIN → több OU is lehet
-        if (!user.OrganizationUnits.Contains(ou))
+        if (user.Role == Roles.Student)
+        {
+            // Diák: pontosan egy elsődleges egység
+            user.PrimaryOrganizationUnitId = ou.Id;
+            await _db.SaveChangesAsync();
+            return Ok("Szervezeti egység hozzárendelve a diákhoz.");
+        }
+
+        // Tanár / admin: több egység is lehet
+        if (!user.OrganizationUnits.Any(o => o.Id == ou.Id))
             user.OrganizationUnits.Add(ou);
 
-        _db.SaveChanges();
-        return Ok("Szervezet hozzárendelve.");
+        await _db.SaveChangesAsync();
+        return Ok("Szervezeti egység hozzárendelve.");
     }
 
-    [Authorize(Roles = "admin,superadmin,teacher")]
+    [Authorize(Roles = Roles.Staff)]
     [HttpPost("assign-subject")]
-    public IActionResult AssignSubject(AssignSubjectDto dto)
+    public async Task<IActionResult> AssignSubject(AssignSubjectDto dto)
     {
-        if (!PermissionService.CanAssignSubject(ActorRole))
-            return Unauthorized("Nincs jogosultság tantárgy hozzárendeléséhez.");
-
-        var user = _db.Users
+        var user = await _db.Users
             .Include(u => u.Subjects)
-            .FirstOrDefault(u => u.Id == dto.UserId);
-
+            .FirstOrDefaultAsync(u => u.Id == dto.UserId);
         if (user == null)
             return NotFound("Felhasználó nem található.");
 
-        var subject = _db.Subjects.Find(dto.SubjectId);
+        if (!PermissionService.CanAssign(ActorRole, user.Role) || !await _access.IsInActorScopeAsync(ActorRole, ActorId, user))
+            return Forbidden("Nincs jogosultság ennek a felhasználónak tantárgyat rendelni.");
+
+        var subject = await _db.Subjects.FindAsync(dto.SubjectId);
         if (subject == null)
             return NotFound("Tantárgy nem található.");
+        if (!subject.IsActive)
+            return BadRequest("A tantárgy inaktív.");
 
-        if (!user.Subjects.Contains(subject))
+        if (ActorRole == Roles.Teacher)
+        {
+            var scope = await _access.GetTeacherScopeAsync(ActorId);
+            if (!scope.SubjectIds.Contains(subject.Id))
+                return Forbidden("Csak a saját tantárgyadat rendelheted hozzá.");
+        }
+
+        if (!user.Subjects.Any(s => s.Id == subject.Id))
             user.Subjects.Add(subject);
 
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
         return Ok("Tantárgy hozzárendelve.");
     }
 
-
-    [Authorize(Roles = "admin,superadmin")]
+    // ---------------------------------------------------------
+    // LÉTREHOZÁS
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Admins)]
     [HttpPost("create-teacher")]
-    public IActionResult CreateTeacher(TeacherCreateDto dto)
+    public async Task<IActionResult> CreateTeacher(TeacherCreateDto dto)
     {
-        // email egyediség
-        if (_db.Users.Any(u => u.Email == dto.Email))
-            return BadRequest("Ezzel az email címmel már létezik felhasználó.");
+        var (user, error) = await BuildUserAsync(dto, Roles.Teacher);
+        if (error != null) return error;
 
-        if (!PermissionService.CanCreateTeacher(ActorRole))
-        return Unauthorized("Nincs jogosultság tanár létrehozásához.");
+        var ous = await LoadOrganizationUnitsAsync(dto.OrganizationUnitIds);
+        if (ous == null) return BadRequest("Ismeretlen vagy inaktív szervezeti egység.");
+        var subjects = await LoadSubjectsAsync(dto.SubjectIds);
+        if (subjects == null) return BadRequest("Ismeretlen vagy inaktív tantárgy.");
 
-        var user = new User
-        {
-            Name = dto.Name,
-            Email = dto.Email,
-            Role = "teacher",
-            PasswordHash = PasswordHelper.HashPassword(dto.Password),
-            IsActive = true
-        };
+        user!.OrganizationUnits.AddRange(ous);
+        user.Subjects.AddRange(subjects);
 
         _db.Users.Add(user);
-        _db.SaveChanges();
-
-        return Ok("Tanár létrehozva.");
+        await _db.SaveChangesAsync();
+        return Ok(new { Message = "Tanár létrehozva.", user.Id });
     }
 
-    [Authorize(Roles = "admin,superadmin")]
+    [Authorize(Roles = Roles.Admins)]
     [HttpPost("create-admin")]
-    public IActionResult CreateAdmin(AdminCreateDto dto)
+    public async Task<IActionResult> CreateAdmin(AdminCreateDto dto)
     {
-        // email egyediség
-        if (_db.Users.Any(u => u.Email == dto.Email))
-            return BadRequest("Ezzel az email címmel már létezik felhasználó.");
+        var (user, error) = await BuildUserAsync(dto, Roles.Admin);
+        if (error != null) return error;
 
-        if (!PermissionService.CanCreateAdmin(ActorRole))
-        return Unauthorized("Nincs jogosultság admin létrehozásához.");
-
-        var user = new User
-        {
-            Name = dto.Name,
-            Email = dto.Email,
-            Role = "admin",
-            PasswordHash = PasswordHelper.HashPassword(dto.Password),
-            IsActive = true
-        };
-
-        _db.Users.Add(user);
-        _db.SaveChanges();
-
-        return Ok("Admin létrehozva.");
+        _db.Users.Add(user!);
+        await _db.SaveChangesAsync();
+        return Ok(new { Message = "Admin létrehozva.", user!.Id });
     }
 
-    [Authorize(Roles = "admin,superadmin,teacher")]
+    [Authorize(Roles = Roles.Staff)]
     [HttpPost("create-student")]
-    public IActionResult CreateStudent(StudentCreateDto dto)
+    public async Task<IActionResult> CreateStudent(StudentCreateDto dto)
     {
-        // email egyediség
-        if (_db.Users.Any(u => u.Email == dto.Email))
-            return BadRequest("Ezzel az email címmel már létezik felhasználó.");
+        var (user, error) = await BuildUserAsync(dto, Roles.Student);
+        if (error != null) return error;
 
-        if (!PermissionService.CanCreateStudent(ActorRole))
-        return Unauthorized("Nincs jogosultság diák létrehozásához.");
-
-        var user = new User
+        if (dto.OrganizationUnitId is int ouId)
         {
-            Name = dto.Name,
-            Email = dto.Email,
-            Role = "student",
-            PasswordHash = PasswordHelper.HashPassword(dto.Password),
-            IsActive = true
-        };
+            var ou = await _db.OrganizationUnits.FindAsync(ouId);
+            if (ou == null || !ou.IsActive)
+                return BadRequest("Ismeretlen vagy inaktív szervezeti egység.");
+            user!.PrimaryOrganizationUnitId = ou.Id;
+        }
 
+        var subjects = await LoadSubjectsAsync(dto.SubjectIds);
+        if (subjects == null) return BadRequest("Ismeretlen vagy inaktív tantárgy.");
+
+        if (ActorRole == Roles.Teacher)
+        {
+            // Tanár csak a saját egységébe és saját tantárgyaival hozhat létre diákot
+            var scope = await _access.GetTeacherScopeAsync(ActorId);
+            if (dto.OrganizationUnitId is not int teacherOuId || !scope.OrganizationUnitIds.Contains(teacherOuId))
+                return Forbidden("Tanárként a diákot a saját szervezeti egységedbe kell sorolnod.");
+            if (subjects.Any(s => !scope.SubjectIds.Contains(s.Id)))
+                return Forbidden("Csak a saját tantárgyaidat rendelheted hozzá.");
+        }
+
+        user!.Subjects.AddRange(subjects);
         _db.Users.Add(user);
-        _db.SaveChanges();
-
-        return Ok("Diák létrehozva.");
+        await _db.SaveChangesAsync();
+        return Ok(new { Message = "Diák létrehozva.", user.Id });
     }
 
+    // ---------------------------------------------------------
+    // MÓDOSÍTÁS
+    // ---------------------------------------------------------
     [Authorize]
     [HttpPost("change-name")]
-    public IActionResult ChangeName(int userId, string newName)
+    public async Task<IActionResult> ChangeName(ChangeNameDto dto)
     {
-        var target = _db.Users.FirstOrDefault(u => u.Id == userId);
+        var target = await _db.Users.FindAsync(dto.UserId);
         if (target == null) return NotFound("Felhasználó nem található.");
 
-        if (!PermissionService.CanModifyName(ActorRole, target.Role))
-            return Unauthorized("Nincs jogosultság a név módosításához.");
+        if (!PermissionService.CanModifyName(ActorRole, ActorId, target.Role, target.Id) ||
+            !await _access.IsInActorScopeAsync(ActorRole, ActorId, target))
+            return Forbidden("Nincs jogosultság a név módosításához.");
 
-        target.Name = newName;
-        _db.SaveChanges();
-
+        target.Name = dto.NewName.Trim();
+        await _db.SaveChangesAsync();
         return Ok("Név módosítva.");
     }
 
     [Authorize]
     [HttpPost("change-email")]
-    public IActionResult ChangeEmail(int userId, string newEmail)
+    public async Task<IActionResult> ChangeEmail(ChangeEmailDto dto)
     {
-        var target = _db.Users.FirstOrDefault(u => u.Id == userId);
+        var target = await _db.Users.FindAsync(dto.UserId);
         if (target == null) return NotFound("Felhasználó nem található.");
 
-        if (!PermissionService.CanModifyEmail(ActorRole, target.Role))
-            return Unauthorized("Nincs jogosultság az email módosításához.");
+        if (!PermissionService.CanModifyEmail(ActorRole, ActorId, target.Role, target.Id))
+            return Forbidden("Nincs jogosultság az email módosításához.");
 
-        if (_db.Users.Any(u => u.Email == newEmail))
-            return BadRequest("Ez az email már foglalt.");
+        var email = EmailHelper.Normalize(dto.NewEmail);
+        if (await _db.Users.AnyAsync(u => u.Email == email && u.Id != target.Id))
+            return ConflictMessage("Ez az email cím már foglalt.");
 
-        target.Email = newEmail;
-        _db.SaveChanges();
-
+        target.Email = email;
+        await _db.SaveChangesAsync();
         return Ok("Email módosítva.");
     }
 
     [Authorize]
     [HttpPost("change-password")]
-    public IActionResult ChangePassword(int userId, string newPassword)
+    public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
     {
-        var target = _db.Users.FirstOrDefault(u => u.Id == userId);
+        var target = await _db.Users.FindAsync(dto.UserId);
         if (target == null) return NotFound("Felhasználó nem található.");
 
-        if (!PermissionService.CanModifyPassword(ActorRole, target.Role))
-            return Unauthorized("Nincs jogosultság a jelszó módosításához.");
+        if (!PermissionService.CanModifyPassword(ActorRole, ActorId, target.Role, target.Id))
+            return Forbidden("Nincs jogosultság a jelszó módosításához.");
 
-        target.PasswordHash = PasswordHelper.HashPassword(newPassword);
-        _db.SaveChanges();
+        // Saját jelszónál a régit is ellenőrizzük (ellopott token önmagában ne legyen elég)
+        if (target.Id == ActorId &&
+            (string.IsNullOrEmpty(dto.CurrentPassword) || !PasswordHelper.VerifyPassword(dto.CurrentPassword, target.PasswordHash)))
+            return BadRequest("A jelenlegi jelszó hibás.");
 
+        target.PasswordHash = PasswordHelper.HashPassword(dto.NewPassword);
+        await _db.SaveChangesAsync();
         return Ok("Jelszó módosítva.");
     }
 
-    [Authorize]
+    [Authorize(Roles = Roles.Admins)]
     [HttpPost("change-role")]
-    public IActionResult ChangeRole(int userId, string newRole)
+    public async Task<IActionResult> ChangeRole(ChangeRoleDto dto)
     {
-        var target = _db.Users.FirstOrDefault(u => u.Id == userId);
+        var target = await _db.Users.FindAsync(dto.UserId);
         if (target == null) return NotFound("Felhasználó nem található.");
 
-        if (!PermissionService.CanModifyRole(ActorRole, target.Role))
-            return Unauthorized("Nincs jogosultság a szerepkör módosításához.");
+        if (!Roles.IsValid(dto.NewRole))
+            return BadRequest("Ismeretlen szerepkör.");
 
-        target.Role = newRole;
-        _db.SaveChanges();
+        if (!PermissionService.CanModifyRole(ActorRole, ActorId, target.Role, target.Id, dto.NewRole))
+            return Forbidden("Nincs jogosultság a szerepkör módosításához.");
 
+        target.Role = Roles.Normalize(dto.NewRole);
+        await _db.SaveChangesAsync();
         return Ok("Szerepkör módosítva.");
     }
 
-    [Authorize]
+    [Authorize(Roles = Roles.Staff)]
     [HttpPost("change-active")]
-    public IActionResult ChangeActive(int userId, bool isActive)
+    public async Task<IActionResult> ChangeActive(ChangeUserActiveDto dto)
     {
-        var target = _db.Users.FirstOrDefault(u => u.Id == userId);
+        var target = await _db.Users.FindAsync(dto.UserId);
         if (target == null) return NotFound("Felhasználó nem található.");
 
-        if (!PermissionService.CanModifyActive(ActorRole, target.Role))
-            return Unauthorized("Nincs jogosultság az aktív állapot módosításához.");
+        if (!PermissionService.CanModifyActive(ActorRole, ActorId, target.Role, target.Id) ||
+            !await _access.IsInActorScopeAsync(ActorRole, ActorId, target))
+            return Forbidden("Nincs jogosultság az aktív állapot módosításához.");
 
-        target.IsActive = isActive;
-        _db.SaveChanges();
-
+        target.IsActive = dto.IsActive;
+        await _db.SaveChangesAsync();
         return Ok("Aktív állapot módosítva.");
     }
-   [Authorize(Roles = "admin,superadmin,teacher")]
+
+    // ---------------------------------------------------------
+    // LISTÁZÁS
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
     [HttpGet("list")]
-    public IActionResult ListUsers(
+    public async Task<IActionResult> ListUsers(
         string? role,
         int? ouId,
         int? subjectId,
         bool? active,
         int page = 1,
         int pageSize = 20,
-        string sort = "name"
-    )
+        string sort = "name")
     {
-        var query = _db.Users
-            .Include(u => u.PrimaryOrganizationUnit)
-            .Include(u => u.OrganizationUnits)
-            .Include(u => u.Subjects)
-            .AsQueryable();
+        (page, pageSize) = NormalizePaging(page, pageSize);
 
-        // ---------------------------------------------------------
-        // TEACHER: csak saját OU-ban lévő usereket láthat
-        // ---------------------------------------------------------
-        if (ActorRole == "teacher")
+        var query = _db.Users.AsNoTracking().AsQueryable();
+
+        // Tanár: a saját egységeiben lévő felhasználók, plusz a még be nem sorolt diákok (aktiváláshoz)
+        if (ActorRole == Roles.Teacher)
         {
-            // Teacher OU-k betöltése
-            var teacher = _db.Users
-                .Include(t => t.OrganizationUnits)
-                .FirstOrDefault(t => t.Id == ActorId);
-
-            if (teacher == null)
-                return Unauthorized("Teacher nem található.");
-
-            var teacherOuIds = teacher.OrganizationUnits.Select(ou => ou.Id).ToList();
-
+            var teacherOuIds = (await _access.GetTeacherScopeAsync(ActorId)).OrganizationUnitIds.ToList();
             query = query.Where(u =>
-                // Student → Primary OU
-                (u.PrimaryOrganizationUnitId != null &&
-                teacherOuIds.Contains(u.PrimaryOrganizationUnitId.Value))
-
-                ||
-
-                // Teacher/Admin → több OU
-                u.OrganizationUnits.Any(ou => teacherOuIds.Contains(ou.Id))
-            );
+                (u.PrimaryOrganizationUnitId != null && teacherOuIds.Contains(u.PrimaryOrganizationUnitId.Value)) ||
+                (u.Role == Roles.Student && u.PrimaryOrganizationUnitId == null) ||
+                u.OrganizationUnits.Any(o => teacherOuIds.Contains(o.Id)));
         }
 
-        // ---------------------------------------------------------
-        // ROLE SZŰRÉS
-        // ---------------------------------------------------------
         if (!string.IsNullOrWhiteSpace(role))
-            query = query.Where(u => u.Role == role);
+        {
+            var normalizedRole = Roles.Normalize(role);
+            query = query.Where(u => u.Role == normalizedRole);
+        }
 
-        // ---------------------------------------------------------
-        // OU SZŰRÉS
-        // ---------------------------------------------------------
         if (ouId.HasValue)
-        {
-            query = query.Where(u =>
-                u.PrimaryOrganizationUnitId == ouId.Value ||
-                u.OrganizationUnits.Any(ou => ou.Id == ouId.Value)
-            );
-        }
+            query = query.Where(u => u.PrimaryOrganizationUnitId == ouId.Value || u.OrganizationUnits.Any(o => o.Id == ouId.Value));
 
-        // ---------------------------------------------------------
-        // TANTÁRGY SZŰRÉS
-        // ---------------------------------------------------------
         if (subjectId.HasValue)
-        {
-            query = query.Where(u =>
-                u.Subjects.Any(s => s.Id == subjectId.Value)
-            );
-        }
+            query = query.Where(u => u.Subjects.Any(s => s.Id == subjectId.Value));
 
-        // ---------------------------------------------------------
-        // ACTIVE / INACTIVE SZŰRÉS
-        // ---------------------------------------------------------
         if (active.HasValue)
             query = query.Where(u => u.IsActive == active.Value);
 
-        // ---------------------------------------------------------
-        // SORTING
-        // ---------------------------------------------------------
-        query = sort switch
+        query = sort.Trim().ToLowerInvariant() switch
         {
-            "name" => query.OrderBy(u => u.Name),
             "email" => query.OrderBy(u => u.Email),
-            "role" => query.OrderBy(u => u.Role),
-            "active" => query.OrderBy(u => u.IsActive),
+            "role" => query.OrderBy(u => u.Role).ThenBy(u => u.Name),
+            "active" => query.OrderBy(u => u.IsActive).ThenBy(u => u.Name),
             _ => query.OrderBy(u => u.Name)
         };
 
-        // ---------------------------------------------------------
-        // PAGING
-        // ---------------------------------------------------------
-        var totalCount = query.Count();
-        var users = query
+        var totalCount = await query.CountAsync();
+        var users = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(u => new
@@ -350,27 +349,51 @@ public class UserController : ControllerBase
                 u.Email,
                 u.Role,
                 u.IsActive,
-
                 PrimaryOU = u.PrimaryOrganizationUnit != null
                     ? new { u.PrimaryOrganizationUnit.Id, u.PrimaryOrganizationUnit.Name }
                     : null,
-
-                OrganizationUnits = u.OrganizationUnits
-                    .Select(ou => new { ou.Id, ou.Name })
-                    .ToList(),
-
-                Subjects = u.Subjects
-                    .Select(s => new { s.Id, s.Name })
-                    .ToList()
+                OrganizationUnits = u.OrganizationUnits.Select(o => new { o.Id, o.Name }).ToList(),
+                Subjects = u.Subjects.Select(s => new { s.Id, s.Name }).ToList()
             })
-            .ToList();
+            .ToListAsync();
 
-        return Ok(new
+        return Ok(new { TotalCount = totalCount, Page = page, PageSize = pageSize, Items = users });
+    }
+
+    // ---------------------------------------------------------
+    // Segédfüggvények
+    // ---------------------------------------------------------
+    private async Task<(User? User, IActionResult? Error)> BuildUserAsync(UserCreateBaseDto dto, string role)
+    {
+        var email = EmailHelper.Normalize(dto.Email);
+        if (await _db.Users.AnyAsync(u => u.Email == email))
+            return (null, ConflictMessage("Ezzel az email címmel már létezik felhasználó."));
+
+        return (new User
         {
-            TotalCount = totalCount,
-            Page = page,
-            PageSize = pageSize,
-            Items = users
-        });
+            Name = dto.Name.Trim(),
+            Email = email,
+            Role = role,
+            PasswordHash = PasswordHelper.HashPassword(dto.Password),
+            IsActive = true
+        }, null);
+    }
+
+    /// <summary>A megadott, aktív egységek; null, ha valamelyik nem létezik vagy inaktív.</summary>
+    private async Task<List<OrganizationUnit>?> LoadOrganizationUnitsAsync(List<int>? ids)
+    {
+        var distinct = (ids ?? new List<int>()).Distinct().ToList();
+        if (distinct.Count == 0) return new List<OrganizationUnit>();
+        var found = await _db.OrganizationUnits.Where(o => distinct.Contains(o.Id) && o.IsActive).ToListAsync();
+        return found.Count == distinct.Count ? found : null;
+    }
+
+    /// <summary>A megadott, aktív tantárgyak; null, ha valamelyik nem létezik vagy inaktív.</summary>
+    private async Task<List<Subject>?> LoadSubjectsAsync(List<int>? ids)
+    {
+        var distinct = (ids ?? new List<int>()).Distinct().ToList();
+        if (distinct.Count == 0) return new List<Subject>();
+        var found = await _db.Subjects.Where(s => distinct.Contains(s.Id) && s.IsActive).ToListAsync();
+        return found.Count == distinct.Count ? found : null;
     }
 }

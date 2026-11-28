@@ -1,3 +1,5 @@
+namespace ExamSystem.Api.Models;
+
 public class OrganizationUnit
 {
     public int Id { get; set; }

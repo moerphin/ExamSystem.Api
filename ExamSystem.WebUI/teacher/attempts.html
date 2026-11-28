@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamSystem - Vizsgafelvételek</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="../teacher.html">← Vissza</a>
+        </div>
+    </nav>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" class="container mt-3"></div>
+
+    <!-- Attempts -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1 id="examTitle">-</h1>
+            <p>Hallgatók vizsgafelvételei</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div id="attemptsList">
+                    <div class="spinner-border"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grade Answer Modal -->
+    <div class="modal fade" id="gradeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Válasz értékelése</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="gradeContent"></div>
+                    <form id="gradeForm">
+                        <input type="hidden" id="answerId">
+                        <input type="hidden" id="maxPoints">
+                        <div class="mb-3">
+                            <label class="form-label">Pontszám</label>
+                            <input type="number" class="form-control" id="points" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Megjegyzés</label>
+                            <textarea class="form-control" id="notes" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Értékelés mentése</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+
+    <script>
+        requireRole('teacher', 'admin', 'superadmin');
+
+        const params = new URLSearchParams(window.location.search);
+        const examId = parseInt(params.get('exam'));
+        let currentAttemptId = null;
+        let answersById = {};
+
+        if (!examId) {
+            showAlert('Érvénytelen vizsga azonosító', 'danger');
+            setTimeout(() => window.location.href = '../teacher.html', 2000);
+        }
+
+        async function loadExam() {
+            try {
+                const exam = await examApi.get(examId);
+                document.getElementById('examTitle').textContent = exam.name;
+            } catch (error) {
+                handleError(error);
+            }
+        }
+
+        function statusBadge(status) {
+            const cls = status === 'in_progress' ? 'bg-warning text-dark' : status === 'submitted' ? 'bg-info text-dark' : 'bg-success';
+            return `<span class="badge ${cls}">${escapeHtml(formatStatus(status))}</span>`;
+        }
+
+        async function loadAttempts() {
+            currentAttemptId = null;
+            const list = document.getElementById('attemptsList');
+            try {
+                const response = await examAttemptApi.getExamAttempts(examId, null, null, 1, 100);
+
+                if (!response.items || response.items.length === 0) {
+                    list.innerHTML = '<p class="text-muted">Még senki nem kezdte el a vizsgát.</p>';
+                    return;
+                }
+
+                list.innerHTML = response.items.map(attempt => `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">${escapeHtml(attempt.studentName)}</h6>
+                                    <small class="text-muted">
+                                        Kezdés: ${escapeHtml(formatDate(attempt.startedAt))}<br>
+                                        Beadás: ${escapeHtml(formatDate(attempt.finishedAt))}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="mb-2">
+                                        ${statusBadge(attempt.status)}
+                                        ${attempt.totalScore !== null
+                                            ? `<strong class="ms-2">${Number(attempt.totalScore)}/${Number(attempt.maxScore)} pont</strong>`
+                                            : attempt.status === 'submitted' ? `<span class="ms-2 text-muted">${Number(attempt.ungradedCount)} válasz vár értékelésre</span>` : ''}
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary" data-attempt-id="${Number(attempt.id)}">Megtekintés</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                list.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        async function viewAttempt(attemptId) {
+            currentAttemptId = attemptId;
+            const list = document.getElementById('attemptsList');
+            try {
+                const attempt = await examAttemptApi.get(attemptId);
+                answersById = Object.fromEntries(attempt.answers.map(a => [a.id, a]));
+                const canGrade = attempt.status !== 'in_progress';
+
+                list.innerHTML = `
+                    <div class="mb-3">
+                        <button class="btn btn-secondary btn-sm" id="backBtn">← Vissza a listához</button>
+                    </div>
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between">
+                            <h5 class="mb-0">${escapeHtml(attempt.studentName)} – ${escapeHtml(attempt.examName)}</h5>
+                            <div>${statusBadge(attempt.status)}
+                                ${attempt.totalScore !== null ? `<strong class="ms-2">${Number(attempt.totalScore)}/${Number(attempt.maxScore)} pont</strong>` : ''}</div>
+                        </div>
+                        <div class="card-body">
+                            ${!canGrade ? '<div class="alert alert-warning">A vizsga még folyamatban van, beadás után javítható.</div>' : ''}
+                            ${attempt.answers.length === 0 ? '<p class="text-muted">Még nincs válasz.</p>' : ''}
+                            ${attempt.answers.map(answer => `
+                                <div class="border-bottom pb-3 mb-3">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6>${escapeHtml(answer.questionText)}</h6>
+                                            <p class="mb-1"><strong>Válasz:</strong>
+                                                ${answer.responseText
+                                                    ? `<span style="white-space: pre-wrap">${escapeHtml(answer.responseText)}</span>`
+                                                    : '<span class="text-muted">(nincs válasz)</span>'}
+                                            </p>
+                                            <small class="text-muted">Max. ${Number(answer.maxPoints)} pont</small>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            ${answer.pointsAwarded !== null
+                                                ? `<div class="mb-2"><strong>${Number(answer.pointsAwarded)}/${Number(answer.maxPoints)} pont</strong></div>
+                                                   ${answer.graderNotes ? `<small class="d-block mb-2">${escapeHtml(answer.graderNotes)}</small>` : ''}`
+                                                : '<div class="mb-2"><span class="badge bg-warning text-dark">Értékelésre vár</span></div>'}
+                                            ${canGrade
+                                                ? `<button class="btn btn-sm ${answer.pointsAwarded === null ? 'btn-primary' : 'btn-outline-secondary'}" data-answer-id="${Number(answer.id)}">
+                                                       ${answer.pointsAwarded === null ? 'Értékelés' : 'Átpontozás'}
+                                                   </button>`
+                                                : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                handleError(error);
+            }
+        }
+
+        document.getElementById('attemptsList').addEventListener('click', (e) => {
+            if (e.target.closest('#backBtn')) {
+                loadAttempts();
+                return;
+            }
+            const attemptBtn = e.target.closest('button[data-attempt-id]');
+            if (attemptBtn) {
+                viewAttempt(parseInt(attemptBtn.dataset.attemptId));
+                return;
+            }
+            const answerBtn = e.target.closest('button[data-answer-id]');
+            if (answerBtn) {
+                openGradeModal(answersById[parseInt(answerBtn.dataset.answerId)]);
+            }
+        });
+
+        function openGradeModal(answer) {
+            if (!answer) return;
+            document.getElementById('gradeContent').innerHTML = `
+                <p class="mb-1"><strong>${escapeHtml(answer.questionText)}</strong></p>
+                <p class="text-muted" style="white-space: pre-wrap">${escapeHtml(answer.responseText) || '(nincs válasz)'}</p>
+            `;
+            document.getElementById('answerId').value = answer.id;
+            document.getElementById('maxPoints').value = answer.maxPoints;
+            document.getElementById('points').value = answer.pointsAwarded ?? 0;
+            document.getElementById('points').max = answer.maxPoints;
+            document.getElementById('notes').value = answer.graderNotes || '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('gradeModal')).show();
+        }
+
+        document.getElementById('gradeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const answerId = parseInt(document.getElementById('answerId').value);
+            const points = parseInt(document.getElementById('points').value);
+            const maxPoints = parseInt(document.getElementById('maxPoints').value);
+            const notes = document.getElementById('notes').value;
+
+            if (isNaN(points) || points < 0 || points > maxPoints) {
+                showAlert(`A pontszám 0 és ${maxPoints} között lehet!`, 'danger');
+                return;
+            }
+
+            try {
+                await examAttemptApi.gradeAnswer(answerId, points, notes);
+                showAlert('Válasz értékelve!', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('gradeModal')).hide();
+                if (currentAttemptId) await viewAttempt(currentAttemptId);
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        loadExam();
+        loadAttempts();
+    </script>
+</body>
+</html>

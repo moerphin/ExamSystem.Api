@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamSystem - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">ExamSystem</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="users">Felhasználók</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="organizations">Szervezeti egységek</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="subjects">Tantárgyak</a>
+                    </li>
+                </ul>
+                <button class="btn btn-sm btn-outline-danger ms-3" id="logoutBtn">Kijelentkezés</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" class="container mt-3"></div>
+
+    <!-- Admin Panel -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Admin Panel</h1>
+            <p>Kezeld a felhasználókat, szervezeti egységeket és tantárgyakat</p>
+        </div>
+
+        <!-- Users Section -->
+        <div id="usersSection" class="admin-section">
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <button class="btn btn-primary" id="addUserBtn">+ Új felhasználó</button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Felhasználók listája</h5>
+                        </div>
+                        <div class="card-body" id="usersList">
+                            <div class="spinner-border"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Organizations Section -->
+        <div id="organizationsSection" class="admin-section" style="display: none;">
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <button class="btn btn-primary" id="addOrgBtn">+ Új szervezeti egység</button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Szervezeti egységek</h5>
+                        </div>
+                        <div class="card-body" id="orgsList">
+                            <div class="spinner-border"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subjects Section -->
+        <div id="subjectsSection" class="admin-section" style="display: none;">
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <button class="btn btn-primary" id="addSubjectBtn">+ Új tantárgy</button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Tantárgyak</h5>
+                        </div>
+                        <div class="card-body" id="subjectsList">
+                            <div class="spinner-border"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Felhasználó hozzáadása</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <div class="mb-3">
+                            <label class="form-label">Név</label>
+                            <input type="text" class="form-control" id="userName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="userEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Jelszó</label>
+                            <input type="password" class="form-control" id="userPassword" minlength="8" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Szerepkör</label>
+                            <select class="form-select" id="userRole" required>
+                                <option value="">- Válassz -</option>
+                                <option value="student">Hallgató</option>
+                                <option value="teacher">Tanár</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Hozzáadás</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Organization Modal -->
+    <div class="modal fade" id="orgModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Szervezeti egység hozzáadása</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="orgForm">
+                        <div class="mb-3">
+                            <label class="form-label">Név</label>
+                            <input type="text" class="form-control" id="orgName" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Hozzáadás</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Subject Modal -->
+    <div class="modal fade" id="subjectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tantárgy hozzáadása</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="subjectForm">
+                        <div class="mb-3">
+                            <label class="form-label">Név</label>
+                            <input type="text" class="form-control" id="subjectName" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Hozzáadás</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Modal -->
+    <div class="modal fade" id="assignModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Hozzárendelés: <span id="assignUserName"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="assignUserId">
+                    <div class="mb-3">
+                        <label class="form-label" for="assignOu">Szervezeti egység</label>
+                        <div class="input-group">
+                            <select class="form-select" id="assignOu"></select>
+                            <button class="btn btn-outline-primary" type="button" id="assignOuBtn">Hozzárendel</button>
+                        </div>
+                        <small class="text-muted">Diáknál ez lesz az egyetlen (elsődleges) egysége, tanárnál hozzáadódik.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="assignSubject">Tantárgy</label>
+                        <div class="input-group">
+                            <select class="form-select" id="assignSubject"></select>
+                            <button class="btn btn-outline-primary" type="button" id="assignSubjectBtn">Hozzárendel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        requireRole('admin', 'superadmin');
+
+        const currentUserId = getCurrentUserId();
+        let organizations = [];
+        let subjects = [];
+
+        // Section navigation
+        document.querySelectorAll('[data-section]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = e.target.dataset.section;
+                document.querySelectorAll('.admin-section').forEach(el => el.style.display = 'none');
+                document.getElementById(section + 'Section').style.display = 'block';
+                if (section === 'users') loadUsers();
+                if (section === 'organizations') loadOrganizations();
+                if (section === 'subjects') loadSubjects();
+            });
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Biztosan ki szeretnél jelentkezni?')) logout();
+        });
+
+        function activeMark(isActive) {
+            return isActive ? '<span class="text-success">✓ aktív</span>' : '<span class="text-danger">✗ inaktív</span>';
+        }
+
+        async function loadCatalogs() {
+            [organizations, subjects] = await Promise.all([organizationApi.list(), subjectApi.list()]);
+        }
+
+        // ---------------- Users ----------------
+        async function loadUsers() {
+            const list = document.getElementById('usersList');
+            try {
+                const response = await userApi.list(null, 1, 100);
+                if (!response.items || response.items.length === 0) {
+                    list.innerHTML = '<p class="text-muted">Nincsenek felhasználók.</p>';
+                    return;
+                }
+
+                list.innerHTML = `
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Név</th>
+                                <th>Email</th>
+                                <th>Szerepkör</th>
+                                <th>Egység(ek)</th>
+                                <th>Tantárgyak</th>
+                                <th>Állapot</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${response.items.map(user => {
+                                const ous = user.primaryOU ? [user.primaryOU] : user.organizationUnits;
+                                const isSelf = user.id === currentUserId;
+                                const canEdit = !isSelf && user.role !== 'superadmin';
+                                return `
+                                <tr>
+                                    <td>${escapeHtml(user.name)}</td>
+                                    <td>${escapeHtml(user.email)}</td>
+                                    <td><span class="badge bg-secondary">${escapeHtml(formatRole(user.role))}</span></td>
+                                    <td>${escapeHtml(ous.map(o => o.name).join(', ')) || '<span class="text-muted">-</span>'}</td>
+                                    <td>${escapeHtml(user.subjects.map(s => s.name).join(', ')) || '<span class="text-muted">-</span>'}</td>
+                                    <td>${activeMark(user.isActive)}</td>
+                                    <td class="text-end text-nowrap">
+                                        ${canEdit ? `
+                                            <button class="btn btn-sm ${user.isActive ? 'btn-outline-danger' : 'btn-success'}"
+                                                    data-action="toggle-active" data-id="${Number(user.id)}" data-active="${!user.isActive}">
+                                                ${user.isActive ? 'Tiltás' : 'Aktiválás'}
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-primary" data-action="assign"
+                                                    data-id="${Number(user.id)}" data-name="${escapeHtml(user.name)}">
+                                                Hozzárendelés
+                                            </button>` : ''}
+                                    </td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                list.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        document.getElementById('usersList').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const userId = parseInt(btn.dataset.id);
+
+            if (btn.dataset.action === 'toggle-active') {
+                try {
+                    await userApi.changeActive(userId, btn.dataset.active === 'true');
+                    showAlert('Állapot módosítva.', 'success');
+                    await loadUsers();
+                } catch (error) {
+                    handleError(error);
+                }
+            } else if (btn.dataset.action === 'assign') {
+                await openAssignModal(userId, btn.dataset.name);
+            }
+        });
+
+        function fillSelect(select, items) {
+            select.innerHTML = '';
+            items.filter(i => i.isActive).forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = item.name;
+                select.appendChild(option);
+            });
+        }
+
+        async function openAssignModal(userId, userName) {
+            try {
+                await loadCatalogs();
+                document.getElementById('assignUserId').value = userId;
+                document.getElementById('assignUserName').textContent = userName;
+                fillSelect(document.getElementById('assignOu'), organizations);
+                fillSelect(document.getElementById('assignSubject'), subjects);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('assignModal')).show();
+            } catch (error) {
+                handleError(error);
+            }
+        }
+
+        document.getElementById('assignOuBtn').addEventListener('click', async () => {
+            try {
+                await userApi.assignOrganization(
+                    parseInt(document.getElementById('assignUserId').value),
+                    parseInt(document.getElementById('assignOu').value));
+                showAlert('Szervezeti egység hozzárendelve.', 'success');
+                await loadUsers();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        document.getElementById('assignSubjectBtn').addEventListener('click', async () => {
+            try {
+                await userApi.assignSubject(
+                    parseInt(document.getElementById('assignUserId').value),
+                    parseInt(document.getElementById('assignSubject').value));
+                showAlert('Tantárgy hozzárendelve.', 'success');
+                await loadUsers();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        // ---------------- Organizations / Subjects ----------------
+        function renderCatalogTable(items, kind) {
+            return `
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Név</th><th>Állapot</th><th></th></tr></thead>
+                    <tbody>
+                        ${items.map(item => `
+                            <tr>
+                                <td>${escapeHtml(item.name)}</td>
+                                <td>${activeMark(item.isActive)}</td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm ${item.isActive ? 'btn-outline-danger' : 'btn-success'}"
+                                            data-kind="${kind}" data-id="${Number(item.id)}" data-active="${!item.isActive}">
+                                        ${item.isActive ? 'Inaktiválás' : 'Aktiválás'}
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        async function loadOrganizations() {
+            const list = document.getElementById('orgsList');
+            try {
+                const response = await organizationApi.list();
+                list.innerHTML = response.length === 0
+                    ? '<p class="text-muted">Nincsenek szervezeti egységek.</p>'
+                    : renderCatalogTable(response, 'org');
+            } catch (error) {
+                list.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        async function loadSubjects() {
+            const list = document.getElementById('subjectsList');
+            try {
+                const response = await subjectApi.list();
+                list.innerHTML = response.length === 0
+                    ? '<p class="text-muted">Nincsenek tantárgyak.</p>'
+                    : renderCatalogTable(response, 'subject');
+            } catch (error) {
+                list.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        ['orgsList', 'subjectsList'].forEach(listId => {
+            document.getElementById(listId).addEventListener('click', async (e) => {
+                const btn = e.target.closest('button[data-kind]');
+                if (!btn) return;
+                const id = parseInt(btn.dataset.id);
+                const isActive = btn.dataset.active === 'true';
+                try {
+                    if (btn.dataset.kind === 'org') {
+                        await organizationApi.changeActive(id, isActive);
+                        await loadOrganizations();
+                    } else {
+                        await subjectApi.changeActive(id, isActive);
+                        await loadSubjects();
+                    }
+                    showAlert('Állapot módosítva.', 'success');
+                } catch (error) {
+                    handleError(error);
+                }
+            });
+        });
+
+        // ---------------- Create forms ----------------
+        document.getElementById('addUserBtn').addEventListener('click', () => {
+            document.getElementById('userForm').reset();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('userModal')).show();
+        });
+
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            const password = document.getElementById('userPassword').value;
+            const role = document.getElementById('userRole').value;
+
+            try {
+                if (role === 'student') {
+                    await userApi.createStudent(name, email, password);
+                } else if (role === 'teacher') {
+                    await userApi.createTeacher(name, email, password);
+                } else if (role === 'admin') {
+                    await userApi.createAdmin(name, email, password);
+                }
+                showAlert('Felhasználó létrehozva! Az egységeket és tantárgyakat a „Hozzárendelés” gombbal állíthatod be.', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+                await loadUsers();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        document.getElementById('addOrgBtn').addEventListener('click', () => {
+            document.getElementById('orgForm').reset();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('orgModal')).show();
+        });
+
+        document.getElementById('orgForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await organizationApi.create(document.getElementById('orgName').value);
+                showAlert('Szervezeti egység létrehozva!', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('orgModal')).hide();
+                await loadOrganizations();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        document.getElementById('addSubjectBtn').addEventListener('click', () => {
+            document.getElementById('subjectForm').reset();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('subjectModal')).show();
+        });
+
+        document.getElementById('subjectForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await subjectApi.create(document.getElementById('subjectName').value);
+                showAlert('Tantárgy létrehozva!', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('subjectModal')).hide();
+                await loadSubjects();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        loadUsers();
+    </script>
+</body>
+</html>

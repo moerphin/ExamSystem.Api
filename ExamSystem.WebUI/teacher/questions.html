@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamSystem - Kérdésszerkesztés</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="../teacher.html">← Vissza</a>
+        </div>
+    </nav>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" class="container mt-3"></div>
+
+    <!-- Questions Editor -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1 id="examTitle">-</h1>
+            <p>Kérdések kezelése</p>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <button class="btn btn-primary" id="addQuestionBtn">+ Új kérdés</button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div id="questionsList">
+                    <div class="spinner-border"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Question Modal -->
+    <div class="modal fade" id="questionModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="questionModalTitle">Kérdés hozzáadása</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="questionForm">
+                        <input type="hidden" id="questionId">
+                        <div class="mb-3">
+                            <label class="form-label">Kérdés szövege</label>
+                            <textarea class="form-control" id="questionText" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kérdés típusa</label>
+                            <select class="form-select" id="questionType" required>
+                                <option value="multiple_choice">Feleletválasztós</option>
+                                <option value="short_answer">Rövid válasz</option>
+                                <option value="essay">Esszé</option>
+                            </select>
+                        </div>
+                        <div class="mb-3" id="optionsGroup">
+                            <label class="form-label">Lehetőségek (vesszővel elválasztva)</label>
+                            <input type="text" class="form-control" id="questionOptions" placeholder="A, B, C, D">
+                        </div>
+                        <div class="mb-3" id="correctAnswerGroup">
+                            <label class="form-label">Helyes válasz</label>
+                            <input type="text" class="form-control" id="questionCorrectAnswer" placeholder="Automatikus pontozáshoz (opcionális)">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Pontok</label>
+                            <input type="number" class="form-control" id="questionPoints" value="1" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Sorrend</label>
+                            <input type="number" class="form-control" id="questionOrder" value="0" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="questionSubmitBtn">Kérdés hozzáadása</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+
+    <script>
+        requireRole('teacher', 'admin', 'superadmin');
+
+        const params = new URLSearchParams(window.location.search);
+        const examId = parseInt(params.get('exam'));
+        let questionsById = {};
+        let locked = false;
+
+        if (!examId) {
+            showAlert('Érvénytelen vizsga azonosító', 'danger');
+            setTimeout(() => window.location.href = '../teacher.html', 2000);
+        }
+
+        const typeLabels = {
+            'multiple_choice': 'Feleletválasztós',
+            'short_answer': 'Rövid válasz',
+            'essay': 'Esszé (kézi javítás)'
+        };
+
+        function updateTypeFields() {
+            const type = document.getElementById('questionType').value;
+            document.getElementById('optionsGroup').style.display = type === 'multiple_choice' ? 'block' : 'none';
+            document.getElementById('correctAnswerGroup').style.display = type === 'essay' ? 'none' : 'block';
+        }
+        document.getElementById('questionType').addEventListener('change', updateTypeFields);
+
+        async function loadExam() {
+            try {
+                const exam = await examApi.get(examId);
+                document.getElementById('examTitle').textContent = exam.name;
+                locked = exam.attemptCount > 0;
+                document.getElementById('addQuestionBtn').disabled = locked;
+                if (locked) {
+                    showAlert('Ezt a vizsgát már elkezdték, a kérdések nem módosíthatók.', 'warning');
+                }
+            } catch (error) {
+                handleError(error);
+            }
+        }
+
+        async function loadQuestions() {
+            const list = document.getElementById('questionsList');
+            try {
+                const response = await questionApi.listByExam(examId, 1, 500);
+                questionsById = Object.fromEntries(response.items.map(q => [q.id, q]));
+
+                if (response.items.length === 0) {
+                    list.innerHTML = '<p class="text-muted">Nincsenek kérdések. Adj hozzá egyet!</p>';
+                    return;
+                }
+
+                const total = response.items.reduce((sum, q) => sum + q.maxPoints, 0);
+                list.innerHTML = `<p class="text-muted">Összesen ${response.items.length} kérdés, ${total} pont.</p>` +
+                    response.items.map((q, idx) => `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <h6 class="mb-1">${idx + 1}. kérdés (${Number(q.maxPoints)} pont)</h6>
+                                    <p class="mb-2" style="white-space: pre-wrap">${escapeHtml(q.text)}</p>
+                                    <small class="text-muted">
+                                        Típus: ${escapeHtml(typeLabels[q.questionType] || q.questionType)}
+                                        ${q.options ? `<br>Lehetőségek: ${escapeHtml(q.options.split(',').join(' · '))}` : ''}
+                                        ${q.correctAnswer ? `<br>Helyes válasz: <strong>${escapeHtml(q.correctAnswer)}</strong>` : ''}
+                                    </small>
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    ${locked ? '' : `
+                                        <button class="btn btn-sm btn-outline-primary mb-1" data-action="edit" data-id="${Number(q.id)}">Szerkesztés</button>
+                                        <button class="btn btn-sm btn-outline-danger mb-1" data-action="delete" data-id="${Number(q.id)}">Törlés</button>`}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                list.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        function openQuestionModal(question) {
+            document.getElementById('questionForm').reset();
+            document.getElementById('questionId').value = question ? question.id : '';
+            document.getElementById('questionModalTitle').textContent = question ? 'Kérdés szerkesztése' : 'Kérdés hozzáadása';
+            document.getElementById('questionSubmitBtn').textContent = question ? 'Mentés' : 'Kérdés hozzáadása';
+
+            if (question) {
+                document.getElementById('questionText').value = question.text;
+                document.getElementById('questionType').value = question.questionType;
+                document.getElementById('questionOptions').value = question.options || '';
+                document.getElementById('questionCorrectAnswer').value = question.correctAnswer || '';
+                document.getElementById('questionPoints').value = question.maxPoints;
+                document.getElementById('questionOrder').value = question.order;
+            } else {
+                const maxOrder = Math.max(0, ...Object.values(questionsById).map(q => q.order));
+                document.getElementById('questionOrder').value = maxOrder + 1;
+            }
+
+            updateTypeFields();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('questionModal')).show();
+        }
+
+        document.getElementById('addQuestionBtn').addEventListener('click', () => openQuestionModal(null));
+
+        document.getElementById('questionsList').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const question = questionsById[parseInt(btn.dataset.id)];
+            if (!question) return;
+
+            if (btn.dataset.action === 'edit') {
+                openQuestionModal(question);
+            } else if (btn.dataset.action === 'delete' && confirm('Biztosan törlöd a kérdést?')) {
+                try {
+                    await questionApi.delete(question.id);
+                    showAlert('Kérdés törölve!', 'success');
+                    await loadQuestions();
+                } catch (error) {
+                    handleError(error);
+                }
+            }
+        });
+
+        document.getElementById('questionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = parseInt(document.getElementById('questionId').value);
+            const text = document.getElementById('questionText').value;
+            const questionType = document.getElementById('questionType').value;
+            const options = questionType === 'multiple_choice' ? (document.getElementById('questionOptions').value || null) : null;
+            const correctAnswer = questionType === 'essay' ? null : (document.getElementById('questionCorrectAnswer').value || null);
+            const maxPoints = parseInt(document.getElementById('questionPoints').value);
+            const order = parseInt(document.getElementById('questionOrder').value) || 0;
+
+            try {
+                if (id) {
+                    await questionApi.update(id, text, questionType, options, correctAnswer, maxPoints, order);
+                    showAlert('Kérdés mentve!', 'success');
+                } else {
+                    await questionApi.create(examId, text, questionType, options, correctAnswer, maxPoints, order);
+                    showAlert('Kérdés hozzáadva!', 'success');
+                }
+                bootstrap.Modal.getInstance(document.getElementById('questionModal')).hide();
+                await loadQuestions();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        loadExam().then(loadQuestions);
+    </script>
+</body>
+</html>

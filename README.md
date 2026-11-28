@@ -1,0 +1,70 @@
+# ExamSystem
+
+Vizsgarendszer: ASP.NET Core (.NET 10) API + SQLite, és egy build nélküli HTML/Bootstrap frontend.
+
+| Mappa | Tartalom |
+|---|---|
+| `ExamSystem.Api` | REST API (JWT, EF Core, SQLite) |
+| `ExamSystem.WebUI` | Statikus frontend (`index.html` a belépés) |
+| `ExamSystem.Tests` | xUnit egység- és integrációs tesztek |
+
+## Első indítás (fejlesztés)
+
+```bash
+cd ExamSystem.Api
+
+# 1. JWT aláírókulcs – NINCS a repóban, gépenként egyszer kell beállítani
+dotnet user-secrets set "Jwt:Key" "$(openssl rand -base64 48)"
+#    (PowerShellben: dotnet user-secrets set "Jwt:Key" ([Convert]::ToBase64String((1..48|%{Get-Random -Max 256}))))
+
+# 2. Indítás – az adatbázist (exam.db) a migrációk automatikusan létrehozzák
+dotnet run --launch-profile http
+```
+
+Az API a `http://localhost:5293` címen fut, a Swagger UI: `http://localhost:5293/swagger`.
+
+A frontendhez nyisd meg az `ExamSystem.WebUI/index.html`-t (közvetlenül vagy pl. VS Code Live Serverrel).
+
+### Demo adatok
+
+Fejlesztői környezetben (`Seed:DemoData = true` az `appsettings.Development.json`-ban) a következők jönnek létre:
+
+| Szerepkör | Email | Jelszó |
+|---|---|---|
+| Superadmin | `superadmin@system.local` | `passw0rd` |
+| Tanár (10.A, Matematika) | `teacher@system.local` | `passw0rd` |
+| Diák (10.A, Matematika) | `student@system.local` | `passw0rd` |
+
+Valamint 3 osztály, 3 tantárgy és egy egy hétig nyitva lévő matematika vizsga 4 kérdéssel.
+
+Az adatbázis alaphelyzetbe állítása: állítsd le az API-t, töröld az `exam.db*` fájlokat, és indítsd újra.
+
+## Éles beállítások
+
+| Beállítás | Leírás |
+|---|---|
+| `Jwt__Key` | **Kötelező**, legalább 32 bájt. Nélküle az API el sem indul. |
+| `ConnectionStrings__Default` | SQLite kapcsolati szöveg. |
+| `Cors__AllowedOrigins__0`, `__1`, … | Engedélyezett frontend originök. Élesben kötelező megadni. |
+| `Seed__SuperAdminEmail`, `Seed__SuperAdminPassword` | Az első superadmin adatai. Jelszó nélkül egy véletlen jelszót generál, és kiírja a naplóba. |
+
+## Tesztek
+
+```bash
+dotnet test
+```
+
+Az integrációs tesztek minden tesztesethez saját, ideiglenes SQLite adatbázist használnak.
+
+## Jogosultsági modell (röviden)
+
+- **Diák:** a saját osztályának (elsődleges szervezeti egységének) és a saját tantárgyainak aktív vizsgáit látja és írhatja meg, mindegyiket egyszer. A kérdéseket csak a vizsga megkezdése után látja, a helyes válaszokat soha.
+- **Tanár:** azokat a vizsgákat kezeli, amelyeknek az egysége **és** a tantárgya is hozzá van rendelve. Csak a saját egységeibe tartozó (illetve még be nem sorolt) diákokat aktiválhatja és sorolhatja be.
+- **Admin:** mindent kezel, kivéve a superadmint és a többi admint. Superadmin szerepkört senki nem adhat ki az API-n keresztül.
+- **Jelszó:** a sajátját mindenki módosíthatja, a régi jelszó megadásával. Másét csak magasabb szerepkör állíthatja vissza.
+
+## Pontozás
+
+Beadáskor a feleletválasztós és a rövid válaszos kérdések (ha van megadott helyes válasz) automatikusan pontozódnak, a kis- és nagybetűk, valamint a fölösleges szóközök nem számítanak. A megválaszolatlan kérdés 0 pont. Az esszét a tanár pontozza. Ha minden válasznak van pontja, a kitöltés `graded` állapotba kerül. A vizsga lejárta után a folyamatban lévő kitöltések automatikusan beadódnak.
+
+Ha egy vizsgát már elkezdtek, a kérdései nem módosíthatók, és a vizsga sem törölhető (csak inaktiválható), hogy a meglévő eredmények érvényesek maradjanak.

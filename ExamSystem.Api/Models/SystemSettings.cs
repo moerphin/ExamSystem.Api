@@ -1,3 +1,5 @@
+namespace ExamSystem.Api.Models;
+
 public class SystemSettings
 {
     public int Id { get; set; }

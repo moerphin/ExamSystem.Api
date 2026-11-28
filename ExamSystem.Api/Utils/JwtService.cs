@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using ExamSystem.Api.Models;
 using Microsoft.IdentityModel.Tokens;
 
 namespace ExamSystem.Api.Utils;
@@ -16,13 +17,15 @@ public class JwtService
 
     public string GenerateToken(int userId, string role)
     {
+        var normalizedRole = Roles.Normalize(role);
+
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var claims = new[]
         {
             new Claim("UserId", userId.ToString()),
-            new Claim(ClaimTypes.Role, role)
+            new Claim(ClaimTypes.Role, normalizedRole)
         };
 
         var token = new JwtSecurityToken(

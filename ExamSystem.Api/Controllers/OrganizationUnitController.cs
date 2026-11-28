@@ -1,14 +1,13 @@
-using ExamSystem.Api.Services;
-using ExamSystem.Api.Dtos;
 using ExamSystem.Api.Data;
+using ExamSystem.Api.Dtos;
+using ExamSystem.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ExamSystem.Api.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class OrganizationUnitController : ControllerBase
+public class OrganizationUnitController : ApiControllerBase
 {
     private readonly AppDbContext _db;
 
@@ -17,76 +16,61 @@ public class OrganizationUnitController : ControllerBase
         _db = db;
     }
 
-    private string ActorRole => User.FindFirst(System.Security.Claims.ClaimTypes.Role)!.Value;
-
-    [Authorize]
+    [Authorize(Roles = Roles.Admins)]
     [HttpPost("create")]
-    public IActionResult CreateOu(OrganizationUnitCreateDto dto)
+    public async Task<IActionResult> CreateOu(NamedItemCreateDto dto)
     {
-        if (!PermissionService.CanCreateOu(ActorRole))
-            return Unauthorized("Nincs jogosultság OU létrehozásához.");
+        var name = dto.Name.Trim();
+        if (await _db.OrganizationUnits.AnyAsync(o => o.Name == name))
+            return ConflictMessage("Már létezik ilyen nevű szervezeti egység.");
 
-        var ou = new OrganizationUnit
-        {
-            Name = dto.Name,
-            IsActive = true
-        };
-
+        var ou = new OrganizationUnit { Name = name, IsActive = true };
         _db.OrganizationUnits.Add(ou);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
 
-        return Ok("OU létrehozva.");
+        return Ok(new { ou.Id, ou.Name, ou.IsActive });
     }
 
-    [Authorize]
+    [Authorize(Roles = Roles.Admins)]
     [HttpPost("update")]
-    public IActionResult UpdateOu(OrganizationUnitUpdateDto dto)
+    public async Task<IActionResult> UpdateOu(NamedItemUpdateDto dto)
     {
-        if (!PermissionService.CanModifyOu(ActorRole))
-            return Unauthorized("Nincs jogosultság OU módosításához.");
-
-        var ou = _db.OrganizationUnits.FirstOrDefault(o => o.Id == dto.Id);
+        var ou = await _db.OrganizationUnits.FindAsync(dto.Id);
         if (ou == null)
-            return NotFound("OU nem található.");
+            return NotFound("Szervezeti egység nem található.");
 
-        ou.Name = dto.Name;
-        _db.SaveChanges();
+        var name = dto.Name.Trim();
+        if (await _db.OrganizationUnits.AnyAsync(o => o.Name == name && o.Id != dto.Id))
+            return ConflictMessage("Már létezik ilyen nevű szervezeti egység.");
 
-        return Ok("OU módosítva.");
+        ou.Name = name;
+        await _db.SaveChangesAsync();
+
+        return Ok(new { ou.Id, ou.Name, ou.IsActive });
     }
 
-    [Authorize]
+    [Authorize(Roles = Roles.Admins)]
     [HttpPost("change-active")]
-    public IActionResult ChangeOuActive(OrganizationUnitActiveChangeDto dto)
+    public async Task<IActionResult> ChangeOuActive(ChangeActiveDto dto)
     {
-        if (!PermissionService.CanChangeOuActive(ActorRole))
-            return Unauthorized("Nincs jogosultság OU aktív állapotának módosításához.");
-
-        var ou = _db.OrganizationUnits.FirstOrDefault(o => o.Id == dto.Id);
+        var ou = await _db.OrganizationUnits.FindAsync(dto.Id);
         if (ou == null)
-            return NotFound("OU nem található.");
+            return NotFound("Szervezeti egység nem található.");
 
         ou.IsActive = dto.IsActive;
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
 
-        return Ok("OU aktív állapota módosítva.");
+        return Ok(new { ou.Id, ou.Name, ou.IsActive });
     }
 
     [Authorize]
     [HttpGet("list")]
-    public IActionResult ListOu()
+    public async Task<IActionResult> ListOu()
     {
-        if (!PermissionService.CanListOu(ActorRole))
-            return Unauthorized("Nincs jogosultság OU listázásához.");
-
-        var list = _db.OrganizationUnits
-            .Select(o => new
-            {
-                o.Id,
-                o.Name,
-                o.IsActive
-            })
-            .ToList();
+        var list = await _db.OrganizationUnits
+            .OrderBy(o => o.Name)
+            .Select(o => new { o.Id, o.Name, o.IsActive })
+            .ToListAsync();
 
         return Ok(list);
     }

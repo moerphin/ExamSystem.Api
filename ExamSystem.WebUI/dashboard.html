@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamSystem - Vezérlőpult</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="dashboard.html">ExamSystem</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="navLink-exams">Vizsgák</a>
+                    </li>
+                    
+                    
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="navLink-admin">Admin</a>
+                    </li>
+                </ul>
+                <div class="user-info ms-3">
+                    <div>
+                        <div class="user-badge" id="navbarRole">-</div>
+                        <small class="text-muted" id="navbarUser">-</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" id="logoutBtn">Kijelentkezés</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" class="container mt-3"></div>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-container" id="dashboardContent">
+        <div class="dashboard-header">
+            <h1 id="pageTitle">Vezérlőpult</h1>
+            <p id="pageDescription">-</p>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentDashboard" style="display: none;">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5>Elérhető vizsgák</h5>
+                        </div>
+                        <div class="card-body" id="studentExamsList">
+                            <div class="spinner-border" role="status"><span class="visually-hidden">Töltés...</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Saját vizsgáim</h5>
+                        </div>
+                        <div class="card-body" id="studentAttemptsList">
+                            <div class="spinner-border" role="status"><span class="visually-hidden">Töltés...</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Dashboard -->
+        <div id="teacherDashboard" style="display: none;">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5>Saját vizsgák</h5>
+                        </div>
+                        <div class="card-body" id="teacherExamsList">
+                            <div class="spinner-border" role="status"><span class="visually-hidden">Töltés...</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5>Gyors műveletek</h5>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-primary w-100 mb-2" id="createExamBtn">Új vizsga</button>
+                            <button class="btn btn-secondary w-100" id="createQuestionBtn">Vizsgák és kérdések kezelése</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" style="display: none;">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card mb-4 bg-light">
+                        <div class="card-body text-center">
+                            <h3 id="statUsers">-</h3>
+                            <p class="text-muted mb-0">Felhasználók</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card mb-4 bg-light">
+                        <div class="card-body text-center">
+                            <h3 id="statExams">-</h3>
+                            <p class="text-muted mb-0">Vizsgák</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card mb-4 bg-light">
+                        <div class="card-body text-center">
+                            <h3 id="statAttempts">-</h3>
+                            <p class="text-muted mb-0">Kitöltések</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Gyors műveletek</h5>
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-primary me-2" id="createUserBtn">Felhasználó hozzáadása</button>
+                            <button class="btn btn-secondary me-2" id="createOrgBtn">Szervezeti egység</button>
+                            <button class="btn btn-secondary" id="createSubjectBtn">Tantárgy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        requireLogin();
+
+        const userRole = getCurrentRole();
+
+        function showDashboard(role) {
+            ['studentDashboard', 'teacherDashboard', 'adminDashboard'].forEach(id =>
+                document.getElementById(id).style.display = 'none');
+            document.querySelectorAll('[id^="navLink-"]').forEach(link => link.style.display = 'none');
+
+            const examsLink = document.getElementById('navLink-exams');
+            const adminLink = document.getElementById('navLink-admin');
+
+            if (role === 'student') {
+                document.getElementById('studentDashboard').style.display = 'block';
+                document.getElementById('pageTitle').textContent = 'Diák vezérlőpult';
+                document.getElementById('pageDescription').textContent = 'Tekintsd meg az elérhető vizsgákat és az elért eredményeket';
+                examsLink.style.display = 'block';
+                examsLink.href = 'student/exams.html';
+                loadStudentDashboard();
+            } else if (role === 'teacher') {
+                document.getElementById('teacherDashboard').style.display = 'block';
+                document.getElementById('pageTitle').textContent = 'Tanári vezérlőpult';
+                document.getElementById('pageDescription').textContent = 'Kezeld a vizsgákat, kérdéseket és értékeléseket';
+                examsLink.style.display = 'block';
+                examsLink.href = 'teacher.html';
+                loadTeacherDashboard();
+            } else if (role === 'admin' || role === 'superadmin') {
+                document.getElementById('adminDashboard').style.display = 'block';
+                document.getElementById('pageTitle').textContent = 'Admin vezérlőpult';
+                document.getElementById('pageDescription').textContent = 'Kezeld a felhasználókat, vizsgákat és a rendszer beállításait';
+                examsLink.style.display = 'block';
+                examsLink.href = 'teacher.html';
+                adminLink.style.display = 'block';
+                adminLink.href = 'admin.html';
+                loadAdminDashboard();
+            }
+        }
+
+        function statusBadge(status) {
+            const cls = status === 'in_progress' ? 'bg-warning text-dark' : status === 'submitted' ? 'bg-info text-dark' : 'bg-success';
+            return `<span class="badge ${cls}">${escapeHtml(formatStatus(status))}</span>`;
+        }
+
+        async function loadStudentDashboard() {
+            const examsList = document.getElementById('studentExamsList');
+            const attemptsList = document.getElementById('studentAttemptsList');
+            try {
+                const [available, attempts] = await Promise.all([
+                    examApi.available(),
+                    examAttemptApi.getMyAttempts(null, null, 1, 10)
+                ]);
+
+                const open = available.filter(e => !e.myAttempt || e.myAttempt.status === 'in_progress');
+                examsList.innerHTML = open.length > 0
+                    ? `<p class="mb-2">${open.length} vizsga vár rád.</p>
+                       <a href="student/exams.html" class="btn btn-primary btn-sm">Vizsgák megnyitása</a>`
+                    : '<p class="text-muted mb-0">Jelenleg nincs elérhető vizsga.</p>';
+
+                if (attempts.items && attempts.items.length > 0) {
+                    attemptsList.innerHTML = attempts.items.map(attempt => `
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <div>
+                                <h6 class="mb-1">${escapeHtml(attempt.examName)}</h6>
+                                <small class="text-muted">Kezdve: ${escapeHtml(formatDate(attempt.startedAt))}</small>
+                            </div>
+                            <div class="text-end">
+                                ${statusBadge(attempt.status)}
+                                ${attempt.totalScore !== null ? `<div class="mt-2"><strong>${Number(attempt.totalScore)}/${Number(attempt.maxScore)} pont</strong></div>` : ''}
+                                ${attempt.status === 'in_progress' ? `<div class="mt-2"><a class="btn btn-sm btn-success" href="student/exam.html?attempt=${Number(attempt.id)}">Folytatás</a></div>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    attemptsList.innerHTML = '<p class="text-muted">Még nem kezdtél el egy vizsgát sem.</p>';
+                }
+            } catch (error) {
+                examsList.innerHTML = '';
+                attemptsList.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        async function loadTeacherDashboard() {
+            const examsList = document.getElementById('teacherExamsList');
+            try {
+                const exams = await examApi.list(null, null, null, 1, 10);
+                if (exams.items && exams.items.length > 0) {
+                    examsList.innerHTML = exams.items.map(exam => `
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <div>
+                                <h6 class="mb-1">${escapeHtml(exam.name)} ${exam.isActive ? '' : '<span class="badge bg-secondary">inaktív</span>'}</h6>
+                                <small class="text-muted">${escapeHtml(exam.subject.name)} | ${escapeHtml(exam.organizationUnit.name)}</small>
+                            </div>
+                            <div>
+                                <a class="btn btn-sm btn-outline-primary me-2" href="teacher/questions.html?exam=${Number(exam.id)}">Kérdések</a>
+                                <a class="btn btn-sm btn-outline-secondary" href="teacher/attempts.html?exam=${Number(exam.id)}">Kitöltések</a>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    examsList.innerHTML = '<p class="text-muted">Még nincsenek vizsgáid.</p>';
+                }
+            } catch (error) {
+                examsList.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        async function loadAdminDashboard() {
+            try {
+                const [users, exams] = await Promise.all([
+                    userApi.list(null, 1, 1),
+                    examApi.list(null, null, null, 1, 100)
+                ]);
+                document.getElementById('statUsers').textContent = users.totalCount;
+                document.getElementById('statExams').textContent = exams.totalCount;
+                const attemptSum = exams.items.reduce((sum, e) => sum + (e.attemptCount || 0), 0);
+                document.getElementById('statAttempts').textContent =
+                    attemptSum + (exams.totalCount > exams.items.length ? '+' : '');
+            } catch (error) {
+                handleError(error);
+            }
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Biztosan ki szeretnél jelentkezni?')) logout();
+        });
+
+        ['createUserBtn', 'createOrgBtn', 'createSubjectBtn'].forEach(id =>
+            document.getElementById(id).addEventListener('click', () => window.location.href = 'admin.html'));
+        ['createExamBtn', 'createQuestionBtn'].forEach(id =>
+            document.getElementById(id).addEventListener('click', () => window.location.href = 'teacher.html'));
+
+        showDashboard(userRole);
+    </script>
+</body>
+</html>

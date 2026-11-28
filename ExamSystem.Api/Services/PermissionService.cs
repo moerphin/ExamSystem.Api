@@ -1,114 +1,121 @@
+using ExamSystem.Api.Models;
+
 namespace ExamSystem.Api.Services;
 
+/// <summary>
+/// Szerepkör alapú jogosultsági mátrix (tiszta függvények, adatbázis nélkül).
+/// Az adatfüggő hatókör-ellenőrzés (pl. tanár csak a saját osztályának diákjait) az <see cref="AccessService"/>-ben van,
+/// a kettőt a controllerek együtt alkalmazzák.
+/// </summary>
 public static class PermissionService
 {
-    public static bool CanCreateStudent(string actorRole)
-    {
-        return actorRole is "admin" or "superadmin" or "teacher";
-    }
+    private static string N(string? role) => Roles.Normalize(role);
 
-    public static bool CanCreateTeacher(string actorRole)
-    {
-        return actorRole is "admin" or "superadmin";
-    }
+    // ---------------------------------------------------------
+    // Felhasználó létrehozása
+    // ---------------------------------------------------------
+    public static bool CanCreateStudent(string actorRole) => N(actorRole) is Roles.Teacher or Roles.Admin or Roles.SuperAdmin;
 
-    public static bool CanCreateAdmin(string actorRole)
-    {
-        return actorRole is "admin" or "superadmin";
-    }
+    public static bool CanCreateTeacher(string actorRole) => Roles.IsAdminLevel(actorRole);
 
-    public static bool CanAssignOrganization(string actorRole)
+    public static bool CanCreateAdmin(string actorRole) => Roles.IsAdminLevel(actorRole);
+
+    // ---------------------------------------------------------
+    // Hozzárendelések
+    // Tanár csak diákot rendelhet (a saját egységéhez / tantárgyához – ezt az AccessService ellenőrzi).
+    // ---------------------------------------------------------
+    public static bool CanAssign(string actorRole, string targetRole)
     {
-        return actorRole is "admin" or "superadmin" or "teacher";
-    }
-    public static bool CanModifyName(string actorRole, string targetRole)
-    {
-        if (actorRole == "student") return false;
-        if (actorRole == "teacher") return targetRole == "student";
-        if (actorRole == "admin") return targetRole is "student" or "teacher";
-        if (actorRole == "superadmin") return true;
+        var actor = N(actorRole);
+        var target = N(targetRole);
+
+        if (target == Roles.SuperAdmin) return false;
+        if (actor == Roles.Teacher) return target == Roles.Student;
+        if (actor == Roles.Admin) return target is Roles.Student or Roles.Teacher;
+        if (actor == Roles.SuperAdmin) return true;
         return false;
     }
 
-    public static bool CanModifyEmail(string actorRole, string targetRole)
+    // ---------------------------------------------------------
+    // Felhasználói adatok módosítása
+    // ---------------------------------------------------------
+    public static bool CanModifyName(string actorRole, int actorId, string targetRole, int targetId)
     {
-        if (actorRole == "admin") return targetRole != "superadmin";
-        if (actorRole == "superadmin") return true;
+        if (actorId == targetId) return true; // saját név
+
+        var actor = N(actorRole);
+        var target = N(targetRole);
+
+        if (actor == Roles.Teacher) return target == Roles.Student;
+        if (actor == Roles.Admin) return target is Roles.Student or Roles.Teacher;
+        if (actor == Roles.SuperAdmin) return target != Roles.SuperAdmin;
         return false;
     }
 
-    public static bool CanModifyPassword(string actorRole, string targetRole)
+    public static bool CanModifyEmail(string actorRole, int actorId, string targetRole, int targetId)
     {
-        if (actorRole == "student" || actorRole == "teacher")
-            return actorRole == targetRole;
+        var actor = N(actorRole);
+        var target = N(targetRole);
 
-        if (actorRole == "admin")
-            return targetRole is "student" or "teacher";
-
-        if (actorRole == "superadmin")
-            return true;
-
+        if (actorId == targetId) return actor is Roles.Admin or Roles.SuperAdmin;
+        if (actor == Roles.Admin) return target is Roles.Student or Roles.Teacher;
+        if (actor == Roles.SuperAdmin) return target != Roles.SuperAdmin;
         return false;
     }
 
-    public static bool CanModifyRole(string actorRole, string targetRole)
+    /// <summary>
+    /// Saját jelszót mindenki módosíthat (a régi jelszó megadásával – ezt a controller ellenőrzi).
+    /// Más jelszavát csak magasabb szintű szerepkör állíthatja vissza.
+    /// </summary>
+    public static bool CanModifyPassword(string actorRole, int actorId, string targetRole, int targetId)
     {
-        if (actorRole is "admin" or "superadmin")
-            return targetRole != "superadmin";
+        if (actorId == targetId) return true;
 
+        var actor = N(actorRole);
+        var target = N(targetRole);
+
+        if (actor == Roles.Admin) return target is Roles.Student or Roles.Teacher;
+        if (actor == Roles.SuperAdmin) return target != Roles.SuperAdmin;
         return false;
     }
 
-    public static bool CanModifyActive(string actorRole, string targetRole)
+    /// <summary>
+    /// Saját szerepkört senki nem módosíthat, superadmin szerepkört senki nem adhat és nem vehet el.
+    /// Admin csak diák/tanár szerepkörét módosíthatja, legfeljebb adminná.
+    /// </summary>
+    public static bool CanModifyRole(string actorRole, int actorId, string targetRole, int targetId, string newRole)
     {
-        if (targetRole == "superadmin") return false;
+        if (actorId == targetId) return false;
+        if (!Roles.IsValid(newRole)) return false;
 
-        if (actorRole == "teacher") return targetRole == "student";
+        var actor = N(actorRole);
+        var target = N(targetRole);
+        var role = N(newRole);
 
-        if (actorRole == "admin") return targetRole is "student" or "teacher" or "admin";
-
-        if (actorRole == "superadmin") return targetRole != "superadmin";
-
+        if (target == Roles.SuperAdmin || role == Roles.SuperAdmin) return false;
+        if (actor == Roles.Admin) return target is Roles.Student or Roles.Teacher;
+        if (actor == Roles.SuperAdmin) return true;
         return false;
     }
 
-    public static bool CanCreateOu(string actorRole)
+    public static bool CanModifyActive(string actorRole, int actorId, string targetRole, int targetId)
     {
-        return actorRole is "admin" or "superadmin";
+        if (actorId == targetId) return false; // saját magát senki nem tilthatja le
+
+        var actor = N(actorRole);
+        var target = N(targetRole);
+
+        if (target == Roles.SuperAdmin) return false;
+        if (actor == Roles.Teacher) return target == Roles.Student;
+        if (actor == Roles.Admin) return target is Roles.Student or Roles.Teacher;
+        if (actor == Roles.SuperAdmin) return true;
+        return false;
     }
 
-    public static bool CanModifyOu(string actorRole)
-    {
-        return actorRole is "admin" or "superadmin";
-    }
+    // ---------------------------------------------------------
+    // Szervezeti egységek, tantárgyak
+    // ---------------------------------------------------------
+    public static bool CanManageOrganizationUnits(string actorRole) => Roles.IsAdminLevel(actorRole);
 
-    public static bool CanChangeOuActive(string actorRole)
-    {
-        return actorRole is "admin" or "superadmin";
-    }
-
-    public static bool CanListOu(string actorRole)
-    {
-        return true;
-    }
-    public static bool CanCreateSubject(string actorRole)
-    {
-        return actorRole is "Admin" or "SuperAdmin";
-    }
-    public static bool CanModifySubject(string actorRole)
-    {
-        return actorRole is "Admin" or "SuperAdmin";
-    }
-    public static bool CanChangeSubjectActive(string actorRole)
-    {
-        return actorRole is "Admin" or "SuperAdmin";
-    }
-    public static bool CanListSubject(string actorRole)
-    {
-        return true;
-    }
-    public static bool CanAssignSubject(string actorRole)
-    {
-        return actorRole is "admin" or "superadmin" or "teacher";
-    }
+    public static bool CanManageSubjects(string actorRole) => Roles.IsAdminLevel(actorRole);
 }

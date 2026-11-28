@@ -2,14 +2,17 @@ using ExamSystem.Api.Data;
 using ExamSystem.Api.Dtos;
 using ExamSystem.Api.Models;
 using ExamSystem.Api.Utils;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ExamSystem.Api.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class AuthController : ControllerBase
+public class AuthController : ApiControllerBase
 {
+    // Időzítés-alapú felhasználó-felderítés ellen: nem létező e-mailnél is lefut egy BCrypt ellenőrzés
+    private static readonly string DummyHash = PasswordHelper.HashPassword(Guid.NewGuid().ToString());
+
     private readonly AppDbContext _db;
 
     public AuthController(AppDbContext db)
@@ -17,27 +20,26 @@ public class AuthController : ControllerBase
         _db = db;
     }
 
+    [AllowAnonymous]
     [HttpPost("register-student")]
-    public IActionResult RegisterStudent(StudentRegisterDto dto)
+    public async Task<IActionResult> RegisterStudent(StudentRegisterDto dto)
     {
-        // email egyediség
-        if (_db.Users.Any(u => u.Email == dto.Email))
-            return BadRequest("Ezzel az email címmel már regisztráltak.");
+        var email = EmailHelper.Normalize(dto.Email);
 
-        // létrehozzuk a diákot
+        if (await _db.Users.AnyAsync(u => u.Email == email))
+            return ConflictMessage("Ezzel az email címmel már regisztráltak.");
+
         var student = new User
         {
-            Name = dto.Name,
-            Email = dto.Email,
-            Role = "Student",
-            IsActive = false, // diák mindig inaktív
-            PasswordHash = PasswordHelper.HashPassword(dto.Password),
-            PrimaryOrganizationUnitId = null, // majd admin/tanár beállítja
-            Subjects = new List<Subject>() // üres
+            Name = dto.Name.Trim(),
+            Email = email,
+            Role = Roles.Student,
+            IsActive = false, // admin/tanár aktiválja
+            PasswordHash = PasswordHelper.HashPassword(dto.Password)
         };
 
         _db.Users.Add(student);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
 
         return Ok(new
         {
@@ -45,18 +47,20 @@ public class AuthController : ControllerBase
             StudentId = student.Id
         });
     }
-    [HttpPost("login")]
-    public IActionResult Login(LoginDto dto, [FromServices] JwtService jwt)
-    {
-        var user = _db.Users.FirstOrDefault(u => u.Email == dto.Email);
-        if (user == null)
-            return Unauthorized("Hibás email vagy jelszó.");
 
-        if (!PasswordHelper.VerifyPassword(dto.Password, user.PasswordHash))
+    [AllowAnonymous]
+    [HttpPost("login")]
+    public async Task<IActionResult> Login(LoginDto dto, [FromServices] JwtService jwt)
+    {
+        var email = EmailHelper.Normalize(dto.Email);
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
+
+        var passwordOk = PasswordHelper.VerifyPassword(dto.Password, user?.PasswordHash ?? DummyHash);
+        if (user == null || !passwordOk)
             return Unauthorized("Hibás email vagy jelszó.");
 
         if (!user.IsActive)
-            return Unauthorized("A fiók még nincs aktiválva.");
+            return Forbidden("A fiók még nincs aktiválva.");
 
         var token = jwt.GenerateToken(user.Id, user.Role);
 
@@ -64,8 +68,8 @@ public class AuthController : ControllerBase
         {
             Token = token,
             Role = user.Role,
-            UserId = user.Id
+            UserId = user.Id,
+            user.Name
         });
     }
-
 }

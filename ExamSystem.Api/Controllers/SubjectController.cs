@@ -1,15 +1,14 @@
 using ExamSystem.Api.Data;
 using ExamSystem.Api.Dtos;
 using ExamSystem.Api.Models;
-using ExamSystem.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ExamSystem.Api.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class SubjectController : ControllerBase
+// Tantárgy felhasználóhoz rendelése: POST /api/user/assign-subject
+public class SubjectController : ApiControllerBase
 {
     private readonly AppDbContext _db;
 
@@ -18,115 +17,62 @@ public class SubjectController : ControllerBase
         _db = db;
     }
 
-    private string ActorRole => User.FindFirst(System.Security.Claims.ClaimTypes.Role)!.Value;
-
-    // -------------------------------------------------------
-    // 1. SUBJECT LÉTREHOZÁSA
-    // -------------------------------------------------------
-    [Authorize]
+    [Authorize(Roles = Roles.Admins)]
     [HttpPost("create")]
-    public IActionResult CreateSubject(SubjectCreateDto dto)
+    public async Task<IActionResult> CreateSubject(NamedItemCreateDto dto)
     {
-        if (!PermissionService.CanCreateSubject(ActorRole))
-            return Unauthorized("Nincs jogosultság tantárgy létrehozásához.");
+        var name = dto.Name.Trim();
+        if (await _db.Subjects.AnyAsync(s => s.Name == name))
+            return ConflictMessage("Már létezik ilyen nevű tantárgy.");
 
-        var subject = new Subject
-        {
-            Name = dto.Name,
-            IsActive = true
-        };
-
+        var subject = new Subject { Name = name, IsActive = true };
         _db.Subjects.Add(subject);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
 
-        return Ok("Tantárgy létrehozva.");
+        return Ok(new { subject.Id, subject.Name, subject.IsActive });
     }
 
-    // -------------------------------------------------------
-    // 2. SUBJECT MÓDOSÍTÁSA
-    // -------------------------------------------------------
-    [Authorize]
+    [Authorize(Roles = Roles.Admins)]
     [HttpPost("update")]
-    public IActionResult UpdateSubject(SubjectUpdateDto dto)
+    public async Task<IActionResult> UpdateSubject(NamedItemUpdateDto dto)
     {
-        if (!PermissionService.CanModifySubject(ActorRole))
-            return Unauthorized("Nincs jogosultság tantárgy módosításához.");
-
-        var subject = _db.Subjects.FirstOrDefault(s => s.Id == dto.Id);
+        var subject = await _db.Subjects.FindAsync(dto.Id);
         if (subject == null)
             return NotFound("Tantárgy nem található.");
 
-        subject.Name = dto.Name;
-        _db.SaveChanges();
+        var name = dto.Name.Trim();
+        if (await _db.Subjects.AnyAsync(s => s.Name == name && s.Id != dto.Id))
+            return ConflictMessage("Már létezik ilyen nevű tantárgy.");
 
-        return Ok("Tantárgy módosítva.");
+        subject.Name = name;
+        await _db.SaveChangesAsync();
+
+        return Ok(new { subject.Id, subject.Name, subject.IsActive });
     }
 
-    // -------------------------------------------------------
-    // 3. SUBJECT AKTIVÁLÁSA / INAKTIVÁLÁSA
-    // -------------------------------------------------------
-    [Authorize]
+    [Authorize(Roles = Roles.Admins)]
     [HttpPost("change-active")]
-    public IActionResult ChangeSubjectActive(SubjectActiveChangeDto dto)
+    public async Task<IActionResult> ChangeSubjectActive(ChangeActiveDto dto)
     {
-        if (!PermissionService.CanChangeSubjectActive(ActorRole))
-            return Unauthorized("Nincs jogosultság tantárgy aktív állapotának módosításához.");
-
-        var subject = _db.Subjects.FirstOrDefault(s => s.Id == dto.Id);
+        var subject = await _db.Subjects.FindAsync(dto.Id);
         if (subject == null)
             return NotFound("Tantárgy nem található.");
 
         subject.IsActive = dto.IsActive;
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
 
-        return Ok("Tantárgy aktív állapota módosítva.");
+        return Ok(new { subject.Id, subject.Name, subject.IsActive });
     }
 
-    // -------------------------------------------------------
-    // 4. SUBJECT LISTÁZÁSA
-    // -------------------------------------------------------
     [Authorize]
     [HttpGet("list")]
-    public IActionResult ListSubjects()
+    public async Task<IActionResult> ListSubjects()
     {
-        if (!PermissionService.CanListSubject(ActorRole))
-            return Unauthorized("Nincs jogosultság tantárgyak listázásához.");
-
-        var list = _db.Subjects
-            .Select(s => new
-            {
-                s.Id,
-                s.Name,
-                s.IsActive
-            })
-            .ToList();
+        var list = await _db.Subjects
+            .OrderBy(s => s.Name)
+            .Select(s => new { s.Id, s.Name, s.IsActive })
+            .ToListAsync();
 
         return Ok(list);
-    }
-
-    // -------------------------------------------------------
-    // 5. SUBJECT HOZZÁRENDELÉSE FELHASZNÁLÓHOZ
-    // -------------------------------------------------------
-    [Authorize]
-    [HttpPost("assign")]
-    public IActionResult AssignSubjectToUser(int subjectId, int userId)
-    {
-        if (ActorRole is not ("Teacher" or "Admin" or "SuperAdmin"))
-            return Unauthorized("Nincs jogosultság tantárgy hozzárendeléséhez.");
-
-        var subject = _db.Subjects.FirstOrDefault(s => s.Id == subjectId);
-        if (subject == null)
-            return NotFound("Tantárgy nem található.");
-
-        var user = _db.Users.FirstOrDefault(u => u.Id == userId);
-        if (user == null)
-            return NotFound("Felhasználó nem található.");
-
-        if (!subject.Users.Contains(user))
-            subject.Users.Add(user);
-
-        _db.SaveChanges();
-
-        return Ok("Tantárgy hozzárendelve a felhasználóhoz.");
     }
 }

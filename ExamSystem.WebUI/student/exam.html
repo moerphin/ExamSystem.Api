@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamSystem - Vizsga megoldása</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 5px;
+            background-color: #28a745;
+            color: white;
+        }
+        .timer.warning {
+            background-color: #ffc107;
+        }
+        .timer.danger {
+            background-color: #dc3545;
+        }
+        .question-card {
+            margin-bottom: 30px;
+            border-left: 4px solid #0d6efd;
+        }
+        .exam-container {
+            max-width: 900px;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="../dashboard.html">ExamSystem</a>
+            <div class="navbar-text ms-auto">
+                <div class="timer" id="timer">-</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" class="container mt-3"></div>
+
+    <!-- Exam -->
+    <div class="exam-container">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0" id="examTitle">-</h4>
+            </div>
+            <div class="card-body" id="examContent">
+                <div class="spinner-border"></div>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-success" id="submitBtn">Vizsga beadása</button>
+                <button class="btn btn-secondary" onclick="history.back()">Vissza</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+
+    <script>
+        requireRole('student');
+
+        const params = new URLSearchParams(window.location.search);
+        const attemptId = parseInt(params.get('attempt'));
+
+        let attempt = null;
+        let timerInterval = null;
+        let submitting = false;
+        const saveTimers = {};
+
+        function showResult(result) {
+            clearInterval(timerInterval);
+            document.getElementById('submitBtn').disabled = true;
+            const content = document.getElementById('examContent');
+            content.innerHTML = `
+                <div class="alert alert-${result.status === 'graded' ? 'success' : 'info'} mb-0">
+                    <h5>${escapeHtml(formatStatus(result.status))}</h5>
+                    ${result.totalScore !== null && result.totalScore !== undefined
+                        ? `<p class="mb-0">Eredmény: <strong>${Number(result.totalScore)}/${Number(result.maxScore)} pont</strong></p>`
+                        : '<p class="mb-0">A kifejtős válaszokat a tanár még értékeli. Az eredményt a vezérlőpulton látod majd.</p>'}
+                </div>
+            `;
+        }
+
+        async function loadExam() {
+            if (!attemptId) {
+                showAlert('Érvénytelen vizsga azonosító', 'danger');
+                setTimeout(() => window.location.href = 'exams.html', 2000);
+                return;
+            }
+
+            try {
+                attempt = await examAttemptApi.get(attemptId);
+                document.getElementById('examTitle').textContent = attempt.examName;
+
+                if (attempt.status !== 'in_progress') {
+                    showResult(attempt);
+                    return;
+                }
+
+                const response = await questionApi.listByExam(attempt.examId, 1, 500);
+                const questions = response.items || [];
+
+                const content = document.getElementById('examContent');
+                content.innerHTML = questions.map((q, idx) => `
+                    <div class="question-card card">
+                        <div class="card-body">
+                            <h6 class="mb-3">${idx + 1}. ${escapeHtml(q.text)}</h6>
+                            <p class="mb-3 text-muted">Pontok: <strong>${Number(q.maxPoints)}</strong>
+                                <small class="ms-2 save-status" id="status-${Number(q.id)}"></small></p>
+                            ${renderQuestion(q)}
+                        </div>
+                    </div>
+                `).join('');
+
+                // Korábban mentett válaszok visszatöltése
+                attempt.answers.forEach(answer => {
+                    const radios = document.querySelectorAll(`input[name="q${Number(answer.questionId)}"]`);
+                    if (radios.length > 0) {
+                        radios.forEach(r => { r.checked = r.value === answer.responseText; });
+                    } else {
+                        const textarea = document.getElementById(`question-${Number(answer.questionId)}`);
+                        if (textarea) textarea.value = answer.responseText;
+                    }
+                });
+
+                startTimer(attempt.examEndTime);
+            } catch (error) {
+                handleError(error);
+            }
+        }
+
+        function renderQuestion(question) {
+            const qid = Number(question.id);
+            if (question.questionType === 'multiple_choice') {
+                const options = question.options ? question.options.split(',').map(o => o.trim()) : [];
+                return options.map((option, idx) => `
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q${qid}" id="question-${qid}-${idx}"
+                               value="${escapeHtml(option)}" data-question-id="${qid}">
+                        <label class="form-check-label" for="question-${qid}-${idx}">${escapeHtml(option)}</label>
+                    </div>
+                `).join('');
+            }
+            const rows = question.questionType === 'essay' ? 6 : 2;
+            return `<textarea class="form-control" id="question-${qid}" rows="${rows}" data-question-id="${qid}" placeholder="Válaszod ide..."></textarea>`;
+        }
+
+        function setSaveStatus(questionId, text, cls) {
+            const el = document.getElementById(`status-${questionId}`);
+            if (el) {
+                el.textContent = text;
+                el.className = `ms-2 save-status ${cls}`;
+            }
+        }
+
+        function readAnswer(questionId) {
+            const checked = document.querySelector(`input[name="q${questionId}"]:checked`);
+            if (checked) return checked.value;
+            const textarea = document.getElementById(`question-${questionId}`);
+            return textarea ? textarea.value : '';
+        }
+
+        async function saveAnswer(questionId) {
+            clearTimeout(saveTimers[questionId]);
+            delete saveTimers[questionId];
+            setSaveStatus(questionId, 'mentés...', 'text-muted');
+            try {
+                await examAttemptApi.submitAnswer(attemptId, questionId, readAnswer(questionId));
+                setSaveStatus(questionId, '✓ mentve', 'text-success');
+            } catch (error) {
+                setSaveStatus(questionId, '✗ nem sikerült menteni', 'text-danger');
+                handleError(error);
+                if (error.status === 409) loadExam(); // lejárt / beadva
+            }
+        }
+
+        // Mentés: választáskor azonnal, gépelésnél 1 mp szünet után
+        document.getElementById('examContent').addEventListener('change', (e) => {
+            const id = e.target.dataset && e.target.dataset.questionId;
+            if (id) saveAnswer(parseInt(id));
+        });
+        document.getElementById('examContent').addEventListener('input', (e) => {
+            const id = e.target.dataset && e.target.dataset.questionId;
+            if (!id || e.target.tagName !== 'TEXTAREA') return;
+            clearTimeout(saveTimers[id]);
+            setSaveStatus(id, 'nem mentett változás', 'text-warning');
+            saveTimers[id] = setTimeout(() => saveAnswer(parseInt(id)), 1000);
+        });
+
+        function startTimer(endTimeString) {
+            const endTime = new Date(endTimeString);
+            const timerEl = document.getElementById('timer');
+
+            const tick = () => {
+                const remaining = Math.floor((endTime - new Date()) / 1000);
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerEl.textContent = '00:00:00';
+                    submitExam(true);
+                    return;
+                }
+                const h = Math.floor(remaining / 3600);
+                const m = Math.floor((remaining % 3600) / 60);
+                const s = remaining % 60;
+                timerEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                timerEl.classList.toggle('warning', remaining < 300 && remaining >= 60);
+                timerEl.classList.toggle('danger', remaining < 60);
+            };
+
+            tick();
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        async function submitExam(auto = false) {
+            if (submitting) return;
+            submitting = true;
+            try {
+                // Függőben lévő mentések befejezése
+                await Promise.all(Object.keys(saveTimers).map(id => saveAnswer(parseInt(id))));
+                const result = await examAttemptApi.submit(attemptId);
+                showAlert(auto ? 'Lejárt az idő, a vizsga automatikusan be lett adva.' : 'Vizsga beadva!', 'success');
+                showResult(result);
+            } catch (error) {
+                handleError(error);
+                if (error.status === 409) loadExam();
+            } finally {
+                submitting = false;
+            }
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            if (confirm('Biztosan be szeretnéd adni a vizsgát? Utána már nem módosíthatsz.')) {
+                await submitExam();
+            }
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (Object.keys(saveTimers).length > 0) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        loadExam();
+    </script>
+</body>
+</html>

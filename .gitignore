@@ -1,0 +1,25 @@
+# .NET build output
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Helyi SQLite adatbázisok (a migrációk és a seeder újra létrehozzák)
+*.db
+*.db-shm
+*.db-wal
+*.db.bak
+
+# Titkok – ezeket user-secrets-ben vagy környezeti változóban tárold
+appsettings.*.local.json
+.env
+
+# Szerkesztők / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
