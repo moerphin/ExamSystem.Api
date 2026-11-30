@@ -176,6 +176,10 @@ function updateNavbar() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Közös kijelentkezés gomb (az aloldalakon): <button class="js-logout">
+    document.querySelectorAll('.js-logout').forEach(btn => btn.addEventListener('click', () => {
+        if (confirm('Biztosan ki szeretnél jelentkezni? (A már mentett válaszok megmaradnak.)')) logout();
+    }));
     applyTerms();
     updateNavbar();
     refreshTerms();

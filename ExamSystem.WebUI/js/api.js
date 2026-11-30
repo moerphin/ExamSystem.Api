@@ -161,11 +161,12 @@ const examApi = {
 
     get: (id) => apiCall(`/exam/${id}`),
 
-    create: (name, subjectId, organizationUnitId, startTime, endTime, isActive) =>
-        apiCall('/exam/create', 'POST', { name, subjectId, organizationUnitId, startTime, endTime, isActive }),
+    // durationMinutes: kitöltési időkorlát percben, vagy null (nincs)
+    create: (name, subjectId, organizationUnitId, startTime, endTime, isActive, durationMinutes = null) =>
+        apiCall('/exam/create', 'POST', { name, subjectId, organizationUnitId, startTime, endTime, isActive, durationMinutes }),
 
-    update: (id, name, subjectId, organizationUnitId, startTime, endTime, isActive) =>
-        apiCall('/exam/update', 'PUT', { id, name, subjectId, organizationUnitId, startTime, endTime, isActive }),
+    update: (id, name, subjectId, organizationUnitId, startTime, endTime, isActive, durationMinutes = null) =>
+        apiCall('/exam/update', 'PUT', { id, name, subjectId, organizationUnitId, startTime, endTime, isActive, durationMinutes }),
 
     changeActive: (id, isActive) => apiCall('/exam/change-active', 'POST', { id, isActive }),
 
@@ -208,6 +209,15 @@ const examAttemptApi = {
     gradeAnswer: (answerId, points, notes) =>
         apiCall('/examattempt/grade-answer', 'POST', { answerId, points, notes }),
 
+    // Tanári kezelés
+    missing: (examId) => apiCall(`/examattempt/exam/${examId}/missing`),
+    grantMakeup: (examId, studentId, availableUntil) =>
+        apiCall(`/examattempt/exam/${examId}/makeup`, 'POST', { studentId, availableUntil }),
+    revokeMakeup: (examId, studentId) => apiCall(`/examattempt/exam/${examId}/makeup/${studentId}`, 'DELETE'),
+    extend: (attemptId, minutes) => apiCall(`/examattempt/${attemptId}/extend`, 'POST', { minutes }),
+    reopen: (attemptId, minutes) => apiCall(`/examattempt/${attemptId}/reopen`, 'POST', { minutes }),
+    deleteAttempt: (attemptId) => apiCall(`/examattempt/${attemptId}`, 'DELETE'),
+
     // Eredmények letöltése CSV-ben (a token miatt fetch + blob, nem sima link)
     exportResults: async (examId) => {
         const response = await fetch(`${API_BASE_URL}/examattempt/exam/${examId}/export`, {
@@ -238,5 +248,6 @@ const settingsApi = {
     loginInfo: () => apiCall('/settings/login-info', 'GET', null, false),
     allTerminology: () => apiCall('/settings/terminology/all'),
     setEnvironment: (environment) => apiCall('/settings/environment', 'PUT', { environment }),
-    setTerm: (envId, key, value) => apiCall('/settings/terminology', 'PUT', { envId, key, value })
+    setTerm: (envId, key, value) => apiCall('/settings/terminology', 'PUT', { envId, key, value }),
+    setSelfRegistration: (enabled) => apiCall('/settings/self-registration', 'PUT', { enabled })
 };

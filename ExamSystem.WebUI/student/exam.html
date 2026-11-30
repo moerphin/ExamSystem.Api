@@ -37,8 +37,10 @@
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
             <a class="navbar-brand" href="../dashboard.html">ExamSystem</a>
-            <div class="navbar-text ms-auto">
+            <div class="ms-auto d-flex align-items-center">
                 <div class="timer" id="timer">-</div>
+                <a class="nav-link ms-3" href="../dashboard.html">Vezérlőpult</a>
+                <button class="btn btn-sm btn-outline-danger ms-3 js-logout">Kijelentkezés</button>
             </div>
         </div>
     </nav>
@@ -79,18 +81,49 @@
         let submitting = false;
         const saveTimers = {};
 
-        function showResult(result) {
+        // Beadás után: összesítés és kérdésenkénti javítás (pont, megjegyzés; a helyes válasz a vizsga lezárulta után)
+        async function showResult(result) {
             clearInterval(timerInterval);
-            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('timer').style.display = 'none';
             const content = document.getElementById('examContent');
-            content.innerHTML = `
-                <div class="alert alert-${result.status === 'graded' ? 'success' : 'info'} mb-0">
-                    <h5>${escapeHtml(formatStatus(result.status))}</h5>
-                    ${result.totalScore !== null && result.totalScore !== undefined
-                        ? `<p class="mb-0">Eredmény: <strong>${Number(result.totalScore)}/${Number(result.maxScore)} pont</strong></p>`
-                        : `<p class="mb-0">A kifejtős válaszokat a(z) ${escapeHtml(t('Teacher', true))} még értékeli. Az eredményt a vezérlőpulton látod majd.</p>`}
-                </div>
-            `;
+
+            let details = result;
+            if (!details.answers) {
+                try {
+                    details = await examAttemptApi.get(attemptId);
+                } catch {
+                    details = result;
+                }
+            }
+
+            const summary = `
+                <div class="alert alert-${details.status === 'graded' ? 'success' : 'info'}">
+                    <h5>${escapeHtml(formatStatus(details.status))}</h5>
+                    ${details.totalScore !== null && details.totalScore !== undefined
+                        ? `<p class="mb-0">Eredmény: <strong>${Number(details.totalScore)}/${Number(details.maxScore)} pont</strong></p>`
+                        : `<p class="mb-0">A kifejtős válaszokat a(z) ${escapeHtml(t('Teacher', true))} még értékeli. Az automatikusan pontozott kérdések eredménye már látszik.</p>`}
+                </div>`;
+
+            const answers = (details.answers || []).map((a, idx) => `
+                <div class="question-card card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="mb-2">${idx + 1}. ${escapeHtml(a.questionText)}</h6>
+                            <strong class="text-nowrap ms-3">${a.pointsAwarded !== null ? `${Number(a.pointsAwarded)}/${Number(a.maxPoints)} pont` : '<span class="badge bg-warning text-dark">Javításra vár</span>'}</strong>
+                        </div>
+                        <p class="mb-1"><strong>Válaszod:</strong>
+                            ${a.responseText ? `<span style="white-space: pre-wrap">${escapeHtml(a.responseText)}</span>` : '<span class="text-muted">(nem válaszoltál)</span>'}
+                        </p>
+                        ${a.correctAnswer ? `<p class="mb-1 text-success"><strong>Helyes válasz:</strong> ${escapeHtml(a.correctAnswer)}</p>` : ''}
+                        ${a.graderNotes ? `<div class="alert alert-light border mt-2 mb-0"><strong>Megjegyzés:</strong> ${escapeHtml(a.graderNotes)}</div>` : ''}
+                    </div>
+                </div>`).join('');
+
+            const note = details.answers && details.answers.some(a => a.correctAnswer === null && a.questionType !== 'essay')
+                ? '<p class="text-muted small">A helyes válaszok a vizsga lezárulta után jelennek meg.</p>' : '';
+
+            content.innerHTML = summary + note + answers;
         }
 
         async function loadExam() {
@@ -135,7 +168,7 @@
                     }
                 });
 
-                startTimer(attempt.examEndTime);
+                startTimer(attempt.deadline);
             } catch (error) {
                 handleError(error);
             }

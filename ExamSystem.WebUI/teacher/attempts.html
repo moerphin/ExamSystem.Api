@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E">
-    <title>ExamSystem - Vizsgafelvételek</title>
+    <title>ExamSystem - Kitöltések</title>
     <link href="../lib/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
 </head>
@@ -13,17 +13,17 @@
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
             <a class="navbar-brand" href="../teacher.html">← Vissza</a>
+            <div class="ms-auto"><button class="btn btn-sm btn-outline-danger ms-3 js-logout">Kijelentkezés</button></div>
         </div>
     </nav>
 
     <!-- Alert Container -->
     <div id="alertContainer" class="container mt-3"></div>
 
-    <!-- Attempts -->
     <div class="dashboard-container">
         <div class="dashboard-header">
             <h1 id="examTitle">-</h1>
-            <p><span data-term="StudentPlural">Diákok</span> kitöltései</p>
+            <p><span data-term="StudentPlural">Diákok</span> kitöltései <span id="examTiming" class="text-muted"></span></p>
             <button class="btn btn-outline-success btn-sm" id="exportBtn">⬇ Eredmények letöltése (Excel / CSV)</button>
         </div>
 
@@ -31,6 +31,20 @@
             <div class="col-md-12">
                 <div id="attemptsList">
                     <div class="spinner-border"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-2" id="missingSection">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Nem kezdték el</h5>
+                        <small class="text-muted">Akik a vizsga beállításai szerint (<span data-term="OrganizationUnit" data-term-lower>osztály</span>, <span data-term="Subject" data-term-lower>tantárgy</span>) érintettek, de még nem kezdték el. Pótlással a vizsga lezárulta után is elkezdhetik.</small>
+                    </div>
+                    <div class="card-body" id="missingList">
+                        <div class="spinner-border"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -64,6 +78,50 @@
         </div>
     </div>
 
+    <!-- Minutes Modal (pótidő / újranyitás) -->
+    <div class="modal fade" id="minutesModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="minutesTitle">Pótidő</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="minutesHelp" class="text-muted"></p>
+                    <form id="minutesForm">
+                        <div class="mb-3">
+                            <label class="form-label" for="minutesInput">Percek</label>
+                            <input type="number" class="form-control" id="minutesInput" min="1" max="1440" value="15" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="minutesSubmit">Mentés</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Makeup Modal (pótlás) -->
+    <div class="modal fade" id="makeupModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Pótlás engedélyezése: <span id="makeupStudentName"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">A vizsga ablakán kívül is elkezdheti a megadott időpontig. Ha a vizsgának van időkorlátja, az a pótlásnál is érvényes.</p>
+                    <form id="makeupForm">
+                        <div class="mb-3">
+                            <label class="form-label" for="makeupUntil">Eddig kezdheti el</label>
+                            <input type="datetime-local" class="form-control" id="makeupUntil" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Pótlás engedélyezése</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="../lib/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../js/config.js"></script>
     <script src="../js/api.js"></script>
@@ -77,6 +135,11 @@
         const examId = parseInt(params.get('exam'));
         let currentAttemptId = null;
         let answersById = {};
+        let attemptsById = {};
+        let missingById = {};
+        let attemptsPage = 1;
+        let minutesAction = null;   // { kind: 'extend' | 'reopen', attemptId }
+        let makeupStudentId = null;
 
         if (!examId) {
             showAlert('Érvénytelen vizsga azonosító', 'danger');
@@ -87,17 +150,13 @@
             try {
                 const exam = await examApi.get(examId);
                 document.getElementById('examTitle').textContent = exam.name;
+                document.getElementById('examTiming').textContent =
+                    `(${formatDate(exam.startTime)} – ${formatDate(exam.endTime)}` +
+                    (exam.durationMinutes ? `, időkorlát: ${exam.durationMinutes} perc)` : ')');
             } catch (error) {
                 handleError(error);
             }
         }
-
-        function statusBadge(status) {
-            const cls = status === 'in_progress' ? 'bg-warning text-dark' : status === 'submitted' ? 'bg-info text-dark' : 'bg-success';
-            return `<span class="badge ${cls}">${escapeHtml(formatStatus(status))}</span>`;
-        }
-
-        let attemptsPage = 1;
 
         document.getElementById('exportBtn').addEventListener('click', async () => {
             try {
@@ -107,11 +166,19 @@
             }
         });
 
+        function statusBadge(status) {
+            const cls = status === 'in_progress' ? 'bg-warning text-dark' : status === 'submitted' ? 'bg-info text-dark' : 'bg-success';
+            return `<span class="badge ${cls}">${escapeHtml(formatStatus(status))}</span>`;
+        }
+
+        // ---------------- Kitöltések ----------------
         async function loadAttempts() {
             currentAttemptId = null;
+            document.getElementById('missingSection').style.display = '';
             const list = document.getElementById('attemptsList');
             try {
                 const response = await examAttemptApi.getExamAttempts(examId, null, null, attemptsPage, 20);
+                attemptsById = Object.fromEntries(response.items.map(a => [a.id, a]));
 
                 if (!response.items || response.items.length === 0) {
                     list.innerHTML = '<p class="text-muted">Még senki nem kezdte el a vizsgát.</p>';
@@ -121,12 +188,13 @@
                 list.innerHTML = response.items.map(attempt => `
                     <div class="card mb-3">
                         <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap">
                                 <div>
                                     <h6 class="mb-1">${escapeHtml(attempt.studentName)}</h6>
                                     <small class="text-muted">
                                         Kezdés: ${escapeHtml(formatDate(attempt.startedAt))}<br>
                                         Beadás: ${escapeHtml(formatDate(attempt.finishedAt))}
+                                        ${attempt.deadlineOverride ? `<br>Egyéni határidő: ${escapeHtml(formatDate(attempt.deadlineOverride))}` : ''}
                                     </small>
                                 </div>
                                 <div class="text-end">
@@ -136,7 +204,11 @@
                                             ? `<strong class="ms-2">${Number(attempt.totalScore)}/${Number(attempt.maxScore)} pont</strong>`
                                             : attempt.status === 'submitted' ? `<span class="ms-2 text-muted">${Number(attempt.ungradedCount)} válasz vár értékelésre</span>` : ''}
                                     </div>
-                                    <button class="btn btn-sm btn-outline-primary" data-attempt-id="${Number(attempt.id)}">Megtekintés</button>
+                                    <button class="btn btn-sm btn-outline-primary" data-action="view" data-id="${Number(attempt.id)}">Megtekintés</button>
+                                    ${attempt.status === 'in_progress'
+                                        ? `<button class="btn btn-sm btn-outline-secondary" data-action="extend" data-id="${Number(attempt.id)}">Pótidő</button>`
+                                        : `<button class="btn btn-sm btn-outline-secondary" data-action="reopen" data-id="${Number(attempt.id)}">Újranyitás</button>`}
+                                    <button class="btn btn-sm btn-outline-danger" data-action="retake" data-id="${Number(attempt.id)}">Újraírás</button>
                                 </div>
                             </div>
                         </div>
@@ -149,8 +221,87 @@
             }
         }
 
+        // ---------------- Nem kezdték el ----------------
+        async function loadMissing() {
+            const list = document.getElementById('missingList');
+            try {
+                const students = await examAttemptApi.missing(examId);
+                missingById = Object.fromEntries(students.map(s => [s.id, s]));
+                if (students.length === 0) {
+                    list.innerHTML = '<p class="text-muted mb-0">Mindenki elkezdte a vizsgát.</p>';
+                    return;
+                }
+                list.innerHTML = `
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Név</th><th>Email</th><th>Pótlás</th><th></th></tr></thead>
+                        <tbody>
+                            ${students.map(s => `
+                                <tr>
+                                    <td>${escapeHtml(s.name)} ${s.isActive ? '' : '<span class="badge bg-secondary">inaktív</span>'}</td>
+                                    <td>${escapeHtml(s.email)}</td>
+                                    <td>${s.makeupUntil ? `eddig: ${escapeHtml(formatDate(s.makeupUntil))}` : '<span class="text-muted">-</span>'}</td>
+                                    <td class="text-end text-nowrap">
+                                        <button class="btn btn-sm btn-outline-primary" data-action="makeup" data-id="${Number(s.id)}">
+                                            ${s.makeupUntil ? 'Pótlás módosítása' : 'Pótlás engedélyezése'}
+                                        </button>
+                                        ${s.makeupUntil ? `<button class="btn btn-sm btn-outline-danger" data-action="revoke" data-id="${Number(s.id)}">Pótlás visszavonása</button>` : ''}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                list.innerHTML = '';
+                handleError(error);
+            }
+        }
+
+        document.getElementById('missingList').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const student = missingById[parseInt(btn.dataset.id)];
+            if (!student) return;
+
+            if (btn.dataset.action === 'makeup') {
+                makeupStudentId = student.id;
+                document.getElementById('makeupStudentName').textContent = student.name;
+                const defaultUntil = student.makeupUntil ? new Date(student.makeupUntil) : new Date(Date.now() + 24 * 3600 * 1000);
+                document.getElementById('makeupUntil').value = toLocalInputValue(defaultUntil);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('makeupModal')).show();
+            } else if (btn.dataset.action === 'revoke') {
+                if (!confirm(`Visszavonod ${student.name} pótlási lehetőségét?`)) return;
+                try {
+                    await examAttemptApi.revokeMakeup(examId, student.id);
+                    showAlert('Pótlás visszavonva.', 'success');
+                    await loadMissing();
+                } catch (error) {
+                    handleError(error);
+                }
+            }
+        });
+
+        document.getElementById('makeupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const until = new Date(document.getElementById('makeupUntil').value);
+            if (isNaN(until) || until <= new Date()) {
+                showAlert('A pótlás határideje a jövőben legyen.', 'danger');
+                return;
+            }
+            try {
+                await examAttemptApi.grantMakeup(examId, makeupStudentId, until.toISOString());
+                bootstrap.Modal.getInstance(document.getElementById('makeupModal')).hide();
+                showAlert('Pótlás engedélyezve.', 'success');
+                await loadMissing();
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
+        // ---------------- Kitöltés részletei és javítás ----------------
         async function viewAttempt(attemptId) {
             currentAttemptId = attemptId;
+            document.getElementById('missingSection').style.display = 'none';
             const list = document.getElementById('attemptsList');
             try {
                 const attempt = await examAttemptApi.get(attemptId);
@@ -168,7 +319,7 @@
                                 ${attempt.totalScore !== null ? `<strong class="ms-2">${Number(attempt.totalScore)}/${Number(attempt.maxScore)} pont</strong>` : ''}</div>
                         </div>
                         <div class="card-body">
-                            ${!canGrade ? '<div class="alert alert-warning">A vizsga még folyamatban van, beadás után javítható.</div>' : ''}
+                            ${!canGrade ? `<div class="alert alert-warning">A kitöltés még folyamatban van (határidő: ${escapeHtml(formatDate(attempt.deadline))}), beadás után javítható.</div>` : ''}
                             ${attempt.answers.length === 0 ? '<p class="text-muted">Még nincs válasz.</p>' : ''}
                             ${attempt.answers.map(answer => `
                                 <div class="border-bottom pb-3 mb-3">
@@ -180,6 +331,7 @@
                                                     ? `<span style="white-space: pre-wrap">${escapeHtml(answer.responseText)}</span>`
                                                     : '<span class="text-muted">(nincs válasz)</span>'}
                                             </p>
+                                            ${answer.correctAnswer ? `<p class="mb-1 text-muted">Helyes válasz: ${escapeHtml(answer.correctAnswer)}</p>` : ''}
                                             <small class="text-muted">Max. ${Number(answer.maxPoints)} pont</small>
                                         </div>
                                         <div class="col-md-4 text-end">
@@ -204,19 +356,62 @@
             }
         }
 
-        document.getElementById('attemptsList').addEventListener('click', (e) => {
+        document.getElementById('attemptsList').addEventListener('click', async (e) => {
             if (e.target.closest('#backBtn')) {
                 loadAttempts();
-                return;
-            }
-            const attemptBtn = e.target.closest('button[data-attempt-id]');
-            if (attemptBtn) {
-                viewAttempt(parseInt(attemptBtn.dataset.attemptId));
+                loadMissing();
                 return;
             }
             const answerBtn = e.target.closest('button[data-answer-id]');
             if (answerBtn) {
                 openGradeModal(answersById[parseInt(answerBtn.dataset.answerId)]);
+                return;
+            }
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const attemptId = parseInt(btn.dataset.id);
+            const attempt = attemptsById[attemptId];
+
+            if (btn.dataset.action === 'view') {
+                viewAttempt(attemptId);
+            } else if (btn.dataset.action === 'extend' || btn.dataset.action === 'reopen') {
+                minutesAction = { kind: btn.dataset.action, attemptId };
+                const reopen = btn.dataset.action === 'reopen';
+                document.getElementById('minutesTitle').textContent = `${reopen ? 'Újranyitás' : 'Pótidő'}: ${attempt.studentName}`;
+                document.getElementById('minutesHelp').textContent = reopen
+                    ? 'A beadott kitöltés újra megnyílik: a válaszok megmaradnak, a diák a megadott ideig folytathatja, beadáskor a pontozás újra lefut (a korábbi pontok és megjegyzések törlődnek).'
+                    : 'A jelenlegi határidőt ennyi perccel meghosszabbítod.';
+                document.getElementById('minutesSubmit').textContent = reopen ? 'Újranyitás' : 'Pótidő megadása';
+                document.getElementById('minutesInput').value = reopen ? 30 : 15;
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('minutesModal')).show();
+            } else if (btn.dataset.action === 'retake') {
+                if (!confirm(`Újraírás: ${attempt.studentName} kitöltése és minden válasza törlődik, és elölről kezdheti a vizsgát (az időablakon belül, vagy pótlással). Folytatod?`)) return;
+                try {
+                    await examAttemptApi.deleteAttempt(attemptId);
+                    showAlert('Kitöltés törölve, a vizsga újraírható.', 'success');
+                    await loadAttempts();
+                    await loadMissing();
+                } catch (error) {
+                    handleError(error);
+                }
+            }
+        });
+
+        document.getElementById('minutesForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const minutes = parseInt(document.getElementById('minutesInput').value);
+            try {
+                if (minutesAction.kind === 'extend') {
+                    await examAttemptApi.extend(minutesAction.attemptId, minutes);
+                    showAlert(`Pótidő megadva: ${minutes} perc.`, 'success');
+                } else {
+                    await examAttemptApi.reopen(minutesAction.attemptId, minutes);
+                    showAlert(`Kitöltés újranyitva ${minutes} percre.`, 'success');
+                }
+                bootstrap.Modal.getInstance(document.getElementById('minutesModal')).hide();
+                await loadAttempts();
+            } catch (error) {
+                handleError(error);
             }
         });
 
@@ -259,6 +454,7 @@
 
         loadExam();
         loadAttempts();
+        loadMissing();
     </script>
 </body>
 </html>

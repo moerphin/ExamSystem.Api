@@ -1,6 +1,7 @@
 using ExamSystem.Api.Data;
 using ExamSystem.Api.Dtos;
 using ExamSystem.Api.Models;
+using ExamSystem.Api.Services;
 using ExamSystem.Api.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,11 +23,14 @@ public class AuthController : ApiControllerBase
     }
 
     [AllowAnonymous]
-    [EnableRateLimiting("login")]
+    [EnableRateLimiting("register")]
     [HttpPost("register-student")]
     public async Task<IActionResult> RegisterStudent(StudentRegisterDto dto)
     {
         var email = EmailHelper.Normalize(dto.Email);
+
+        if (!await SystemSettingsReader.SelfRegistrationEnabledAsync(_db))
+            return Forbidden("Az önregisztráció ki van kapcsolva. Fiókot adminisztrátor vagy {teacher} hozhat létre.");
 
         if (await _db.Users.AnyAsync(u => u.Email == email))
             return ConflictMessage("Ezzel az email címmel már regisztráltak.");
@@ -59,16 +63,27 @@ public class AuthController : ApiControllerBase
     }
 
     [AllowAnonymous]
-    [EnableRateLimiting("login")]
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginDto dto, [FromServices] JwtService jwt)
+    public async Task<IActionResult> Login(LoginDto dto, [FromServices] JwtService jwt, [FromServices] LoginThrottle throttle)
     {
         var email = EmailHelper.Normalize(dto.Email);
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "ismeretlen";
+        var now = DateTime.UtcNow;
+
+        // Csak a sikertelen próbálkozások számítanak (közös IP mögül is beléphet egyszerre sok diák)
+        if (throttle.IsBlocked(ip, email, now))
+            return StatusCode(StatusCodes.Status429TooManyRequests, "Túl sok sikertelen próbálkozás. Várj egy percet, majd próbáld újra.");
+
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
 
         var passwordOk = PasswordHelper.VerifyPassword(dto.Password, user?.PasswordHash ?? DummyHash);
         if (user == null || !passwordOk)
+        {
+            throttle.RecordFailure(ip, email, now);
             return Unauthorized("Hibás email vagy jelszó.");
+        }
+
+        throttle.RecordSuccess(ip, email);
 
         if (!user.IsActive)
             return Forbidden("A fiók még nincs aktiválva.");

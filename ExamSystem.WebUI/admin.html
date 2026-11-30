@@ -135,6 +135,19 @@
                     <div class="spinner-border"></div>
                 </div>
             </div>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Önregisztráció</h5>
+                    <small class="text-muted">Ha ki van kapcsolva, a belépő oldalon nincs „Regisztrálj itt”, fiókot csak admin vagy tanár hozhat létre.</small>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch d-inline-block">
+                        <input class="form-check-input" type="checkbox" role="switch" id="selfRegistrationSwitch">
+                        <label class="form-check-label" for="selfRegistrationSwitch">A <span data-term="StudentPlural" data-term-lower>diákok</span> regisztrálhatnak maguknak fiókot</label>
+                    </div>
+                    <button class="btn btn-primary btn-sm ms-3" id="saveSelfRegistrationBtn">Mentés</button>
+                </div>
+            </div>
             <div class="card">
                 <div class="card-header">
                     <h5>Megnevezések</h5>
@@ -739,6 +752,16 @@
             location.reload();
         }
 
+        document.getElementById('saveSelfRegistrationBtn').addEventListener('click', async () => {
+            const enabled = document.getElementById('selfRegistrationSwitch').checked;
+            try {
+                await settingsApi.setSelfRegistration(enabled);
+                showAlert(enabled ? 'Önregisztráció bekapcsolva.' : 'Önregisztráció kikapcsolva.', 'success');
+            } catch (error) {
+                handleError(error);
+            }
+        });
+
         async function loadSettings() {
             const envBox = document.getElementById('environmentChoice');
             const editor = document.getElementById('termsEditor');
@@ -772,6 +795,8 @@
                     </table>
                     <button class="btn btn-primary" id="saveTermsBtn">Megnevezések mentése</button>
                 `;
+
+                document.getElementById('selfRegistrationSwitch').checked = data.selfRegistration;
 
                 document.getElementById('saveEnvironmentBtn').addEventListener('click', async () => {
                     const selected = document.querySelector('input[name="environment"]:checked');

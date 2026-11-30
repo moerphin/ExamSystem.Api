@@ -73,6 +73,12 @@
             try {
                 const info = await settingsApi.loginInfo();
                 const box = document.getElementById('loginInfo');
+                if (info.selfRegistration === false) {
+                    // önregisztráció kikapcsolva: nincs regisztrációs link
+                    document.getElementById('toggleFormBtn').parentElement.style.display = 'none';
+                    document.getElementById('registerForm').style.display = 'none';
+                    document.getElementById('loginForm').style.display = 'block';
+                }
                 if (info.demoData) {
                     box.innerHTML = '<hr><p class="mb-2"><strong>Demo fiókok</strong></p>' +
                         '<div style="font-size: 12px; color: #666;">' +

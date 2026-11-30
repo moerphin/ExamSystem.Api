@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using ExamSystem.Api.Data;
 using ExamSystem.Api.Models;
+using ExamSystem.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,11 @@ public class SetEnvironmentDto
 {
     [Range(1, 2, ErrorMessage = "Ismeretlen környezet (1 = iskolai, 2 = vállalati).")]
     public int Environment { get; set; }
+}
+
+public class SetSelfRegistrationDto
+{
+    public bool Enabled { get; set; }
 }
 
 public class SetTermDto
@@ -89,6 +95,7 @@ public class SettingsController : ApiControllerBase
                 }
                 : null,
             FirstRun = onlySuperAdmin,
+            SelfRegistration = await SystemSettingsReader.SelfRegistrationEnabledAsync(_db),
             SuperAdminEmail = superAdminEmail
         });
     }
@@ -102,6 +109,7 @@ public class SettingsController : ApiControllerBase
         return Ok(new
         {
             Environment = await GetEnvironmentAsync(),
+            SelfRegistration = await SystemSettingsReader.SelfRegistrationEnabledAsync(_db),
             Environments = TerminologyKeys.Environments.Select(e => new { Id = e.Key, Name = e.Value }),
             Keys = TerminologyKeys.Defaults[1].Keys,
             Terms = rows.Select(t => new { t.EnvId, t.Key, t.Value })
@@ -141,6 +149,23 @@ public class SettingsController : ApiControllerBase
         term.Value = dto.Value.Trim();
         await _db.SaveChangesAsync();
         return Ok(new { term.EnvId, term.Key, term.Value });
+    }
+
+    /// <summary>Diákok önregisztrációjának be- és kikapcsolása.</summary>
+    [Authorize(Roles = Roles.SuperAdmin)]
+    [HttpPut("self-registration")]
+    public async Task<IActionResult> SetSelfRegistration(SetSelfRegistrationDto dto)
+    {
+        var setting = await _db.SystemSettings.FirstOrDefaultAsync(s => s.Key == TerminologyKeys.SelfRegistrationSettingKey);
+        if (setting == null)
+        {
+            setting = new SystemSettings { Key = TerminologyKeys.SelfRegistrationSettingKey };
+            _db.SystemSettings.Add(setting);
+        }
+
+        setting.Value = dto.Enabled ? "true" : "false";
+        await _db.SaveChangesAsync();
+        return Ok(new { SelfRegistration = dto.Enabled });
     }
 
     private async Task<int> GetEnvironmentAsync()

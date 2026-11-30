@@ -312,7 +312,8 @@ public class UserController : ApiControllerBase
         var target = await _db.Users.FindAsync(dto.UserId);
         if (target == null) return NotFound("Felhasználó nem található.");
 
-        if (!PermissionService.CanModifyPassword(ActorRole, ActorId, target.Role, target.Id))
+        if (!PermissionService.CanModifyPassword(ActorRole, ActorId, target.Role, target.Id) ||
+            !await _access.IsInActorScopeAsync(ActorRole, ActorId, target))
             return Forbidden("Nincs jogosultság a jelszó módosításához.");
 
         // Saját jelszónál a régit is ellenőrizzük (ellopott token önmagában ne legyen elég)

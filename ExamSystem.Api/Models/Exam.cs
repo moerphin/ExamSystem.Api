@@ -22,6 +22,9 @@ public class Exam
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
 
+    // Kitöltési időkorlát percben (a kezdéstől számítva, de legkésőbb EndTime). Null = nincs külön korlát.
+    public int? DurationMinutes { get; set; }
+
     // Aktív / inaktív
     public bool IsActive { get; set; } = true;
 

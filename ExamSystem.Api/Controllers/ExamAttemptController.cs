@@ -34,11 +34,12 @@ public class ExamAttemptController : ApiControllerBase
         if (!await _access.StudentCanTakeExamAsync(ActorId, exam))
             return Forbidden("Ez a vizsga nem a hozzád rendelt {organizationUnit} és {subject} vizsgája.");
 
+        var now = DateTime.UtcNow;
         var existing = await _db.ExamAttempts.FirstOrDefaultAsync(a => a.ExamId == exam.Id && a.StudentId == ActorId);
         if (existing != null)
         {
-            if (existing.Status == AttemptStatus.InProgress && DateTime.UtcNow <= exam.EndTime)
-                return Ok(ToSummary(existing, resumed: true));
+            if (existing.Status == AttemptStatus.InProgress && !AttemptTiming.IsExpired(existing, exam, now))
+                return Ok(ToSummary(existing, exam, resumed: true));
 
             return ConflictMessage("Ezt a vizsgát már megírtad.");
         }
@@ -46,8 +47,11 @@ public class ExamAttemptController : ApiControllerBase
         if (!exam.IsActive)
             return BadRequest("A vizsga jelenleg nem aktív.");
 
-        var now = DateTime.UtcNow;
-        if (now < exam.StartTime || now > exam.EndTime)
+        // Normál időablak, vagy a tanár által engedélyezett pótlás
+        var inWindow = now >= exam.StartTime && now <= exam.EndTime;
+        var makeup = inWindow ? null : await _db.ExamMakeups
+            .FirstOrDefaultAsync(m => m.ExamId == exam.Id && m.StudentId == ActorId && m.AvailableUntil >= now);
+        if (!inWindow && makeup == null)
             return BadRequest("A vizsga nem a megfelelő időben vehető fel.");
 
         if (exam.Questions.Count == 0)
@@ -59,7 +63,9 @@ public class ExamAttemptController : ApiControllerBase
             StudentId = ActorId,
             StartedAt = now,
             Status = AttemptStatus.InProgress,
-            MaxScore = exam.Questions.Sum(q => q.MaxPoints)
+            MaxScore = exam.Questions.Sum(q => q.MaxPoints),
+            // pótlásnál a határidő a pótlás vége (időkorláttal legfeljebb kezdés + X perc)
+            DeadlineOverride = makeup == null ? null : AttemptTiming.MakeupDeadline(exam, makeup, now)
         };
 
         _db.ExamAttempts.Add(attempt);
@@ -73,7 +79,7 @@ public class ExamAttemptController : ApiControllerBase
             return ConflictMessage("Ezt a vizsgát már elkezdted.");
         }
 
-        return Ok(ToSummary(attempt, resumed: false));
+        return Ok(ToSummary(attempt, exam, resumed: false));
     }
 
     // ---------------------------------------------------------
@@ -101,6 +107,10 @@ public class ExamAttemptController : ApiControllerBase
             await _db.SaveChangesAsync();
 
         var questionsById = attempt.Exam!.Questions.ToDictionary(q => q.Id);
+        var now = DateTime.UtcNow;
+        // A helyes választ a diák csak akkor látja, ha a kitöltése lezárult ÉS a vizsga ablaka is (más még írhatja)
+        var showCorrect = ActorRole != Roles.Student ||
+                          (attempt.Status != AttemptStatus.InProgress && now > attempt.Exam.EndTime);
 
         return Ok(new
         {
@@ -108,6 +118,8 @@ public class ExamAttemptController : ApiControllerBase
             attempt.ExamId,
             ExamName = attempt.Exam.Name,
             ExamEndTime = attempt.Exam.EndTime,
+            Deadline = AttemptTiming.Deadline(attempt, attempt.Exam),
+            attempt.Exam.DurationMinutes,
             StudentId = attempt.StudentId,
             StudentName = attempt.Student?.Name ?? "",
             attempt.StartedAt,
@@ -127,7 +139,8 @@ public class ExamAttemptController : ApiControllerBase
                     MaxPoints = x.Question?.MaxPoints ?? 0,
                     x.Answer.ResponseText,
                     x.Answer.PointsAwarded,
-                    x.Answer.GraderNotes
+                    x.Answer.GraderNotes,
+                    CorrectAnswer = showCorrect ? x.Question?.CorrectAnswer : null
                 })
                 .ToList()
         });
@@ -213,9 +226,10 @@ public class ExamAttemptController : ApiControllerBase
         if (attempt.Status != AttemptStatus.InProgress)
             return ConflictMessage("A vizsga már be lett adva.");
 
-        // Lejárt vizsgánál a befejezés időpontja a vizsga vége, nem a beadás pillanata
+        // Lejárt kitöltésnél a befejezés időpontja a határidő, nem a beadás pillanata
         var now = DateTime.UtcNow;
-        GradingService.FinalizeAttempt(attempt, attempt.Exam!.Questions, now > attempt.Exam.EndTime ? attempt.Exam.EndTime : now);
+        var deadline = AttemptTiming.Deadline(attempt, attempt.Exam!);
+        GradingService.FinalizeAttempt(attempt, attempt.Exam!.Questions, now > deadline ? deadline : now);
         await _db.SaveChangesAsync();
 
         return Ok(new
@@ -261,6 +275,8 @@ public class ExamAttemptController : ApiControllerBase
                 a.ExamId,
                 ExamName = a.Exam!.Name,
                 ExamEndTime = a.Exam.EndTime,
+                a.Exam.DurationMinutes,
+                a.DeadlineOverride,
                 a.StartedAt,
                 a.FinishedAt,
                 a.TotalScore,
@@ -315,11 +331,182 @@ public class ExamAttemptController : ApiControllerBase
                 a.TotalScore,
                 a.MaxScore,
                 a.Status,
+                a.DeadlineOverride,
                 UngradedCount = a.Answers.Count(ans => ans.PointsAwarded == null)
             })
             .ToListAsync();
 
         return Ok(new { TotalCount = totalCount, Page = page, PageSize = pageSize, Items = attempts });
+    }
+
+    // ---------------------------------------------------------
+    // KIK NEM ÍRTÁK MEG (tanár/admin): a vizsga egységébe tartozó, a tantárgyhoz rendelt diákok, akik nem kezdték el
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpGet("exam/{examId:int}/missing")]
+    public async Task<IActionResult> GetMissingStudents(int examId)
+    {
+        var exam = await _db.Exams.AsNoTracking().FirstOrDefaultAsync(e => e.Id == examId);
+        if (exam == null)
+            return NotFound("Vizsga nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, exam))
+            return Forbidden("Nincs jogosultság ehhez a vizsgához.");
+
+        var students = await _db.Users.AsNoTracking()
+            .Where(u => u.Role == Roles.Student &&
+                        u.PrimaryOrganizationUnitId == exam.OrganizationUnitId &&
+                        u.Subjects.Any(s => s.Id == exam.SubjectId) &&
+                        !_db.ExamAttempts.Any(a => a.ExamId == examId && a.StudentId == u.Id))
+            .OrderBy(u => u.Name)
+            .Select(u => new
+            {
+                u.Id,
+                u.Name,
+                u.Email,
+                u.IsActive,
+                MakeupUntil = _db.ExamMakeups
+                    .Where(m => m.ExamId == examId && m.StudentId == u.Id)
+                    .Select(m => (DateTime?)m.AvailableUntil)
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
+
+        return Ok(students);
+    }
+
+    // ---------------------------------------------------------
+    // PÓTLÁS (tanár/admin): a diák a vizsga ablakán kívül, a megadott időpontig elkezdheti
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpPost("exam/{examId:int}/makeup")]
+    public async Task<IActionResult> GrantMakeup(int examId, MakeupDto dto)
+    {
+        var exam = await _db.Exams.FirstOrDefaultAsync(e => e.Id == examId);
+        if (exam == null)
+            return NotFound("Vizsga nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, exam))
+            return Forbidden("Nincs jogosultság ehhez a vizsgához.");
+
+        if (dto.AvailableUntil <= DateTime.UtcNow)
+            return BadRequest("A pótlás határideje a jövőben legyen.");
+
+        var eligible = await _db.Users.AnyAsync(u =>
+            u.Id == dto.StudentId && u.Role == Roles.Student &&
+            u.PrimaryOrganizationUnitId == exam.OrganizationUnitId &&
+            u.Subjects.Any(s => s.Id == exam.SubjectId));
+        if (!eligible)
+            return BadRequest("A {student} nem ennek a vizsgának a {organizationUnit} és {subject} szerinti résztvevője.");
+
+        if (await _db.ExamAttempts.AnyAsync(a => a.ExamId == examId && a.StudentId == dto.StudentId))
+            return ConflictMessage("A {student} már elkezdte ezt a vizsgát. Használd a pótidőt vagy az újranyitást.");
+
+        var makeup = await _db.ExamMakeups.FirstOrDefaultAsync(m => m.ExamId == examId && m.StudentId == dto.StudentId);
+        if (makeup == null)
+        {
+            makeup = new ExamMakeup { ExamId = examId, StudentId = dto.StudentId };
+            _db.ExamMakeups.Add(makeup);
+        }
+        makeup.AvailableUntil = dto.AvailableUntil;
+        await _db.SaveChangesAsync();
+
+        return Ok(new { Message = "Pótlás engedélyezve.", makeup.StudentId, makeup.AvailableUntil });
+    }
+
+    [Authorize(Roles = Roles.Staff)]
+    [HttpDelete("exam/{examId:int}/makeup/{studentId:int}")]
+    public async Task<IActionResult> RevokeMakeup(int examId, int studentId)
+    {
+        var exam = await _db.Exams.AsNoTracking().FirstOrDefaultAsync(e => e.Id == examId);
+        if (exam == null)
+            return NotFound("Vizsga nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, exam))
+            return Forbidden("Nincs jogosultság ehhez a vizsgához.");
+
+        var makeup = await _db.ExamMakeups.FirstOrDefaultAsync(m => m.ExamId == examId && m.StudentId == studentId);
+        if (makeup == null)
+            return NotFound("Nincs ilyen pótlás.");
+
+        _db.ExamMakeups.Remove(makeup);
+        await _db.SaveChangesAsync();
+        return Ok(new { Message = "Pótlás visszavonva." });
+    }
+
+    // ---------------------------------------------------------
+    // PÓTIDŐ (tanár/admin): folyamatban lévő kitöltés határidejének meghosszabbítása
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpPost("{id:int}/extend")]
+    public async Task<IActionResult> ExtendAttempt(int id, MinutesDto dto)
+    {
+        var attempt = await LoadAttemptWithDetailsAsync(id);
+        if (attempt == null)
+            return NotFound("Vizsga kitöltés nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, attempt.Exam!))
+            return Forbidden("Nincs jogosultság ehhez a vizsgához.");
+
+        if (attempt.Status != AttemptStatus.InProgress)
+            return ConflictMessage("A kitöltés már be lett adva. Pótidő helyett használd az újranyitást.");
+
+        var now = DateTime.UtcNow;
+        var current = AttemptTiming.Deadline(attempt, attempt.Exam!);
+        attempt.DeadlineOverride = (current > now ? current : now).AddMinutes(dto.Minutes);
+        await _db.SaveChangesAsync();
+
+        return Ok(new { Message = "Pótidő megadva.", attempt.Id, Deadline = attempt.DeadlineOverride });
+    }
+
+    // ---------------------------------------------------------
+    // ÚJRANYITÁS (tanár/admin): beadott kitöltés folytatható; a válaszok megmaradnak, a pontozás újra lefut
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpPost("{id:int}/reopen")]
+    public async Task<IActionResult> ReopenAttempt(int id, MinutesDto dto)
+    {
+        var attempt = await LoadAttemptWithDetailsAsync(id);
+        if (attempt == null)
+            return NotFound("Vizsga kitöltés nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, attempt.Exam!))
+            return Forbidden("Nincs jogosultság ehhez a vizsgához.");
+
+        if (attempt.Status == AttemptStatus.InProgress)
+            return ConflictMessage("A kitöltés még folyamatban van. Újranyitás helyett adj pótidőt.");
+
+        attempt.Status = AttemptStatus.InProgress;
+        attempt.FinishedAt = null;
+        attempt.TotalScore = null;
+        attempt.DeadlineOverride = DateTime.UtcNow.AddMinutes(dto.Minutes);
+        foreach (var answer in attempt.Answers)
+        {
+            answer.PointsAwarded = null;
+            answer.GraderNotes = null;
+        }
+
+        await _db.SaveChangesAsync();
+        return Ok(new { Message = "Kitöltés újranyitva.", attempt.Id, Deadline = attempt.DeadlineOverride });
+    }
+
+    // ---------------------------------------------------------
+    // ÚJRAÍRÁS (tanár/admin): a kitöltés törlése, a diák elölről kezdheti (időablakon belül vagy pótlással)
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteAttempt(int id)
+    {
+        var attempt = await _db.ExamAttempts.Include(a => a.Exam).FirstOrDefaultAsync(a => a.Id == id);
+        if (attempt == null)
+            return NotFound("Vizsga kitöltés nem található.");
+
+        if (!await _access.CanManageExamAsync(ActorRole, ActorId, attempt.Exam!))
+            return Forbidden("Nincs jogosultság ehhez a vizsgához.");
+
+        _db.ExamAttempts.Remove(attempt);
+        await _db.SaveChangesAsync();
+        return Ok(new { Message = "Kitöltés törölve, a vizsga újraírható.", Id = id });
     }
 
     // ---------------------------------------------------------
@@ -464,32 +651,33 @@ public class ExamAttemptController : ApiControllerBase
     /// <summary>A vizsga lejárta után a folyamatban lévő kitöltést automatikusan beadjuk.</summary>
     private static bool FinalizeIfExpired(ExamAttempt attempt)
     {
-        if (attempt.Status != AttemptStatus.InProgress || DateTime.UtcNow <= attempt.Exam!.EndTime)
+        if (attempt.Status != AttemptStatus.InProgress || !AttemptTiming.IsExpired(attempt, attempt.Exam!, DateTime.UtcNow))
             return false;
 
-        GradingService.FinalizeAttempt(attempt, attempt.Exam.Questions, attempt.Exam.EndTime);
+        GradingService.FinalizeAttempt(attempt, attempt.Exam!.Questions, AttemptTiming.Deadline(attempt, attempt.Exam));
         return true;
     }
 
     private async Task FinalizeExpiredAttemptsAsync(IQueryable<ExamAttempt> scope)
     {
         var now = DateTime.UtcNow;
-        var expired = await scope
-            .Where(a => a.Status == AttemptStatus.InProgress && a.Exam!.EndTime < now)
+        var candidates = await scope
+            .Where(a => a.Status == AttemptStatus.InProgress)
             .Include(a => a.Exam!).ThenInclude(e => e.Questions)
             .Include(a => a.Answers)
             .ToListAsync();
 
+        var expired = candidates.Where(a => AttemptTiming.IsExpired(a, a.Exam!, now)).ToList();
         if (expired.Count == 0)
             return;
 
         foreach (var attempt in expired)
-            GradingService.FinalizeAttempt(attempt, attempt.Exam!.Questions, attempt.Exam.EndTime);
+            GradingService.FinalizeAttempt(attempt, attempt.Exam!.Questions, AttemptTiming.Deadline(attempt, attempt.Exam!));
 
         await _db.SaveChangesAsync();
     }
 
-    private static object ToSummary(ExamAttempt attempt, bool resumed) => new
+    private static object ToSummary(ExamAttempt attempt, Exam exam, bool resumed) => new
     {
         attempt.Id,
         attempt.ExamId,
@@ -497,6 +685,7 @@ public class ExamAttemptController : ApiControllerBase
         attempt.StartedAt,
         attempt.Status,
         attempt.MaxScore,
+        Deadline = AttemptTiming.Deadline(attempt, exam),
         Resumed = resumed
     };
 }

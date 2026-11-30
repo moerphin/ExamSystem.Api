@@ -74,6 +74,8 @@ public static class PermissionService
         var actor = N(actorRole);
         var target = N(targetRole);
 
+        // tanár a diák jelszavát állíthatja vissza (hogy a saját diákja-e, azt az AccessService ellenőrzi)
+        if (actor == Roles.Teacher) return target == Roles.Student;
         if (actor == Roles.Admin) return target is Roles.Student or Roles.Teacher;
         if (actor == Roles.SuperAdmin) return target != Roles.SuperAdmin;
         return false;

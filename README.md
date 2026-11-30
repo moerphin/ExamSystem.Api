@@ -35,9 +35,9 @@ Parancssori kapcsolók (opcionálisak):
 | `--Seed:SuperAdminPassword=...` | Saját superadmin-jelszó az első indításhoz |
 | `--DataDirectory=D:\ExamData` | Az adatok máshol legyenek |
 | `--reset-superadmin-password` | Elfelejtett superadmin-jelszó visszaállítása (új jelszót ír ki, majd kilép) |
-| `--RateLimit:LoginPerMinute=10` | Belépési próbálkozások száma percenként, gépenként |
+| `--RateLimit:LoginPerMinute=10` | Sikertelen belépések száma percenként fiókonként és gépenként (a sikeres belépést nem korlátozza) |
 
-A superadmin az Admin oldal **Beállítások** menüjében válthat iskolai és vállalati megnevezések között (pl. „Osztály” / „Részleg”, „Tanár” / „Oktató”); ez minden felületre hat.
+A superadmin az Admin oldal **Beállítások** menüjében kikapcsolhatja a diákok önregisztrációját, és válthat iskolai és vállalati megnevezések között (pl. „Osztály” / „Részleg”, „Tanár” / „Oktató”); ez minden felületre hat.
 
 Ugyanezek az exe mellé tett `ExamSystem.settings.json` fájlban is megadhatók, pl. `{ "OpenBrowser": false, "urls": "http://0.0.0.0:5293" }`.
 
@@ -99,7 +99,8 @@ Az `e2e` mappában lévő két teszt a gépen lévő Edge-et vezérli (Playwrigh
 ```powershell
 py -m pip install playwright   # egyszer
 .\publish.ps1
-.\e2eun.ps1
+.\e2e
+un.ps1
 ```
 
 ## Jogosultsági modell (röviden)

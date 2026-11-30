@@ -101,6 +101,11 @@
                             <label class="form-label" for="examEnd">Vége</label>
                             <input type="datetime-local" class="form-control" id="examEnd" required>
                         </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="examDuration">Időkorlát (perc)</label>
+                            <input type="number" class="form-control" id="examDuration" min="1" max="1440" placeholder="Üresen hagyva: a vizsga végéig">
+                            <small class="text-muted">A kezdéstől számítva, de legkésőbb a vizsga végéig.</small>
+                        </div>
                         <div class="form-check mb-3">
                             <input type="checkbox" class="form-check-input" id="examActive" checked>
                             <label class="form-check-label" for="examActive">Aktív</label>
@@ -139,6 +144,31 @@
                         <div class="mt-2" id="assignedSubjects"></div>
                         <small class="text-muted">Előbb a(z) <span data-term="OrganizationUnit" data-term-lower>osztály</span> legyen beállítva, utána rendelhető hozzá <span data-term="Subject" data-term-lower>tantárgy</span>.</small>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Password Modal -->
+    <div class="modal fade" id="studentPasswordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Új jelszó: <span id="passwordStudentName"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="studentPasswordForm">
+                        <div class="mb-3">
+                            <label class="form-label" for="studentNewPassword">Új jelszó</label>
+                            <input type="password" class="form-control" id="studentNewPassword" minlength="8" autocomplete="new-password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="studentNewPassword2">Új jelszó még egyszer</label>
+                            <input type="password" class="form-control" id="studentNewPassword2" minlength="8" autocomplete="new-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Jelszó beállítása</button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -227,7 +257,7 @@
                                     <small class="text-muted">
                                         ${escapeHtml(exam.subject.name)} | ${escapeHtml(exam.organizationUnit.name)}<br>
                                         ${escapeHtml(formatDate(exam.startTime))} – ${escapeHtml(formatDate(exam.endTime))}<br>
-                                        ${Number(exam.questionCount)} kérdés · ${Number(exam.attemptCount)} kitöltés
+                                        ${Number(exam.questionCount)} kérdés · ${Number(exam.attemptCount)} kitöltés${exam.durationMinutes ? ` · időkorlát: ${Number(exam.durationMinutes)} perc` : ''}
                                     </small>
                                 </div>
                                 <div class="col-md-5 text-end">
@@ -299,6 +329,7 @@
                 document.getElementById('examStart').value = toLocalInputValue(exam.startTime);
                 document.getElementById('examEnd').value = toLocalInputValue(exam.endTime);
                 document.getElementById('examActive').checked = exam.isActive;
+                document.getElementById('examDuration').value = exam.durationMinutes ?? '';
             }
 
             // Elkezdett vizsga nem tehető át másik egységbe / tantárgyba (a szerver is elutasítja)
@@ -322,6 +353,8 @@
             const startTime = new Date(document.getElementById('examStart').value).toISOString();
             const endTime = new Date(document.getElementById('examEnd').value).toISOString();
             const isActive = document.getElementById('examActive').checked;
+            const durationRaw = document.getElementById('examDuration').value.trim();
+            const durationMinutes = durationRaw ? parseInt(durationRaw) : null;
 
             if (new Date(endTime) <= new Date(startTime)) {
                 showAlert('A vége időpontnak a kezdés után kell lennie.', 'danger');
@@ -330,10 +363,10 @@
 
             try {
                 if (id) {
-                    await examApi.update(id, name, subjectId, organizationUnitId, startTime, endTime, isActive);
+                    await examApi.update(id, name, subjectId, organizationUnitId, startTime, endTime, isActive, durationMinutes);
                     showAlert('Vizsga mentve!', 'success');
                 } else {
-                    await examApi.create(name, subjectId, organizationUnitId, startTime, endTime, isActive);
+                    await examApi.create(name, subjectId, organizationUnitId, startTime, endTime, isActive, durationMinutes);
                     showAlert('Vizsga létrehozva! Most add hozzá a kérdéseket.', 'success');
                 }
                 bootstrap.Modal.getInstance(document.getElementById('examModal')).hide();
@@ -382,6 +415,7 @@
                                     <td>${s.isActive ? '<span class="text-success">✓ aktív</span>' : '<span class="text-danger">✗ inaktív</span>'}</td>
                                     <td class="text-end text-nowrap">
                                         <button class="btn btn-sm btn-outline-secondary" data-action="rename" data-id="${Number(s.id)}">Név</button>
+                                        ${s.primaryOU ? `<button class="btn btn-sm btn-outline-secondary" data-action="password" data-id="${Number(s.id)}">Jelszó</button>` : ''}
                                         <button class="btn btn-sm btn-outline-primary" data-action="assign" data-id="${Number(s.id)}">Besorolás</button>
                                         ${s.primaryOU
                                             ? `<button class="btn btn-sm ${s.isActive ? 'btn-outline-danger' : 'btn-success'}" data-action="toggle" data-id="${Number(s.id)}">${s.isActive ? 'Tiltás' : 'Aktiválás'}</button>`
@@ -420,6 +454,11 @@
                 } catch (error) {
                     handleError(error);
                 }
+            } else if (btn.dataset.action === 'password') {
+                passwordStudentId = student.id;
+                document.getElementById('passwordStudentName').textContent = student.name;
+                document.getElementById('studentPasswordForm').reset();
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('studentPasswordModal')).show();
             } else if (btn.dataset.action === 'rename') {
                 const newName = prompt('Új név:', student.name);
                 if (newName === null || newName.trim() === '' || newName.trim() === student.name) return;
@@ -500,6 +539,24 @@
                 });
             }
         }
+
+        // ---------------- Diák jelszavának visszaállítása ----------------
+        let passwordStudentId = null;
+        document.getElementById('studentPasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pw = document.getElementById('studentNewPassword').value;
+            if (pw !== document.getElementById('studentNewPassword2').value) {
+                showAlert('A két jelszó nem egyezik.', 'danger');
+                return;
+            }
+            try {
+                await userApi.changePassword(passwordStudentId, pw);
+                bootstrap.Modal.getInstance(document.getElementById('studentPasswordModal')).hide();
+                showAlert('Jelszó beállítva. Add át a diáknak, és kérd meg, hogy belépés után változtassa meg.', 'success');
+            } catch (error) {
+                handleError(error);
+            }
+        });
 
         loadSelectOptions();
         loadExams();

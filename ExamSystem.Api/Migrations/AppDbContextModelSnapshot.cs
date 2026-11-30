@@ -61,6 +61,9 @@ namespace ExamSystem.Api.Migrations
                     b.Property<int>("CreatorId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("EndTime")
                         .HasColumnType("TEXT");
 
@@ -97,6 +100,9 @@ namespace ExamSystem.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("DeadlineOverride")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ExamId")
                         .HasColumnType("INTEGER");
 
@@ -127,6 +133,34 @@ namespace ExamSystem.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("ExamAttempts");
+                });
+
+            modelBuilder.Entity("ExamSystem.Api.Models.ExamMakeup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AvailableUntil")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ExamId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("ExamId", "StudentId")
+                        .IsUnique();
+
+                    b.ToTable("ExamMakeups");
                 });
 
             modelBuilder.Entity("ExamSystem.Api.Models.OrganizationUnit", b =>
@@ -383,6 +417,25 @@ namespace ExamSystem.Api.Migrations
                         .WithMany("ExamAttempts")
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("ExamSystem.Api.Models.ExamMakeup", b =>
+                {
+                    b.HasOne("ExamSystem.Api.Models.Exam", "Exam")
+                        .WithMany()
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ExamSystem.Api.Models.User", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Exam");

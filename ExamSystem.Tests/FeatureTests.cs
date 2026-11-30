@@ -205,4 +205,25 @@ public class RateLimitTests : ApiTestBase
         Assert.Equal(new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized,
                              HttpStatusCode.TooManyRequests, HttpStatusCode.TooManyRequests }, codes);
     }
+
+    [Fact]
+    public async Task Successful_logins_are_not_limited_so_a_whole_class_can_log_in()
+    {
+        // ugyanarról az IP-ről 15 sikeres belépés (limit: 3 sikertelen / perc)
+        for (var i = 0; i < 15; i++)
+            await LoginAsync(StudentEmail);
+    }
+
+    [Fact]
+    public async Task Blocking_one_account_does_not_block_others_from_same_ip()
+    {
+        var anon = Anonymous();
+        for (var i = 0; i < 4; i++)
+            await anon.PostAsJsonAsync("/api/auth/login", new { email = StudentEmail, password = "rossz" });
+
+        var blocked = await anon.PostAsJsonAsync("/api/auth/login", new { email = StudentEmail, password = Password });
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode); // a helyes jelszó sem segít, amíg tart a blokk
+
+        await LoginAsync(TeacherEmail); // másik fiók ugyanarról az IP-ről működik
+    }
 }

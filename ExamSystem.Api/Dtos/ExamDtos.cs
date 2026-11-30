@@ -21,6 +21,10 @@ public class CreateExamDto
     public DateTime EndTime { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    /// <summary>Kitöltési időkorlát percben (a kezdéstől, de legkésőbb a vizsga végéig). Üres = nincs.</summary>
+    [Range(1, 1440, ErrorMessage = "Az időkorlát 1 és 1440 perc között lehet.")]
+    public int? DurationMinutes { get; set; }
 }
 
 public class UpdateExamDto : CreateExamDto

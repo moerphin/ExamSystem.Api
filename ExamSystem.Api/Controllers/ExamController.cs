@@ -63,6 +63,7 @@ public class ExamController : ApiControllerBase
                 e.StartTime,
                 e.EndTime,
                 e.IsActive,
+                e.DurationMinutes,
                 Subject = new { e.Subject!.Id, e.Subject.Name },
                 OrganizationUnit = new { e.OrganizationUnit!.Id, e.OrganizationUnit.Name },
                 Creator = new { e.Creator!.Id, e.Creator.Name },
@@ -97,7 +98,8 @@ public class ExamController : ApiControllerBase
             .Where(e => e.IsActive &&
                         e.OrganizationUnit!.IsActive &&
                         e.Subject!.IsActive &&
-                        e.EndTime >= now &&
+                        (e.EndTime >= now ||
+                         _db.ExamMakeups.Any(m => m.ExamId == e.Id && m.StudentId == studentId && m.AvailableUntil >= now)) &&
                         e.OrganizationUnitId == student.PrimaryOrganizationUnitId &&
                         student.SubjectIds.Contains(e.SubjectId))
             .OrderBy(e => e.StartTime)
@@ -107,6 +109,11 @@ public class ExamController : ApiControllerBase
                 e.Name,
                 e.StartTime,
                 e.EndTime,
+                e.DurationMinutes,
+                MakeupUntil = _db.ExamMakeups
+                    .Where(m => m.ExamId == e.Id && m.StudentId == studentId)
+                    .Select(m => (DateTime?)m.AvailableUntil)
+                    .FirstOrDefault(),
                 Subject = new { e.Subject!.Id, e.Subject.Name },
                 OrganizationUnit = new { e.OrganizationUnit!.Id, e.OrganizationUnit.Name },
                 QuestionCount = e.Questions.Count,
@@ -147,6 +154,7 @@ public class ExamController : ApiControllerBase
             exam.StartTime,
             exam.EndTime,
             exam.IsActive,
+            exam.DurationMinutes,
             Subject = new { exam.Subject!.Id, exam.Subject.Name },
             OrganizationUnit = new { exam.OrganizationUnit!.Id, exam.OrganizationUnit.Name },
             Creator = new { exam.Creator!.Id, exam.Creator.Name },
@@ -177,7 +185,8 @@ public class ExamController : ApiControllerBase
             CreatorId = creator.Id,
             StartTime = dto.StartTime,
             EndTime = dto.EndTime,
-            IsActive = dto.IsActive
+            IsActive = dto.IsActive,
+            DurationMinutes = dto.DurationMinutes
         };
 
         _db.Exams.Add(exam);
@@ -215,6 +224,7 @@ public class ExamController : ApiControllerBase
         exam.StartTime = dto.StartTime;
         exam.EndTime = dto.EndTime;
         exam.IsActive = dto.IsActive;
+        exam.DurationMinutes = dto.DurationMinutes;
 
         await _db.SaveChangesAsync();
         return Ok(ToSummary(exam));
@@ -299,6 +309,7 @@ public class ExamController : ApiControllerBase
         exam.StartTime,
         exam.EndTime,
         exam.IsActive,
+        exam.DurationMinutes,
         exam.SubjectId,
         exam.OrganizationUnitId,
         exam.CreatorId

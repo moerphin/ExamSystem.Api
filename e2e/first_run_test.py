@@ -50,7 +50,12 @@ def login(page, email, password):
     page.get_by_label('Email').first.fill(email)
     page.get_by_label('Jelszó').first.fill(password)
     page.get_by_role('button', name='Bejelentkezés').click()
-    page.wait_for_url('**/dashboard.html')
+    try:
+        page.wait_for_url('**/dashboard.html', timeout=10000)
+    except Exception:
+        alert = page.locator('#alertContainer').inner_text() if page.locator('#alertContainer').count() else ''
+        page.screenshot(path=os.path.join(SHOTS, f'belepes-hiba-{email}.png'), full_page=True)
+        raise AssertionError(f'Belépés sikertelen ({email}) – URL: {page.url}, üzenet: {alert.strip()}')
 
 
 def logout(page):
@@ -245,8 +250,10 @@ with sync_playwright() as p:
         modal.get_by_label('Osztály').select_option(label='9.A')
         modal.get_by_label('Kezdés').fill(fmt(now - dt.timedelta(minutes=5)))
         modal.get_by_label('Vége').fill(fmt(now + dt.timedelta(hours=2)))
+        modal.get_by_label('Időkorlát (perc)').fill('30')
         modal_submit(page, 'examModal', 'Vizsga létrehozása')
         expect(page.locator('#examsList')).to_contain_text('Történelem témazáró')
+        expect(page.locator('#examsList')).to_contain_text('időkorlát: 30 perc')
         expect(page.locator('#studentsList')).to_contain_text('Szabó Bence')
         shot(page, 'tanar-vizsga-letrehozva')
     step('Tanár: vizsga létrehozása a felületen', teacher_create_exam)
@@ -292,6 +299,7 @@ with sync_playwright() as p:
         expect(page.locator('#alertContainer')).to_contain_text('lehetőségek egyikének')
         page.locator('#questionModal .btn-close').click()
         shot(page, 'tanar-kerdesek')
+        expect(page.get_by_role('button', name='Kijelentkezés')).to_be_visible()
         page.get_by_role('link', name='← Vissza').click()
         page.wait_for_url('**/teacher.html')
     step('Tanár: kérdések hozzáadása, szerkesztése, törlése, validáció', teacher_questions)
@@ -333,8 +341,13 @@ with sync_playwright() as p:
         expect(page.locator('#studentsList tr', has_text='Tóth Csilla')).to_contain_text('✓ aktív')
         page.locator('#studentsList tr', has_text='Tóth Csilla').get_by_role('button', name='Név').click()
         expect(page.locator('#studentsList')).to_contain_text('Tóth Csilla Anna')
+        page.locator('#studentsList tr', has_text='Tóth Csilla Anna').get_by_role('button', name='Jelszó').click()
+        page.locator('#studentPasswordModal').get_by_label('Új jelszó', exact=True).fill('csilla-uj-2026')
+        page.locator('#studentPasswordModal').get_by_label('Új jelszó még egyszer').fill('csilla-uj-2026')
+        modal_submit(page, 'studentPasswordModal', 'Jelszó beállítása')
+        expect(page.locator('#alertContainer')).to_contain_text('Jelszó beállítva')
         logout(page)
-    step('Tanár: regisztrált diák besorolása, tantárgy visszavonása és újra hozzárendelése, aktiválás, névjavítás', teacher_approves)
+    step('Tanár: regisztrált diák besorolása, tantárgy visszavonása/újra, aktiválás, névjavítás, jelszó-visszaállítás', teacher_approves)
     page.context.close()
 
     # ============ 7. Diák kitölti a vizsgát
@@ -344,8 +357,12 @@ with sync_playwright() as p:
         login(page, 'bence@iskola.hu', 'jelszo12345')
         expect(page.locator('#pageTitle')).to_have_text('Diák vezérlőpult')
         page.get_by_role('link', name='Vizsgák megnyitása').click()
+        expect(page.locator('#examsList')).to_contain_text('Időkorlát: 30 perc')
+        expect(page.get_by_role('button', name='Kijelentkezés')).to_be_visible()
+        expect(page.get_by_role('link', name='Vezérlőpult')).to_be_visible()
         page.get_by_role('button', name='Vizsga megkezdése').click()
         page.wait_for_url('**/student/exam.html*')
+        expect(page.locator('#timer')).to_have_text(re.compile(r'^00:(2\d|30):\d\d$'))
         page.get_by_label('1526').check()
         cards = page.locator('.question-card')
         cards.nth(1).locator('textarea').fill('hunyadi jános')
@@ -355,11 +372,15 @@ with sync_playwright() as p:
         shot(page, 'diak-kitoltes')
         page.get_by_role('button', name='Vizsga beadása').click()
         expect(page.locator('#examContent')).to_contain_text('Beadva, javításra vár')
+        # kérdésenkénti eredmény már beadás után (automatikusan pontozottak)
+        expect(page.locator('#examContent')).to_contain_text('Válaszod:')
+        expect(page.locator('#examContent')).to_contain_text('2/2 pont')
+        expect(page.locator('#examContent')).to_contain_text('Javításra vár')
         page.get_by_role('link', name='ExamSystem').click()
         page.wait_for_url('**/dashboard.html')
         expect(page.locator('#studentAttemptsList')).to_contain_text('Történelem témazáró')
         logout(page)
-    step('Diák: vizsga kitöltése és beadása', student_exam)
+    step('Diák: időkorlát, kitöltés, beadás, kérdésenkénti eredmény', student_exam)
     page.context.close()
 
     # ============ 8. Tanár javít, exportál, inaktivál
@@ -372,6 +393,7 @@ with sync_playwright() as p:
         page.get_by_role('button', name='Megtekintés').click()
         page.get_by_role('button', name='Értékelés').click()
         page.locator('#gradeModal').get_by_label('Pontszám').fill('5')
+        page.locator('#gradeModal').get_by_label('Megjegyzés').fill('Jó összefoglaló, a márciusi ifjak hiányoznak.')
         modal_submit(page, 'gradeModal', 'Értékelés mentése')
         expect(page.locator('#attemptsList')).to_contain_text('9/9 pont')
         with page.expect_download() as dl:
@@ -380,6 +402,18 @@ with sync_playwright() as p:
         assert 'Szabó Bence;bence@iskola.hu;Értékelve' in content, content
         page.get_by_role('button', name='← Vissza a listához').click()
         expect(page.locator('#attemptsList')).to_contain_text('Szabó Bence')
+        # Nem kezdték el: Tóth Csilla Anna → pótlás engedélyezése, visszavonása, újra
+        missing = page.locator('#missingList')
+        expect(missing).to_contain_text('Tóth Csilla Anna')
+        expect(missing).not_to_contain_text('Szabó Bence')
+        missing.locator('tr', has_text='Tóth Csilla Anna').get_by_role('button', name='Pótlás engedélyezése').click()
+        page.locator('#makeupModal').get_by_label('Eddig kezdheti el').fill(fmt(now + dt.timedelta(days=3)))
+        modal_submit(page, 'makeupModal', 'Pótlás engedélyezése')
+        expect(missing.locator('tr', has_text='Tóth Csilla Anna')).to_contain_text('eddig:')
+        missing.locator('tr', has_text='Tóth Csilla Anna').get_by_role('button', name='Pótlás visszavonása').click()
+        expect(missing.locator('tr', has_text='Tóth Csilla Anna')).not_to_contain_text('eddig:')
+        shot(page, 'kitoltesek-hianyzok')
+        expect(page.get_by_role('button', name='Kijelentkezés')).to_be_visible()
         page.get_by_role('link', name='← Vissza').click()
         page.wait_for_url('**/teacher.html')
         card = page.locator('#examsList .card', has_text='Történelem témazáró')
@@ -393,7 +427,65 @@ with sync_playwright() as p:
         expect(page.locator('#examsList')).to_contain_text('(1. félév)')
         shot(page, 'tanar-vege')
         logout(page)
-    step('Tanár: javítás, export, vissza gombok, inaktiválás, szerkesztés', teacher_grades)
+    step('Tanár: javítás megjegyzéssel, export, hiányzók, pótlás, inaktiválás, szerkesztés', teacher_grades)
+    page.context.close()
+
+    # ============ 8b. Diák látja a javítást; a pótolt jelszóval belépő diák
+    page = new_page(browser)
+
+    def student_feedback():
+        login(page, 'bence@iskola.hu', 'jelszo12345')
+        expect(page.locator('#studentAttemptsList')).to_contain_text('9/9 pont')
+        page.get_by_role('link', name='Javítás megtekintése').click()
+        page.wait_for_url('**/student/exam.html*')
+        content = page.locator('#examContent')
+        expect(content).to_contain_text('Értékelve')
+        expect(content).to_contain_text('a márciusi ifjak hiányoznak')
+        expect(content).to_contain_text('5/5 pont')
+        expect(content).to_contain_text('A helyes válaszok a vizsga lezárulta után jelennek meg.')
+        expect(content).not_to_contain_text('Helyes válasz:')
+        shot(page, 'diak-javitas')
+        logout(page)
+        login(page, 'csilla@iskola.hu', 'csilla-uj-2026')
+        expect(page.locator('#studentExamsList')).to_contain_text('1 vizsga vár rád')
+        logout(page)
+    step('Diák: javítás megtekintése (pont, megjegyzés, helyes válasz rejtve); tanár által beállított jelszó működik', student_feedback)
+    page.context.close()
+
+    # ============ 8c. Tanár: újranyitás és pótidő
+    page = new_page(browser)
+
+    def teacher_reopen():
+        login(page, 'anna@iskola.hu', 'jelszo12345')
+        page.locator('#teacherExamsList').get_by_role('link', name='Kitöltések').click()
+        page.wait_for_url('**/teacher/attempts.html*')
+        card = page.locator('#attemptsList .card', has_text='Szabó Bence')
+        card.get_by_role('button', name='Újranyitás').click()
+        page.locator('#minutesModal').get_by_label('Percek').fill('20')
+        modal_submit(page, 'minutesModal', 'Újranyitás')
+        expect(page.locator('#alertContainer')).to_contain_text('újranyitva')
+        card = page.locator('#attemptsList .card', has_text='Szabó Bence')
+        expect(card).to_contain_text('Folyamatban')
+        expect(card).to_contain_text('Egyéni határidő')
+        card.get_by_role('button', name='Pótidő').click()
+        page.locator('#minutesModal').get_by_label('Percek').fill('10')
+        modal_submit(page, 'minutesModal', 'Pótidő megadása')
+        expect(page.locator('#alertContainer')).to_contain_text('Pótidő megadva: 10 perc')
+        shot(page, 'ujranyitas-potido')
+        logout(page)
+    step('Tanár: beadott kitöltés újranyitása, pótidő', teacher_reopen)
+
+    def student_continues_reopened():
+        login(page, 'bence@iskola.hu', 'jelszo12345')
+        page.get_by_role('link', name='Folytatás').click()
+        page.wait_for_url('**/student/exam.html*')
+        # a korábbi válaszok megmaradtak
+        expect(page.locator('.question-card').nth(1).locator('textarea')).to_have_value('hunyadi jános')
+        expect(page.locator('#timer')).to_have_text(re.compile(r'^00:(2\d|30):\d\d$'))
+        page.get_by_role('button', name='Vizsga beadása').click()
+        expect(page.locator('#examContent')).to_contain_text('Beadva, javításra vár')
+        logout(page)
+    step('Diák: újranyitott kitöltés folytatása a megmaradt válaszokkal, újra beadás', student_continues_reopened)
     page.context.close()
 
     # ============ 9. Superadmin: megnevezések
@@ -428,7 +520,18 @@ with sync_playwright() as p:
         page.locator('#environmentChoice').get_by_role('button', name='Mentés').click()
         page.wait_for_load_state('load')
         expect(page.locator('nav')).to_contain_text('Osztályok')
-    step('Superadmin: megnevezés-váltás, a menük és gyorsgombok vállalati módban is működnek', sa_terms)
+        # önregisztráció kikapcsolása
+        page.locator('nav').get_by_role('link', name='Beállítások').click()
+        page.get_by_label(re.compile('regisztrálhatnak')).uncheck()
+        page.locator('#saveSelfRegistrationBtn').click()
+        expect(page.locator('#alertContainer')).to_contain_text('Önregisztráció kikapcsolva')
+        anon = new_page(browser)
+        anon.goto(f'{BASE}/')
+        expect(anon.locator('#loginForm')).to_be_visible()
+        anon.wait_for_timeout(500)
+        expect(anon.get_by_role('link', name='Regisztrálj itt')).to_be_hidden()
+        anon.context.close()
+    step('Superadmin: megnevezés-váltás, a menük és gyorsgombok vállalati módban is működnek; önregisztráció kikapcsolása', sa_terms)
 
     def delete_user():
         page.locator('nav').get_by_role('link', name='Felhasználók').click()

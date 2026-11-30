@@ -22,6 +22,20 @@ public class SubmitExamAttemptDto
     [Range(1, int.MaxValue)] public int ExamAttemptId { get; set; }
 }
 
+public class MakeupDto
+{
+    [Range(1, int.MaxValue)] public int StudentId { get; set; }
+
+    /// <summary>Eddig kezdheti el a diák (UTC).</summary>
+    public DateTime AvailableUntil { get; set; }
+}
+
+public class MinutesDto
+{
+    [Range(1, 1440, ErrorMessage = "1 és 1440 perc között adható meg.")]
+    public int Minutes { get; set; }
+}
+
 public class GradeAnswerDto
 {
     [Range(1, int.MaxValue)] public int AnswerId { get; set; }

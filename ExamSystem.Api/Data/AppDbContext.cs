@@ -19,6 +19,7 @@ public class AppDbContext : DbContext
     public DbSet<Question> Questions { get; set; }
     public DbSet<ExamAttempt> ExamAttempts { get; set; }
     public DbSet<Answer> Answers { get; set; }
+    public DbSet<ExamMakeup> ExamMakeups { get; set; }
 
     /// <summary>
     /// Minden időpontot UTC-ként tárolunk. Az SQLite a DateTime.Kind-ot nem őrzi meg, ezért visszaolvasáskor
@@ -83,6 +84,13 @@ public class AppDbContext : DbContext
             b.HasIndex(a => new { a.ExamId, a.StudentId }).IsUnique();
             b.HasOne(a => a.Student).WithMany(u => u.ExamAttempts)
                 .HasForeignKey(a => a.StudentId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ExamMakeup>(b =>
+        {
+            b.HasIndex(m => new { m.ExamId, m.StudentId }).IsUnique();
+            b.HasOne(m => m.Exam).WithMany().HasForeignKey(m => m.ExamId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(m => m.Student).WithMany().HasForeignKey(m => m.StudentId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Answer>(b =>

@@ -32,14 +32,18 @@ function Start-Instance($name, $port, $extraArgs) {
 }
 
 try {
+    # A Python a hibákat (traceback) a stderr-re írja; Windows PowerShellben ez 'Stop' mellett
+    # megszakítaná a futtatót, ezért a tesztek alatt csak a kilépési kódot figyeljük.
+    $ErrorActionPreference = 'Continue'
+
     $clean = Start-Instance 'first-run' 5480 @()
     Write-Host "`n=== Üres indítás ===" -ForegroundColor Cyan
-    & $Python "$PSScriptRoot\first_run_test.py" $clean.Url $clean.Log (Join-Path $clean.Dir 'shots')
+    & $Python "$PSScriptRoot\first_run_test.py" $clean.Url $clean.Log (Join-Path $clean.Dir 'shots') 2>&1 | ForEach-Object { "$_" }
     if ($LASTEXITCODE -ne 0) { $failed++ }
 
     $demo = Start-Instance 'demo' 5481 @('--Seed:DemoData=true')
     Write-Host "`n=== Demo adatokkal ===" -ForegroundColor Cyan
-    & $Python "$PSScriptRoot\demo_data_test.py" $demo.Url (Join-Path $demo.Dir 'shots')
+    & $Python "$PSScriptRoot\demo_data_test.py" $demo.Url (Join-Path $demo.Dir 'shots') 2>&1 | ForEach-Object { "$_" }
     if ($LASTEXITCODE -ne 0) { $failed++ }
 }
 finally {

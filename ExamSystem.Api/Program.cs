@@ -38,6 +38,7 @@ builder.Configuration.Sources.Insert(0, new MemoryConfigurationSource
         ["Jwt:Audience"] = "ExamSystemUsers",
         ["Seed:DemoData"] = "false",
         ["RateLimit:LoginPerMinute"] = "10",
+        ["RateLimit:RegisterPerMinute"] = "20",
         ["Logging:LogLevel:Default"] = "Information",
         ["Logging:LogLevel:Microsoft.AspNetCore"] = "Warning",
         ["Logging:LogLevel:Microsoft.EntityFrameworkCore"] = "Warning",
@@ -160,17 +161,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // ---------------------------------------------------------
-// Kéréskorlát a belépésre és a regisztrációra (jelszópróbálgatás ellen), IP-címenként
+// Jelszópróbálgatás és tömeges regisztráció elleni védelem
 // ---------------------------------------------------------
-var loginPerMinute = Math.Max(1, builder.Configuration.GetValue("RateLimit:LoginPerMinute", 10));
+// Belépés: a LoginThrottle csak a sikertelen próbálkozásokat számolja (Services/LoginThrottle.cs).
+// Regisztráció: IP-címenként percenként legfeljebb RegisterPerMinute kérés (spam ellen).
+builder.Services.AddSingleton<LoginThrottle>();
+var registerPerMinute = Math.Max(1, builder.Configuration.GetValue("RateLimit:RegisterPerMinute", 20));
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
+    options.AddPolicy("register", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "ismeretlen",
         _ => new FixedWindowRateLimiterOptions
         {
-            PermitLimit = loginPerMinute,
+            PermitLimit = registerPerMinute,
             Window = TimeSpan.FromMinutes(1),
             QueueLimit = 0
         }));

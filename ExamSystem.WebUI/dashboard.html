@@ -255,7 +255,9 @@
                             <div class="text-end">
                                 ${statusBadge(attempt.status)}
                                 ${attempt.totalScore !== null ? `<div class="mt-2"><strong>${Number(attempt.totalScore)}/${Number(attempt.maxScore)} pont</strong></div>` : ''}
-                                ${attempt.status === 'in_progress' ? `<div class="mt-2"><a class="btn btn-sm btn-success" href="student/exam.html?attempt=${Number(attempt.id)}">Folytatás</a></div>` : ''}
+                                <div class="mt-2">${attempt.status === 'in_progress'
+                                    ? `<a class="btn btn-sm btn-success" href="student/exam.html?attempt=${Number(attempt.id)}">Folytatás</a>`
+                                    : `<a class="btn btn-sm btn-outline-primary" href="student/exam.html?attempt=${Number(attempt.id)}">Javítás megtekintése</a>`}</div>
                             </div>
                         </div>
                     `).join('');

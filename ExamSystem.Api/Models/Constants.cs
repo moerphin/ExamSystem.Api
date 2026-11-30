@@ -48,6 +48,7 @@ public static class QuestionTypes
 public static class TerminologyKeys
 {
     public const string EnvironmentSettingKey = "Environment";
+    public const string SelfRegistrationSettingKey = "SelfRegistration";
 
     public static readonly IReadOnlyDictionary<int, string> Environments = new Dictionary<int, string>
     {

@@ -18,6 +18,9 @@ public class ExamAttempt
     // When did they finish (null if still in progress)
     public DateTime? FinishedAt { get; set; }
 
+    // Egyéni határidő (pótidő / újranyitás). Ha meg van adva, ez az érvényes határidő.
+    public DateTime? DeadlineOverride { get; set; }
+
     // Total score
     public int? TotalScore { get; set; }
 
