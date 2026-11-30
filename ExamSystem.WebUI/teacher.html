@@ -128,6 +128,7 @@
                             <select class="form-select" id="assignOu"></select>
                             <button class="btn btn-outline-primary" type="button" id="assignOuBtn">Besorol</button>
                         </div>
+                        <div class="mt-2" id="assignedOus"></div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="assignSubject"><span data-term="Subject">Tantárgy</span></label>
@@ -135,6 +136,7 @@
                             <select class="form-select" id="assignSubject"></select>
                             <button class="btn btn-outline-primary" type="button" id="assignSubjectBtn">Hozzárendel</button>
                         </div>
+                        <div class="mt-2" id="assignedSubjects"></div>
                         <small class="text-muted">Előbb a(z) <span data-term="OrganizationUnit" data-term-lower>osztály</span> legyen beállítva, utána rendelhető hozzá <span data-term="Subject" data-term-lower>tantárgy</span>.</small>
                     </div>
                 </div>
@@ -408,6 +410,7 @@
                 document.getElementById('assignStudentName').textContent = student.name;
                 fillSelect(document.getElementById('assignOu'), myOrganizations);
                 fillSelect(document.getElementById('assignSubject'), mySubjects);
+                renderStudentAssigned(student.id);
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('assignModal')).show();
             } else if (btn.dataset.action === 'toggle') {
                 try {
@@ -437,6 +440,7 @@
                     parseInt(document.getElementById('assignOu').value));
                 showAlert(`${t('Student')} besorolva.`, 'success');
                 await loadStudents();
+                renderStudentAssigned(parseInt(document.getElementById('assignStudentId').value));
             } catch (error) {
                 handleError(error);
             }
@@ -449,10 +453,53 @@
                     parseInt(document.getElementById('assignSubject').value));
                 showAlert(`${t('Subject')} hozzárendelve.`, 'success');
                 await loadStudents();
+                renderStudentAssigned(parseInt(document.getElementById('assignStudentId').value));
             } catch (error) {
                 handleError(error);
             }
         });
+
+        // A diák jelenlegi osztálya és tantárgyai, eltávolító gombbal
+        // (a tanár csak a saját osztályát / tantárgyát veheti le – ezt a szerver is ellenőrzi)
+        function renderStudentAssigned(studentId) {
+            const student = studentsById[studentId];
+            if (!student) return;
+            const myOuIds = myOrganizations.map(o => o.id);
+            const mySubjectIds = mySubjects.map(x => x.id);
+
+            renderAssignedChips(document.getElementById('assignedOus'), student.primaryOU ? [student.primaryOU] : [],
+                t('OrganizationUnit'), async (ou) => {
+                    try {
+                        await userApi.unassignOrganization(studentId, ou.id);
+                        showAlert(`${t('OrganizationUnit')} eltávolítva: ${ou.name}`, 'success');
+                        await loadStudents();
+                        renderStudentAssigned(studentId);
+                    } catch (error) {
+                        handleError(error);
+                    }
+                });
+            renderAssignedChips(document.getElementById('assignedSubjects'), student.subjects,
+                t('Subject'), async (subject) => {
+                    try {
+                        await userApi.unassignSubject(studentId, subject.id);
+                        showAlert(`${t('Subject')} eltávolítva: ${subject.name}`, 'success');
+                        await loadStudents();
+                        renderStudentAssigned(studentId);
+                    } catch (error) {
+                        handleError(error);
+                    }
+                });
+
+            // admin mindent levehet; tanárnál csak a saját elemeinél legyen eltávolító gomb
+            if (isTeacher) {
+                document.querySelectorAll('#assignedOus .btn-close').forEach((b, i) => {
+                    if (!student.primaryOU || !myOuIds.includes(student.primaryOU.id)) b.remove();
+                });
+                document.querySelectorAll('#assignedSubjects .btn-close').forEach((b, i) => {
+                    if (!mySubjectIds.includes(student.subjects[i].id)) b.remove();
+                });
+            }
+        }
 
         loadSelectOptions();
         loadExams();

@@ -169,7 +169,7 @@ with sync_playwright() as p:
         modal.locator('#assignSubject').select_option(label=subject)
         modal.locator('#assignSubjectBtn').click()
         expect(page.locator('#usersList tr', has_text=name)).to_contain_text(subject)
-        modal.locator('.btn-close').click()
+        modal.locator('.modal-header .btn-close').click()
         expect(modal).to_be_hidden()
 
     def create_users():
@@ -191,6 +191,31 @@ with sync_playwright() as p:
         modal_submit(page, 'editModal', 'Mentés')
         expect(page.locator('#usersList')).to_contain_text('Irodai Admin')
     step('Felhasználó szerkesztése', edit_user)
+
+    def admin_unassign():
+        # plusz osztály és tantárgy a tanárnak, majd ezek visszavonása a hozzárendelő ablakban
+        page.locator('#usersList tr', has_text='Kovács Anna').get_by_role('button', name='Hozzárendelés').click()
+        modal = page.locator('#assignModal')
+        modal.locator('#assignOu').select_option(label='9.B')
+        modal.locator('#assignOuBtn').click()
+        expect(modal.locator('#assignedOus')).to_contain_text('9.B')
+        modal.locator('#assignSubject').select_option(label='Biológia')
+        modal.locator('#assignSubjectBtn').click()
+        expect(modal.locator('#assignedSubjects')).to_contain_text('Biológia')
+        expect(page.locator('#usersList tr', has_text='Kovács Anna')).to_contain_text('9.B')
+        shot(page, 'hozzarendeles-ablak')
+
+        modal.get_by_role('button', name='Eltávolítás: 9.B').click()
+        expect(modal.locator('#assignedOus')).not_to_contain_text('9.B')
+        expect(modal.locator('#assignedOus')).to_contain_text('9.A')
+        modal.get_by_role('button', name='Eltávolítás: Biológia').click()
+        expect(modal.locator('#assignedSubjects')).not_to_contain_text('Biológia')
+        modal.locator('.modal-header .btn-close').click()
+        row = page.locator('#usersList tr', has_text='Kovács Anna')
+        expect(row).not_to_contain_text('9.B')
+        expect(row).not_to_contain_text('Biológia')
+        expect(row).to_contain_text('Történelem')
+    step('Admin: osztály és tantárgy visszavonása a tanártól', admin_unassign)
 
     def sa_password_and_logout():
         page.goto(f'{BASE}/dashboard.html')
@@ -298,13 +323,18 @@ with sync_playwright() as p:
         expect(page.locator('#alertContainer')).to_contain_text('besorolva')
         page.locator('#assignSubjectBtn').click()
         expect(page.locator('#studentsList tr', has_text='Tóth Csilla')).to_contain_text('Történelem')
-        page.locator('#assignModal .btn-close').click()
+        # tanár visszavonja, majd újra hozzárendeli a tantárgyat
+        page.locator('#assignModal').get_by_role('button', name='Eltávolítás: Történelem').click()
+        expect(page.locator('#studentsList tr', has_text='Tóth Csilla')).not_to_contain_text('Történelem')
+        page.locator('#assignSubjectBtn').click()
+        expect(page.locator('#studentsList tr', has_text='Tóth Csilla')).to_contain_text('Történelem')
+        page.locator('#assignModal .modal-header .btn-close').click()
         page.locator('#studentsList tr', has_text='Tóth Csilla').get_by_role('button', name='Aktiválás').click()
         expect(page.locator('#studentsList tr', has_text='Tóth Csilla')).to_contain_text('✓ aktív')
         page.locator('#studentsList tr', has_text='Tóth Csilla').get_by_role('button', name='Név').click()
         expect(page.locator('#studentsList')).to_contain_text('Tóth Csilla Anna')
         logout(page)
-    step('Tanár: regisztrált diák besorolása, aktiválása, névjavítása', teacher_approves)
+    step('Tanár: regisztrált diák besorolása, tantárgy visszavonása és újra hozzárendelése, aktiválás, névjavítás', teacher_approves)
     page.context.close()
 
     # ============ 7. Diák kitölti a vizsgát

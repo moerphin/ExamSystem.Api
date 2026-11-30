@@ -134,6 +134,37 @@ function renderPager(container, { totalCount, page, pageSize }, onPage) {
     container.appendChild(nav);
 }
 
+// ---------------------------------------------------------
+// Meglévő hozzárendelések címkékként, eltávolító gombbal.
+// renderAssignedChips(elem, [{id, name}], 'Osztály', item => eltávolítás(item))
+// ---------------------------------------------------------
+function renderAssignedChips(container, items, label, onRemove) {
+    container.innerHTML = '';
+    if (!items || items.length === 0) {
+        container.innerHTML = '<small class="text-muted">Nincs hozzárendelve.</small>';
+        return;
+    }
+    items.forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'badge rounded-pill text-bg-light border me-1 mb-1 d-inline-flex align-items-center';
+        chip.style.fontSize = '0.85rem';
+        chip.textContent = item.name;
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'btn-close ms-2';
+        remove.style.fontSize = '0.6rem';
+        remove.title = 'Eltávolítás';
+        remove.setAttribute('aria-label', `Eltávolítás: ${item.name}`);
+        remove.addEventListener('click', () => {
+            if (confirm(`Biztosan eltávolítod: ${label} – ${item.name}?`)) onRemove(item);
+        });
+
+        chip.appendChild(remove);
+        container.appendChild(chip);
+    });
+}
+
 // Navbar update
 function updateNavbar() {
     const user = getCurrentUser();

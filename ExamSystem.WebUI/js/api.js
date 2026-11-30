@@ -110,6 +110,12 @@ const userApi = {
     assignSubject: (userId, subjectId) =>
         apiCall('/user/assign-subject', 'POST', { userId, subjectId }),
 
+    unassignOrganization: (userId, organizationUnitId) =>
+        apiCall('/user/unassign-organization', 'POST', { userId, organizationUnitId }),
+
+    unassignSubject: (userId, subjectId) =>
+        apiCall('/user/unassign-subject', 'POST', { userId, subjectId }),
+
     changeActive: (userId, isActive) =>
         apiCall('/user/change-active', 'POST', { userId, isActive }),
 

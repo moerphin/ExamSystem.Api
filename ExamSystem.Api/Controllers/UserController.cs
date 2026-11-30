@@ -127,6 +127,78 @@ public class UserController : ApiControllerBase
     }
 
     // ---------------------------------------------------------
+    // HOZZÁRENDELÉS VISSZAVONÁSA
+    // Ugyanazok a jogosultságok, mint a hozzárendelésnél; inaktív egység / tantárgy is levehető.
+    // A meglévő vizsgák és eredmények megmaradnak (a vizsgát admin továbbra is kezeli).
+    // ---------------------------------------------------------
+    [Authorize(Roles = Roles.Staff)]
+    [HttpPost("unassign-organization")]
+    public async Task<IActionResult> UnassignOrganization(AssignOrganizationDto dto)
+    {
+        var user = await _db.Users
+            .Include(u => u.OrganizationUnits)
+            .FirstOrDefaultAsync(u => u.Id == dto.UserId);
+        if (user == null)
+            return NotFound("Felhasználó nem található.");
+
+        if (!PermissionService.CanAssign(ActorRole, user.Role) || !await _access.IsInActorScopeAsync(ActorRole, ActorId, user))
+            return Forbidden("Nincs jogosultság ennek a felhasználónak a besorolását módosítani.");
+
+        if (ActorRole == Roles.Teacher)
+        {
+            var scope = await _access.GetTeacherScopeAsync(ActorId);
+            if (!scope.OrganizationUnitIds.Contains(dto.OrganizationUnitId))
+                return Forbidden("Csak a hozzád rendelt {organizationUnitPlural} közül választhatsz.");
+        }
+
+        if (user.Role == Roles.Student)
+        {
+            if (user.PrimaryOrganizationUnitId != dto.OrganizationUnitId)
+                return NotFound("A felhasználó nem tagja ennek: {organizationUnit}.");
+            user.PrimaryOrganizationUnitId = null;
+        }
+        else
+        {
+            var ou = user.OrganizationUnits.FirstOrDefault(o => o.Id == dto.OrganizationUnitId);
+            if (ou == null)
+                return NotFound("A felhasználó nem tagja ennek: {organizationUnit}.");
+            user.OrganizationUnits.Remove(ou);
+        }
+
+        await _db.SaveChangesAsync();
+        return Ok("{OrganizationUnit} eltávolítva.");
+    }
+
+    [Authorize(Roles = Roles.Staff)]
+    [HttpPost("unassign-subject")]
+    public async Task<IActionResult> UnassignSubject(AssignSubjectDto dto)
+    {
+        var user = await _db.Users
+            .Include(u => u.Subjects)
+            .FirstOrDefaultAsync(u => u.Id == dto.UserId);
+        if (user == null)
+            return NotFound("Felhasználó nem található.");
+
+        if (!PermissionService.CanAssign(ActorRole, user.Role) || !await _access.IsInActorScopeAsync(ActorRole, ActorId, user))
+            return Forbidden("Nincs jogosultság ennek a felhasználónak a hozzárendeléseit módosítani.");
+
+        if (ActorRole == Roles.Teacher)
+        {
+            var scope = await _access.GetTeacherScopeAsync(ActorId);
+            if (!scope.SubjectIds.Contains(dto.SubjectId))
+                return Forbidden("Csak a hozzád rendelt {subjectPlural} közül választhatsz.");
+        }
+
+        var subject = user.Subjects.FirstOrDefault(s => s.Id == dto.SubjectId);
+        if (subject == null)
+            return NotFound("A felhasználóhoz nincs hozzárendelve ez: {subject}.");
+
+        user.Subjects.Remove(subject);
+        await _db.SaveChangesAsync();
+        return Ok("{Subject} eltávolítva.");
+    }
+
+    // ---------------------------------------------------------
     // LÉTREHOZÁS
     // ---------------------------------------------------------
     [Authorize(Roles = Roles.Admins)]

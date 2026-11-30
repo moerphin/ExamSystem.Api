@@ -107,7 +107,7 @@ with sync_playwright() as p:
         expect(page.locator('#alertContainer')).to_contain_text('besorolva')
         page.click('#assignSubjectBtn')
         expect(page.locator('#alertContainer')).to_contain_text('hozzárendelve')
-        page.locator('#assignModal .btn-close').click()
+        page.locator('#assignModal .modal-header .btn-close').click()
         row = page.locator('#studentsList tr', has_text='Teszt Elek')
         expect(row).to_contain_text('10.A')
         expect(row).to_contain_text('Matematika')

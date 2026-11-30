@@ -282,6 +282,7 @@
                             <button class="btn btn-outline-primary" type="button" id="assignOuBtn">Hozzárendel</button>
                         </div>
                         <small class="text-muted"><span data-term="Student">Diák</span> esetén ez lesz az egyetlen (elsődleges) egysége, <span data-term="Teacher" data-term-lower>tanár</span> esetén hozzáadódik a meglévőkhöz.</small>
+                        <div class="mt-2" id="assignedOus"></div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="assignSubject"><span data-term="Subject">Tantárgy</span></label>
@@ -289,6 +290,7 @@
                             <select class="form-select" id="assignSubject"></select>
                             <button class="btn btn-outline-primary" type="button" id="assignSubjectBtn">Hozzárendel</button>
                         </div>
+                        <div class="mt-2" id="assignedSubjects"></div>
                     </div>
                 </div>
             </div>
@@ -523,10 +525,38 @@
                 document.getElementById('assignUserName').textContent = userName;
                 fillSelect(document.getElementById('assignOu'), organizations);
                 fillSelect(document.getElementById('assignSubject'), subjects);
+                renderAssigned(userId);
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('assignModal')).show();
             } catch (error) {
                 handleError(error);
             }
+        }
+
+        // A felhasználó jelenlegi egységei és tantárgyai, eltávolító gombbal
+        function renderAssigned(userId) {
+            const user = usersById[userId];
+            if (!user) return;
+            const ous = user.primaryOU ? [user.primaryOU] : user.organizationUnits;
+            renderAssignedChips(document.getElementById('assignedOus'), ous, t('OrganizationUnit'), async (ou) => {
+                try {
+                    await userApi.unassignOrganization(userId, ou.id);
+                    showAlert(`${t('OrganizationUnit')} eltávolítva: ${ou.name}`, 'success');
+                    await loadUsers();
+                    renderAssigned(userId);
+                } catch (error) {
+                    handleError(error);
+                }
+            });
+            renderAssignedChips(document.getElementById('assignedSubjects'), user.subjects, t('Subject'), async (subject) => {
+                try {
+                    await userApi.unassignSubject(userId, subject.id);
+                    showAlert(`${t('Subject')} eltávolítva: ${subject.name}`, 'success');
+                    await loadUsers();
+                    renderAssigned(userId);
+                } catch (error) {
+                    handleError(error);
+                }
+            });
         }
 
         document.getElementById('assignOuBtn').addEventListener('click', async () => {
@@ -536,6 +566,7 @@
                     parseInt(document.getElementById('assignOu').value));
                 showAlert(`${t('OrganizationUnit')} hozzárendelve.`, 'success');
                 await loadUsers();
+                renderAssigned(parseInt(document.getElementById('assignUserId').value));
             } catch (error) {
                 handleError(error);
             }
@@ -548,6 +579,7 @@
                     parseInt(document.getElementById('assignSubject').value));
                 showAlert(`${t('Subject')} hozzárendelve.`, 'success');
                 await loadUsers();
+                renderAssigned(parseInt(document.getElementById('assignUserId').value));
             } catch (error) {
                 handleError(error);
             }
