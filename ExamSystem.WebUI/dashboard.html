@@ -315,8 +315,9 @@
             if (confirm('Biztosan ki szeretnél jelentkezni?')) logout();
         });
 
-        ['createUserBtn', 'createOrgBtn', 'createSubjectBtn'].forEach(id =>
-            document.getElementById(id).addEventListener('click', () => window.location.href = 'admin.html'));
+        // a gombok a megfelelő admin részre visznek
+        [['createUserBtn', 'users'], ['createOrgBtn', 'organizations'], ['createSubjectBtn', 'subjects']].forEach(([id, section]) =>
+            document.getElementById(id).addEventListener('click', () => window.location.href = 'admin.html#' + section));
         ['createExamBtn', 'createQuestionBtn'].forEach(id =>
             document.getElementById(id).addEventListener('click', () => window.location.href = 'teacher.html'));
 

@@ -204,7 +204,7 @@ public class ExamController : ApiControllerBase
         // A név, az időpontok és az aktív állapot továbbra is módosítható.
         if ((dto.OrganizationUnitId != exam.OrganizationUnitId || dto.SubjectId != exam.SubjectId) &&
             await _db.ExamAttempts.AnyAsync(a => a.ExamId == exam.Id))
-            return ConflictMessage("A vizsgát már elkezdték, ezért a szervezeti egysége és tantárgya nem módosítható.");
+            return ConflictMessage("A vizsgát már elkezdték, ezért a(z) {organizationUnit} és a(z) {subject} nem módosítható.");
 
         var error = await ValidateExamDataAsync(dto);
         if (error != null) return error;
@@ -276,18 +276,18 @@ public class ExamController : ApiControllerBase
 
         var subject = await _db.Subjects.FindAsync(dto.SubjectId);
         if (subject == null)
-            return NotFound("Tantárgy nem található.");
+            return NotFound("{Subject} nem található.");
         if (!subject.IsActive)
-            return BadRequest("A kiválasztott tantárgy inaktív.");
+            return BadRequest("A kiválasztott {subject} inaktív.");
 
         var ou = await _db.OrganizationUnits.FindAsync(dto.OrganizationUnitId);
         if (ou == null)
-            return NotFound("Szervezeti egység nem található.");
+            return NotFound("{OrganizationUnit} nem található.");
         if (!ou.IsActive)
-            return BadRequest("A kiválasztott szervezeti egység inaktív.");
+            return BadRequest("A kiválasztott {organizationUnit} inaktív.");
 
         if (!await _access.CanManageExamAsync(ActorRole, ActorId, dto.OrganizationUnitId, dto.SubjectId))
-            return Forbidden("Tanár csak a saját tantárgyához és saját szervezeti egységéhez kezelhet vizsgát.");
+            return Forbidden("{Teacher} csak a hozzá rendelt {organizationUnit} és {subject} vizsgáit kezelheti.");
 
         return null;
     }

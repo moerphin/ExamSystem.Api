@@ -23,7 +23,7 @@ public class SubjectController : ApiControllerBase
     {
         var name = dto.Name.Trim();
         if (await _db.Subjects.AnyAsync(s => s.Name == name))
-            return ConflictMessage("Már létezik ilyen nevű tantárgy.");
+            return ConflictMessage("Már létezik ilyen nevű {subject}.");
 
         var subject = new Subject { Name = name, IsActive = true };
         _db.Subjects.Add(subject);
@@ -38,11 +38,11 @@ public class SubjectController : ApiControllerBase
     {
         var subject = await _db.Subjects.FindAsync(dto.Id);
         if (subject == null)
-            return NotFound("Tantárgy nem található.");
+            return NotFound("{Subject} nem található.");
 
         var name = dto.Name.Trim();
         if (await _db.Subjects.AnyAsync(s => s.Name == name && s.Id != dto.Id))
-            return ConflictMessage("Már létezik ilyen nevű tantárgy.");
+            return ConflictMessage("Már létezik ilyen nevű {subject}.");
 
         subject.Name = name;
         await _db.SaveChangesAsync();
@@ -56,7 +56,7 @@ public class SubjectController : ApiControllerBase
     {
         var subject = await _db.Subjects.FindAsync(dto.Id);
         if (subject == null)
-            return NotFound("Tantárgy nem található.");
+            return NotFound("{Subject} nem található.");
 
         subject.IsActive = dto.IsActive;
         await _db.SaveChangesAsync();

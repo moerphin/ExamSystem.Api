@@ -158,19 +158,19 @@
                 <div class="modal-body">
                     <form id="userForm">
                         <div class="mb-3">
-                            <label class="form-label">Név</label>
+                            <label class="form-label" for="userName">Név</label>
                             <input type="text" class="form-control" id="userName" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Email</label>
+                            <label class="form-label" for="userEmail">Email</label>
                             <input type="email" class="form-control" id="userEmail" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Jelszó</label>
+                            <label class="form-label" for="userPassword">Jelszó</label>
                             <input type="password" class="form-control" id="userPassword" minlength="8" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Szerepkör</label>
+                            <label class="form-label" for="userRole">Szerepkör</label>
                             <select class="form-select" id="userRole" required>
                                 <option value="">- Válassz -</option>
                                 <option value="student" data-term="Student">Diák</option>
@@ -196,7 +196,7 @@
                 <div class="modal-body">
                     <form id="orgForm">
                         <div class="mb-3">
-                            <label class="form-label">Név</label>
+                            <label class="form-label" for="orgName">Név</label>
                             <input type="text" class="form-control" id="orgName" required>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Hozzáadás</button>
@@ -217,7 +217,7 @@
                 <div class="modal-body">
                     <form id="subjectForm">
                         <div class="mb-3">
-                            <label class="form-label">Név</label>
+                            <label class="form-label" for="subjectName">Név</label>
                             <input type="text" class="form-control" id="subjectName" required>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Hozzáadás</button>
@@ -307,17 +307,30 @@
         let organizations = [];
         let subjects = [];
 
-        // Section navigation
+        // Section navigation. A link szövege lehet egy belső <span> (megnevezés), ezért a linkből olvassuk,
+        // nem a kattintott elemből. A szekció a címben is megadható: admin.html#organizations
+        const SECTIONS = ['users', 'organizations', 'subjects', 'settings'];
+
+        function openSection(section) {
+            if (!SECTIONS.includes(section)) section = 'users';
+            if (section === 'settings' && getCurrentRole() !== 'superadmin') section = 'users';
+
+            document.querySelectorAll('.admin-section').forEach(el => el.style.display = 'none');
+            document.getElementById(section + 'Section').style.display = 'block';
+            document.querySelectorAll('[data-section]').forEach(a =>
+                a.classList.toggle('active', a.dataset.section === section));
+            history.replaceState(null, '', '#' + section);
+
+            if (section === 'users') loadUsers();
+            if (section === 'organizations') loadOrganizations();
+            if (section === 'subjects') loadSubjects();
+            if (section === 'settings') loadSettings();
+        }
+
         document.querySelectorAll('[data-section]').forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
-                const section = e.target.dataset.section;
-                document.querySelectorAll('.admin-section').forEach(el => el.style.display = 'none');
-                document.getElementById(section + 'Section').style.display = 'block';
-                if (section === 'users') loadUsers();
-                if (section === 'organizations') loadOrganizations();
-                if (section === 'subjects') loadSubjects();
-                if (section === 'settings') loadSettings();
+                openSection(link.dataset.section);
             });
         });
 
@@ -761,23 +774,13 @@
             }
         }
 
-        function showSection(section) {
-            document.querySelectorAll('.admin-section').forEach(el => el.style.display = 'none');
-            document.getElementById(section + 'Section').style.display = 'block';
-        }
-
         const flash = sessionStorage.getItem('flash');
         if (flash) {
             sessionStorage.removeItem('flash');
             document.addEventListener('DOMContentLoaded', () => showAlert(flash, 'success'));
         }
 
-        if (location.hash === '#settings' && getCurrentRole() === 'superadmin') {
-            showSection('settings');
-            loadSettings();
-        } else {
-            loadUsers();
-        }
+        openSection(location.hash.replace('#', ''));
     </script>
 </body>
 </html>

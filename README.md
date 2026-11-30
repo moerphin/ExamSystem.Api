@@ -7,6 +7,7 @@ Vizsgarendszer: ASP.NET Core (.NET 10) API + SQLite, és egy build nélküli HTM
 | `ExamSystem.Api` | REST API (JWT, EF Core, SQLite) |
 | `ExamSystem.WebUI` | Statikus frontend (`index.html` a belépés) |
 | `ExamSystem.Tests` | xUnit egység- és integrációs tesztek |
+| `e2e` | Böngészős végigkattintó tesztek (Edge + Playwright) |
 | `docs` | Felhasználói és technikai dokumentáció (Word és PDF) |
 
 ## Hordozható Windows verzió (egyetlen exe)
@@ -19,7 +20,7 @@ Vizsgarendszer: ASP.NET Core (.NET 10) API + SQLite, és egy build nélküli HTM
 Az `ExamSystem.exe` önálló: nem kell hozzá .NET, és a frontend is benne van. Másold egy tetszőleges, írható mappába (pl. pendrive-ra), és indítsd el:
 
 - a böngésző automatikusan megnyílik a `http://localhost:5293` címen;
-- **első indításkor** a konzolablak kiírja a generált superadmin-jelszót. Jegyezd fel, és belépés után a „Jelszócsere” gombbal változtasd meg;
+- **első indításkor** csak a superadmin fiók létezik: a konzolablak kiírja a generált jelszavát. Jegyezd fel, és belépés után a „Jelszócsere” gombbal változtasd meg. Az osztályokat, tantárgyakat és felhasználókat ezután az Admin oldalon kell létrehozni (kipróbáláshoz: `--Seed:DemoData=true`);
 - az adatok az exe mellé kerülnek: `exam.db` (adatbázis) és `jwt.key` (bejelentkezési kulcs). Ezekkel együtt másolható vagy menthető;
 - leállítás: zárd be a konzolablakot.
 
@@ -89,6 +90,17 @@ dotnet test
 ```
 
 Az integrációs tesztek minden tesztesethez saját, ideiglenes SQLite adatbázist használnak.
+
+### Böngészős végigkattintás (e2e)
+
+Az `e2e` mappában lévő két teszt a gépen lévő Edge-et vezérli (Playwright), és a hordozható exe-n fut:
+üres indításból (`first_run_test.py`) és demo adatokkal (`demo_data_test.py`).
+
+```powershell
+py -m pip install playwright   # egyszer
+.\publish.ps1
+.\e2eun.ps1
+```
 
 ## Jogosultsági modell (röviden)
 

@@ -53,11 +53,11 @@
                     <form id="questionForm">
                         <input type="hidden" id="questionId">
                         <div class="mb-3">
-                            <label class="form-label">Kérdés szövege</label>
+                            <label class="form-label" for="questionText">Kérdés szövege</label>
                             <textarea class="form-control" id="questionText" rows="3" required></textarea>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Kérdés típusa</label>
+                            <label class="form-label" for="questionType">Kérdés típusa</label>
                             <select class="form-select" id="questionType" required>
                                 <option value="multiple_choice">Feleletválasztós</option>
                                 <option value="short_answer">Rövid válasz</option>
@@ -65,19 +65,19 @@
                             </select>
                         </div>
                         <div class="mb-3" id="optionsGroup">
-                            <label class="form-label">Lehetőségek (vesszővel elválasztva)</label>
+                            <label class="form-label" for="questionOptions">Lehetőségek (vesszővel elválasztva)</label>
                             <input type="text" class="form-control" id="questionOptions" placeholder="A, B, C, D">
                         </div>
                         <div class="mb-3" id="correctAnswerGroup">
-                            <label class="form-label">Helyes válasz</label>
+                            <label class="form-label" for="questionCorrectAnswer">Helyes válasz</label>
                             <input type="text" class="form-control" id="questionCorrectAnswer" placeholder="Automatikus pontozáshoz (opcionális)">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Pontok</label>
+                            <label class="form-label" for="questionPoints">Pontok</label>
                             <input type="number" class="form-control" id="questionPoints" value="1" min="0" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Sorrend</label>
+                            <label class="form-label" for="questionOrder">Sorrend</label>
                             <input type="number" class="form-control" id="questionOrder" value="0" required>
                         </div>
                         <button type="submit" class="btn btn-primary w-100" id="questionSubmitBtn">Kérdés hozzáadása</button>

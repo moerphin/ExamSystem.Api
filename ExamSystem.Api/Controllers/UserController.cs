@@ -59,22 +59,22 @@ public class UserController : ApiControllerBase
             return NotFound("Felhasználó nem található.");
 
         if (!PermissionService.CanAssign(ActorRole, user.Role))
-            return Forbidden("Nincs jogosultság ennek a felhasználónak a szervezeti egységét módosítani.");
+            return Forbidden("Nincs jogosultság ennek a felhasználónak a besorolását módosítani.");
 
         var ou = await _db.OrganizationUnits.FindAsync(dto.OrganizationUnitId);
         if (ou == null)
-            return NotFound("Szervezeti egység nem található.");
+            return NotFound("{OrganizationUnit} nem található.");
         if (!ou.IsActive)
-            return BadRequest("A szervezeti egység inaktív.");
+            return BadRequest("A kiválasztott {organizationUnit} inaktív.");
 
         if (ActorRole == Roles.Teacher)
         {
             var scope = await _access.GetTeacherScopeAsync(ActorId);
             // Tanár: saját egységébe sorolhat, és csak még be nem sorolt vagy a saját egységében lévő diákot
             if (!scope.OrganizationUnitIds.Contains(ou.Id))
-                return Forbidden("Csak a saját szervezeti egységedbe sorolhatsz diákot.");
+                return Forbidden("Csak a hozzád rendelt {organizationUnitPlural} közül választhatsz.");
             if (user.PrimaryOrganizationUnitId != null && !scope.CoversStudent(user))
-                return Forbidden("Ez a diák egy másik szervezeti egységhez tartozik.");
+                return Forbidden("A felhasználó már egy másik {organizationUnit} tagja.");
         }
 
         if (user.Role == Roles.Student)
@@ -82,7 +82,7 @@ public class UserController : ApiControllerBase
             // Diák: pontosan egy elsődleges egység
             user.PrimaryOrganizationUnitId = ou.Id;
             await _db.SaveChangesAsync();
-            return Ok("Szervezeti egység hozzárendelve a diákhoz.");
+            return Ok("{OrganizationUnit} hozzárendelve.");
         }
 
         // Tanár / admin: több egység is lehet
@@ -90,7 +90,7 @@ public class UserController : ApiControllerBase
             user.OrganizationUnits.Add(ou);
 
         await _db.SaveChangesAsync();
-        return Ok("Szervezeti egység hozzárendelve.");
+        return Ok("{OrganizationUnit} hozzárendelve.");
     }
 
     [Authorize(Roles = Roles.Staff)]
@@ -104,26 +104,26 @@ public class UserController : ApiControllerBase
             return NotFound("Felhasználó nem található.");
 
         if (!PermissionService.CanAssign(ActorRole, user.Role) || !await _access.IsInActorScopeAsync(ActorRole, ActorId, user))
-            return Forbidden("Nincs jogosultság ennek a felhasználónak tantárgyat rendelni.");
+            return Forbidden("Nincs jogosultság ennek a felhasználónak a hozzárendeléseit módosítani.");
 
         var subject = await _db.Subjects.FindAsync(dto.SubjectId);
         if (subject == null)
-            return NotFound("Tantárgy nem található.");
+            return NotFound("{Subject} nem található.");
         if (!subject.IsActive)
-            return BadRequest("A tantárgy inaktív.");
+            return BadRequest("A kiválasztott {subject} inaktív.");
 
         if (ActorRole == Roles.Teacher)
         {
             var scope = await _access.GetTeacherScopeAsync(ActorId);
             if (!scope.SubjectIds.Contains(subject.Id))
-                return Forbidden("Csak a saját tantárgyadat rendelheted hozzá.");
+                return Forbidden("Csak a hozzád rendelt {subjectPlural} közül választhatsz.");
         }
 
         if (!user.Subjects.Any(s => s.Id == subject.Id))
             user.Subjects.Add(subject);
 
         await _db.SaveChangesAsync();
-        return Ok("Tantárgy hozzárendelve.");
+        return Ok("{Subject} hozzárendelve.");
     }
 
     // ---------------------------------------------------------
@@ -137,16 +137,16 @@ public class UserController : ApiControllerBase
         if (error != null) return error;
 
         var ous = await LoadOrganizationUnitsAsync(dto.OrganizationUnitIds);
-        if (ous == null) return BadRequest("Ismeretlen vagy inaktív szervezeti egység.");
+        if (ous == null) return BadRequest("Ismeretlen vagy inaktív {organizationUnit}.");
         var subjects = await LoadSubjectsAsync(dto.SubjectIds);
-        if (subjects == null) return BadRequest("Ismeretlen vagy inaktív tantárgy.");
+        if (subjects == null) return BadRequest("Ismeretlen vagy inaktív {subject}.");
 
         user!.OrganizationUnits.AddRange(ous);
         user.Subjects.AddRange(subjects);
 
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
-        return Ok(new { Message = "Tanár létrehozva.", user.Id });
+        return Ok(new { Message = "{Teacher} létrehozva.", user.Id });
     }
 
     [Authorize(Roles = Roles.Admins)]
@@ -172,27 +172,27 @@ public class UserController : ApiControllerBase
         {
             var ou = await _db.OrganizationUnits.FindAsync(ouId);
             if (ou == null || !ou.IsActive)
-                return BadRequest("Ismeretlen vagy inaktív szervezeti egység.");
+                return BadRequest("Ismeretlen vagy inaktív {organizationUnit}.");
             user!.PrimaryOrganizationUnitId = ou.Id;
         }
 
         var subjects = await LoadSubjectsAsync(dto.SubjectIds);
-        if (subjects == null) return BadRequest("Ismeretlen vagy inaktív tantárgy.");
+        if (subjects == null) return BadRequest("Ismeretlen vagy inaktív {subject}.");
 
         if (ActorRole == Roles.Teacher)
         {
             // Tanár csak a saját egységébe és saját tantárgyaival hozhat létre diákot
             var scope = await _access.GetTeacherScopeAsync(ActorId);
             if (dto.OrganizationUnitId is not int teacherOuId || !scope.OrganizationUnitIds.Contains(teacherOuId))
-                return Forbidden("Tanárként a diákot a saját szervezeti egységedbe kell sorolnod.");
+                return Forbidden("Létrehozáskor a hozzád rendelt {organizationUnitPlural} egyikét kell megadni.");
             if (subjects.Any(s => !scope.SubjectIds.Contains(s.Id)))
-                return Forbidden("Csak a saját tantárgyaidat rendelheted hozzá.");
+                return Forbidden("Csak a hozzád rendelt {subjectPlural} közül választhatsz.");
         }
 
         user!.Subjects.AddRange(subjects);
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
-        return Ok(new { Message = "Diák létrehozva.", user.Id });
+        return Ok(new { Message = "{Student} létrehozva.", user.Id });
     }
 
     // ---------------------------------------------------------

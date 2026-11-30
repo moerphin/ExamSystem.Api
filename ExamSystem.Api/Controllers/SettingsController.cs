@@ -59,6 +59,40 @@ public class SettingsController : ApiControllerBase
         });
     }
 
+    /// <summary>
+    /// A belépő oldal tájékoztatója: demo módban a demo fiókok, első indításkor (csak a superadmin létezik)
+    /// útmutatás a superadmin belépéshez. Más esetben semmi.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpGet("login-info")]
+    public async Task<IActionResult> GetLoginInfo([FromServices] IConfiguration config)
+    {
+        var demoPassword = config["Seed:DemoPassword"] ?? "passw0rd";
+        var demo = config.GetValue<bool>("Seed:DemoData") &&
+                   await _db.Users.AnyAsync(u => u.Email == "teacher@system.local" || u.Email == "student@system.local");
+
+        var onlySuperAdmin = !demo && await _db.Users.CountAsync() == 1 &&
+                             await _db.Users.AnyAsync(u => u.Role == Roles.SuperAdmin);
+        var superAdminEmail = onlySuperAdmin
+            ? await _db.Users.Where(u => u.Role == Roles.SuperAdmin).Select(u => u.Email).FirstAsync()
+            : null;
+
+        return Ok(new
+        {
+            DemoData = demo,
+            DemoAccounts = demo
+                ? new[]
+                {
+                    new { Role = Roles.SuperAdmin, Email = "superadmin@system.local", Password = demoPassword },
+                    new { Role = Roles.Teacher, Email = "teacher@system.local", Password = demoPassword },
+                    new { Role = Roles.Student, Email = "student@system.local", Password = demoPassword }
+                }
+                : null,
+            FirstRun = onlySuperAdmin,
+            SuperAdminEmail = superAdminEmail
+        });
+    }
+
     /// <summary>Minden környezet összes megnevezése (szerkesztéshez).</summary>
     [Authorize(Roles = Roles.SuperAdmin)]
     [HttpGet("terminology/all")]

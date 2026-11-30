@@ -32,7 +32,7 @@ public class ExamAttemptController : ApiControllerBase
             return NotFound("Vizsga nem található.");
 
         if (!await _access.StudentCanTakeExamAsync(ActorId, exam))
-            return Forbidden("Ez a vizsga nem a te osztályodhoz vagy tantárgyadhoz tartozik.");
+            return Forbidden("Ez a vizsga nem a hozzád rendelt {organizationUnit} és {subject} vizsgája.");
 
         var existing = await _db.ExamAttempts.FirstOrDefaultAsync(a => a.ExamId == exam.Id && a.StudentId == ActorId);
         if (existing != null)

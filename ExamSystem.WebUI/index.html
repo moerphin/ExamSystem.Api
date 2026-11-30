@@ -54,16 +54,8 @@
                 </p>
             </div>
 
-            <!-- Demo Login Info -->
-            <hr>
-            <div class="mt-3">
-                <p class="text-muted-secondary mb-2"><strong>Demo adatok</strong> (csak fejlesztői környezetben):</p>
-                <div style="font-size: 12px; color: #666;">
-                    <p class="mb-1"><strong><span data-term="Teacher">Tanár</span>:</strong> teacher@system.local / passw0rd</p>
-                    <p class="mb-1"><strong><span data-term="Student">Diák</span>:</strong> student@system.local / passw0rd</p>
-                    <p class="mb-1"><strong>Szuperadmin:</strong> superadmin@system.local / passw0rd</p>
-                </div>
-            </div>
+            <!-- Belépési tájékoztató: csak demo módban, illetve első indításkor jelenik meg (a szerver mondja meg) -->
+            <div id="loginInfo" class="mt-3" style="display: none;"></div>
         </div>
     </div>
 
@@ -75,6 +67,31 @@
 
     <script>
         redirectIfLoggedIn();
+
+        // Demo fiókok vagy első indítási útmutató – csak ha tényleg úgy van
+        (async () => {
+            try {
+                const info = await settingsApi.loginInfo();
+                const box = document.getElementById('loginInfo');
+                if (info.demoData) {
+                    box.innerHTML = '<hr><p class="mb-2"><strong>Demo fiókok</strong></p>' +
+                        '<div style="font-size: 12px; color: #666;">' +
+                        info.demoAccounts.map(a =>
+                            `<p class="mb-1"><strong>${escapeHtml(formatRole(a.role))}:</strong> ${escapeHtml(a.email)} / ${escapeHtml(a.password)}</p>`
+                        ).join('') + '</div>';
+                    box.style.display = 'block';
+                } else if (info.firstRun) {
+                    box.innerHTML = '<hr><div class="alert alert-info mb-0" style="font-size: 13px;">' +
+                        '<strong>Első indítás.</strong> Lépj be a superadmin fiókkal: ' +
+                        `<strong>${escapeHtml(info.superAdminEmail)}</strong>. ` +
+                        'A jelszót a program konzolablaka írta ki indításkor. ' +
+                        'Ha elveszett: <code>ExamSystem.exe --reset-superadmin-password</code></div>';
+                    box.style.display = 'block';
+                }
+            } catch {
+                // nem kritikus
+            }
+        })();
 
         const loginForm = document.getElementById('loginForm');
         const registerForm = document.getElementById('registerForm');

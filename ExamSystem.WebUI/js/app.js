@@ -27,6 +27,8 @@ function showAlert(message, type = 'info') {
     alert.appendChild(closeBtn);
 
     alertContainer.appendChild(alert);
+    // legfeljebb 3 értesítés látszik egyszerre, a legrégebbi eltűnik
+    while (alertContainer.children.length > 3) alertContainer.firstElementChild.remove();
     setTimeout(() => alert.remove(), 5000);
 }
 

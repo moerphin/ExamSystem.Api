@@ -33,6 +33,32 @@ public class FeatureTests : ApiTestBase
     }
 
     [Fact]
+    public async Task Login_info_shows_demo_accounts_only_when_they_exist()
+    {
+        // a tesztkörnyezet demo adatokkal fut
+        var info = await ReadJsonAsync(await Anonymous().GetAsync("/api/settings/login-info"));
+        Assert.True(info.GetProperty("demoData").GetBoolean());
+        Assert.False(info.GetProperty("firstRun").GetBoolean());
+        Assert.Contains(info.GetProperty("demoAccounts").EnumerateArray(),
+            a => a.GetProperty("email").GetString() == "teacher@system.local");
+    }
+
+    [Fact]
+    public async Task Server_messages_use_current_terminology()
+    {
+        var sa = await LoginAsync(SuperAdminEmail);
+        var school = await sa.PostAsJsonAsync("/api/organizationunit/create", new { name = "10.A" });
+        Assert.Equal("Már létezik ilyen nevű osztály.", await school.Content.ReadAsStringAsync());
+
+        await ReadJsonAsync(await sa.PutAsJsonAsync("/api/settings/environment", new { environment = 2 }));
+        var company = await sa.PostAsJsonAsync("/api/organizationunit/create", new { name = "10.A" });
+        Assert.Equal("Már létezik ilyen nevű részleg.", await company.Content.ReadAsStringAsync());
+
+        var notFound = await sa.PostAsJsonAsync("/api/subject/update", new { id = 999, name = "X" });
+        Assert.Equal("Témakör nem található.", await notFound.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Only_superadmin_can_change_terminology()
     {
         await CreateUserAsync("admin", "admin3@system.local");

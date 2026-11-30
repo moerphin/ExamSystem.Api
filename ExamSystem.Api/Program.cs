@@ -57,7 +57,8 @@ Directory.CreateDirectory(dataDirectory);
 if (string.IsNullOrWhiteSpace(builder.Configuration["urls"]))
     builder.WebHost.UseUrls("http://localhost:5293");
 
-builder.Services.AddControllers();
+// A szöveges üzenetekben lévő {OrganizationUnit} stb. helyőrzők az aktuális megnevezésre cserélődnek
+builder.Services.AddControllers(options => options.Filters.Add<TermsResultFilter>());
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 

@@ -22,7 +22,7 @@ public class OrganizationUnitController : ApiControllerBase
     {
         var name = dto.Name.Trim();
         if (await _db.OrganizationUnits.AnyAsync(o => o.Name == name))
-            return ConflictMessage("Már létezik ilyen nevű szervezeti egység.");
+            return ConflictMessage("Már létezik ilyen nevű {organizationUnit}.");
 
         var ou = new OrganizationUnit { Name = name, IsActive = true };
         _db.OrganizationUnits.Add(ou);
@@ -37,11 +37,11 @@ public class OrganizationUnitController : ApiControllerBase
     {
         var ou = await _db.OrganizationUnits.FindAsync(dto.Id);
         if (ou == null)
-            return NotFound("Szervezeti egység nem található.");
+            return NotFound("{OrganizationUnit} nem található.");
 
         var name = dto.Name.Trim();
         if (await _db.OrganizationUnits.AnyAsync(o => o.Name == name && o.Id != dto.Id))
-            return ConflictMessage("Már létezik ilyen nevű szervezeti egység.");
+            return ConflictMessage("Már létezik ilyen nevű {organizationUnit}.");
 
         ou.Name = name;
         await _db.SaveChangesAsync();
@@ -55,7 +55,7 @@ public class OrganizationUnitController : ApiControllerBase
     {
         var ou = await _db.OrganizationUnits.FindAsync(dto.Id);
         if (ou == null)
-            return NotFound("Szervezeti egység nem található.");
+            return NotFound("{OrganizationUnit} nem található.");
 
         ou.IsActive = dto.IsActive;
         await _db.SaveChangesAsync();

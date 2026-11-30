@@ -229,6 +229,7 @@ const examAttemptApi = {
 // Rendszerbeállítások (megnevezések)
 const settingsApi = {
     terminology: () => apiCall('/settings/terminology', 'GET', null, false),
+    loginInfo: () => apiCall('/settings/login-info', 'GET', null, false),
     allTerminology: () => apiCall('/settings/terminology/all'),
     setEnvironment: (environment) => apiCall('/settings/environment', 'PUT', { environment }),
     setTerm: (envId, key, value) => apiCall('/settings/terminology', 'PUT', { envId, key, value })
