@@ -56,6 +56,12 @@ public class FeatureTests : ApiTestBase
 
         var notFound = await sa.PostAsJsonAsync("/api/subject/update", new { id = 999, name = "X" });
         Assert.Equal("Témakör nem található.", await notFound.Content.ReadAsStringAsync());
+
+        // objektumválasz üzenete is: { message, id }
+        var created = await ReadJsonAsync(await sa.PostAsJsonAsync("/api/user/create-student",
+            new { name = "Terms Teszt", email = "terms.teszt@example.com", password = "jelszo123" }));
+        Assert.Equal("Tanuló létrehozva.", created.GetProperty("message").GetString());
+        Assert.True(created.GetProperty("id").GetInt32() > 0);
     }
 
     [Fact]
