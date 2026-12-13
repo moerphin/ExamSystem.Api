@@ -7,8 +7,22 @@ Vizsgarendszer: ASP.NET Core (.NET 10) API + SQLite, és egy build nélküli HTM
 | `ExamSystem.Api` | REST API (JWT, EF Core, SQLite) |
 | `ExamSystem.WebUI` | Statikus frontend (`index.html` a belépés) |
 | `ExamSystem.Tests` | xUnit egység- és integrációs tesztek |
-| `e2e` | Böngészős végigkattintó tesztek (Edge + Playwright) |
-| `docs` | Felhasználói és technikai dokumentáció (Word és PDF) |
+| `e2e` | Böngészős tesztek (Playwright): végigkattintás, böngésző- és felbontásteszt, API-minták és hibás adatok |
+| `loadtest` | Terheléses (stressz) teszt: sok diák egyszerre ír vizsgát |
+| `database` | Adatbázis: ER-diagram (`adatbazis_er_diagram.png` / `.svg`) és SQL export (`exam_export.sql`) |
+| `docs` | Dokumentáció, teszteredmények, bemutató |
+
+## Dokumentáció
+
+| Fájl | Tartalom |
+|---|---|
+| [docs/Vizsgaremek_dokumentacio.pdf](docs/Vizsgaremek_dokumentacio.pdf) (`.docx`) | Vizsgaremek-dokumentáció: bevezetés, fejlesztői és felhasználói dokumentáció, tesztelés, összefoglalás |
+| [docs/ExamSystem_dokumentacio.pdf](docs/ExamSystem_dokumentacio.pdf) (`.docx`) | Részletes felhasználói kézikönyv és technikai leírás (az exe mellé is bekerül) |
+| [docs/teszteredmenyek/](docs/teszteredmenyek/) | A tesztek nyers eredményei és összefoglalója |
+| [docs/ExamSystem_bemutato.pptx](docs/ExamSystem_bemutato.pptx) | Diasor a gyakorlati bemutatóhoz (előadói jegyzetekkel) |
+| [docs/Bemutato_forgatokonyv.md](docs/Bemutato_forgatokonyv.md) | Időbeosztás, élő bemutató lépései, angol összefoglaló és várható kérdések |
+
+Az adatbázis export betöltése: `sqlite3 exam.db < database/exam_export.sql`, majd az `exam.db`-t tedd az `ExamSystem.exe` mellé (demo jelszó: `passw0rd`).
 
 ## Hordozható Windows verzió (egyetlen exe)
 
@@ -99,9 +113,20 @@ Az `e2e` mappában lévő két teszt a gépen lévő Edge-et vezérli (Playwrigh
 ```powershell
 py -m pip install playwright   # egyszer
 .\publish.ps1
-.\e2e
-un.ps1
+.\e2e\run.ps1
 ```
+
+További tesztek egy külön, demo adatos példányon
+(`ExamSystem.exe --urls=http://localhost:5700 --OpenBrowser=false --Seed:DemoData=true --Seed:SuperAdminPassword=passw0rd`):
+
+```powershell
+py -m playwright install firefox webkit                     # egyszer
+py e2e\responsive_test.py http://localhost:5700             # 4 böngészőmotor × 5 képernyőméret
+py e2e\api_samples_test.py http://localhost:5700            # API-minták és 26 hibás-adat eset
+py loadtest\load_test.py --base http://localhost:5700 --students 100 --concurrency 100
+```
+
+Az eredmények: [docs/teszteredmenyek](docs/teszteredmenyek/).
 
 ## Jogosultsági modell (röviden)
 

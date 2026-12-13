@@ -1,0 +1,830 @@
+{
+  "samples": [
+    {
+      "title": "Belépés",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "who": "névtelen",
+      "request": {
+        "email": "superadmin@system.local",
+        "password": "passw0rd"
+      },
+      "status": 200,
+      "response": {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5…",
+        "role": "superadmin",
+        "userId": 1,
+        "name": "Superadmin"
+      }
+    },
+    {
+      "title": "Saját adatok",
+      "method": "GET",
+      "path": "/api/user/me",
+      "who": "tanár",
+      "request": null,
+      "status": 200,
+      "response": {
+        "id": 2,
+        "name": "Nagy Tímea",
+        "email": "teacher@system.local",
+        "role": "teacher",
+        "isActive": true,
+        "primaryOrganizationUnit": null,
+        "organizationUnits": [
+          {
+            "id": 1,
+            "name": "10.A"
+          }
+        ],
+        "subjects": [
+          {
+            "id": 1,
+            "name": "Matematika"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Szervezeti egységek listája",
+      "method": "GET",
+      "path": "/api/organizationunit/list",
+      "who": "bárki",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id": 1,
+          "name": "10.A",
+          "isActive": true
+        },
+        {
+          "id": 2,
+          "name": "11.B",
+          "isActive": true
+        },
+        {
+          "id": 3,
+          "name": "Informatika Tanszék",
+          "isActive": true
+        }
+      ]
+    },
+    {
+      "title": "Tantárgy létrehozása",
+      "method": "POST",
+      "path": "/api/subject/create",
+      "who": "admin",
+      "request": {
+        "name": "Történelem"
+      },
+      "status": 200,
+      "response": {
+        "id": 4,
+        "name": "Történelem",
+        "isActive": true
+      }
+    },
+    {
+      "title": "Diák regisztráció",
+      "method": "POST",
+      "path": "/api/auth/register-student",
+      "who": "névtelen",
+      "request": {
+        "name": "Minta Márta",
+        "email": "minta.marta@example.com",
+        "password": "jelszo123"
+      },
+      "status": 200,
+      "response": {
+        "message": "A regisztráció sikeres. A fiók aktiválásra vár.",
+        "studentId": 4
+      }
+    },
+    {
+      "title": "Felhasználók listája (szűrve, lapozva)",
+      "method": "GET",
+      "path": "/api/user/list?role=student&page=1&pageSize=2",
+      "who": "admin",
+      "request": null,
+      "status": 200,
+      "response": {
+        "totalCount": 2,
+        "page": 1,
+        "pageSize": 2,
+        "items": [
+          {
+            "id": 3,
+            "name": "Kis Pista",
+            "email": "student@system.local",
+            "role": "student",
+            "isActive": true,
+            "primaryOU": {
+              "id": 1,
+              "name": "10.A"
+            },
+            "organizationUnits": [],
+            "subjects": [
+              {
+                "id": 1,
+                "name": "Matematika"
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "name": "Minta Márta",
+            "email": "minta.marta@example.com",
+            "role": "student",
+            "isActive": false,
+            "primaryOU": null,
+            "organizationUnits": [],
+            "subjects": []
+          }
+        ]
+      }
+    },
+    {
+      "title": "Diák létrehozása",
+      "method": "POST",
+      "path": "/api/user/create-student",
+      "who": "tanár",
+      "request": {
+        "name": "Kovács Anna",
+        "email": "kovacs.anna@example.com",
+        "password": "jelszo123",
+        "organizationUnitId": 1,
+        "subjectIds": [
+          1
+        ]
+      },
+      "status": 200,
+      "response": {
+        "message": "Diák létrehozva.",
+        "id": 5
+      }
+    },
+    {
+      "title": "Vizsga létrehozása",
+      "method": "POST",
+      "path": "/api/exam/create",
+      "who": "tanár",
+      "request": {
+        "name": "Matematika témazáró",
+        "subjectId": 1,
+        "organizationUnitId": 1,
+        "startTime": "2026-12-13T07:41:09Z",
+        "endTime": "2026-12-14T07:46:09Z",
+        "isActive": true,
+        "durationMinutes": 45
+      },
+      "status": 200,
+      "response": {
+        "id": 2,
+        "name": "Matematika témazáró",
+        "startTime": "2026-12-13T07:41:09Z",
+        "endTime": "2026-12-14T07:46:09Z",
+        "isActive": true,
+        "durationMinutes": 45,
+        "subjectId": 1,
+        "organizationUnitId": 1,
+        "creatorId": 2
+      }
+    },
+    {
+      "title": "Kérdés létrehozása (feleletválasztós)",
+      "method": "POST",
+      "path": "/api/question/create",
+      "who": "tanár",
+      "request": {
+        "examId": 2,
+        "text": "Mennyi 3·4?",
+        "questionType": "multiple_choice",
+        "options": "7, 12, 34",
+        "correctAnswer": "12",
+        "maxPoints": 2,
+        "order": 1
+      },
+      "status": 200,
+      "response": {
+        "id": 5,
+        "examId": 2,
+        "text": "Mennyi 3·4?",
+        "questionType": "multiple_choice",
+        "options": "7,12,34",
+        "correctAnswer": "12",
+        "maxPoints": 2,
+        "order": 1,
+        "createdAt": "2026-12-13T07:46:09.8298193Z"
+      }
+    },
+    {
+      "title": "Diák számára elérhető vizsgák",
+      "method": "GET",
+      "path": "/api/exam/available",
+      "who": "diák",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id": 1,
+          "name": "Matematika 1. dolgozat",
+          "startTime": "2026-12-13T07:36:01.7101471Z",
+          "endTime": "2026-12-20T07:46:01.7101471Z",
+          "durationMinutes": null,
+          "makeupUntil": null,
+          "subject": {
+            "id": 1,
+            "name": "Matematika"
+          },
+          "organizationUnit": {
+            "id": 1,
+            "name": "10.A"
+          },
+          "questionCount": 4,
+          "myAttempt": null
+        },
+        {
+          "id": 2,
+          "name": "Matematika témazáró",
+          "startTime": "2026-12-13T07:41:09Z",
+          "endTime": "2026-12-14T07:46:09Z",
+          "durationMinutes": 45,
+          "makeupUntil": null,
+          "subject": {
+            "id": 1,
+            "name": "Matematika"
+          },
+          "organizationUnit": {
+            "id": 1,
+            "name": "10.A"
+          },
+          "questionCount": 2,
+          "myAttempt": null
+        }
+      ]
+    },
+    {
+      "title": "Vizsga megkezdése",
+      "method": "POST",
+      "path": "/api/examattempt/start",
+      "who": "diák",
+      "request": {
+        "examId": 2
+      },
+      "status": 200,
+      "response": {
+        "id": 1,
+        "examId": 2,
+        "studentId": 3,
+        "startedAt": "2026-12-13T07:46:09.9141649Z",
+        "status": "in_progress",
+        "maxScore": 7,
+        "deadline": "2026-12-13T08:31:09.9141649Z",
+        "resumed": false
+      }
+    },
+    {
+      "title": "Kérdések (diák nézet, helyes válasz nélkül)",
+      "method": "GET",
+      "path": "/api/question/exam/2",
+      "who": "diák",
+      "request": null,
+      "status": 200,
+      "response": {
+        "totalCount": 2,
+        "page": 1,
+        "pageSize": 100,
+        "items": [
+          {
+            "id": 5,
+            "examId": 2,
+            "text": "Mennyi 3·4?",
+            "questionType": "multiple_choice",
+            "options": "7,12,34",
+            "maxPoints": 2,
+            "order": 1
+          },
+          {
+            "id": 6,
+            "examId": 2,
+            "text": "Mit jelent a derivált?",
+            "questionType": "essay",
+            "options": null,
+            "maxPoints": 5,
+            "order": 2
+          }
+        ]
+      }
+    },
+    {
+      "title": "Válasz mentése",
+      "method": "POST",
+      "path": "/api/examattempt/submit-answer",
+      "who": "diák",
+      "request": {
+        "examAttemptId": 1,
+        "questionId": 5,
+        "responseText": "12"
+      },
+      "status": 200,
+      "response": {
+        "message": "Válasz mentve.",
+        "questionId": 5
+      }
+    },
+    {
+      "title": "Beadás",
+      "method": "POST",
+      "path": "/api/examattempt/submit",
+      "who": "diák",
+      "request": {
+        "examAttemptId": 1
+      },
+      "status": 200,
+      "response": {
+        "message": "Vizsga beadva.",
+        "id": 1,
+        "status": "submitted",
+        "finishedAt": "2026-12-13T07:46:10.0510243Z",
+        "totalScore": null,
+        "maxScore": 7
+      }
+    },
+    {
+      "title": "Kitöltés részletei",
+      "method": "GET",
+      "path": "/api/examattempt/1",
+      "who": "tanár",
+      "request": null,
+      "status": 200,
+      "response": {
+        "id": 1,
+        "examId": 2,
+        "examName": "Matematika témazáró",
+        "examEndTime": "2026-12-14T07:46:09Z",
+        "deadline": "2026-12-13T08:31:09.9141649Z",
+        "durationMinutes": 45,
+        "studentId": 3,
+        "studentName": "Kis Pista",
+        "startedAt": "2026-12-13T07:46:09.9141649Z",
+        "finishedAt": "2026-12-13T07:46:10.0510243Z",
+        "totalScore": null,
+        "maxScore": 7,
+        "status": "submitted",
+        "answers": [
+          {
+            "id": 1,
+            "questionId": 5,
+            "questionText": "Mennyi 3·4?",
+            "questionType": "multiple_choice",
+            "maxPoints": 2,
+            "responseText": "12",
+            "pointsAwarded": 2,
+            "graderNotes": null,
+            "correctAnswer": "12"
+          },
+          {
+            "id": 2,
+            "questionId": 6,
+            "questionText": "Mit jelent a derivált?",
+            "questionType": "essay",
+            "maxPoints": 5,
+            "responseText": "A függvény pillanatnyi változási sebessége.",
+            "pointsAwarded": null,
+            "graderNotes": null,
+            "correctAnswer": null
+          }
+        ]
+      }
+    },
+    {
+      "title": "Esszé pontozása",
+      "method": "POST",
+      "path": "/api/examattempt/grade-answer",
+      "who": "tanár",
+      "request": {
+        "answerId": 2,
+        "points": 4,
+        "notes": "Jó, de hiányzik a határérték."
+      },
+      "status": 200,
+      "response": {
+        "message": "Válasz értékelve.",
+        "answerId": 2,
+        "points": 4,
+        "attemptStatus": "graded",
+        "totalScore": 6,
+        "maxScore": 7
+      }
+    },
+    {
+      "title": "Egy vizsga kitöltései",
+      "method": "GET",
+      "path": "/api/examattempt/exam/2/attempts",
+      "who": "tanár",
+      "request": null,
+      "status": 200,
+      "response": {
+        "totalCount": 1,
+        "page": 1,
+        "pageSize": 20,
+        "items": [
+          {
+            "id": 1,
+            "examId": 2,
+            "studentId": 3,
+            "studentName": "Kis Pista",
+            "startedAt": "2026-12-13T07:46:09.9141649Z",
+            "finishedAt": "2026-12-13T07:46:10.0510243Z",
+            "totalScore": 6,
+            "maxScore": 7,
+            "status": "graded",
+            "deadlineOverride": null,
+            "ungradedCount": 0
+          }
+        ]
+      }
+    },
+    {
+      "title": "Pótidő",
+      "method": "POST",
+      "path": "/api/examattempt/999999/extend",
+      "who": "tanár",
+      "request": {
+        "minutes": 10
+      },
+      "status": 404,
+      "response": "Vizsga kitöltés nem található."
+    },
+    {
+      "title": "Megnevezések",
+      "method": "GET",
+      "path": "/api/settings/terminology",
+      "who": "névtelen",
+      "request": null,
+      "status": 200,
+      "response": {
+        "environment": 1,
+        "environmentName": "Iskolai",
+        "terms": {
+          "OrganizationUnit": "Osztály",
+          "OrganizationUnitPlural": "Osztályok",
+          "Student": "Diák",
+          "StudentPlural": "Diákok",
+          "Subject": "Tantárgy",
+          "SubjectPlural": "Tantárgyak",
+          "Teacher": "Tanár",
+          "TeacherPlural": "Tanárok"
+        }
+      }
+    }
+  ],
+  "negatives": [
+    {
+      "title": "Üres e-mail és jelszó belépéskor",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request": {
+        "email": "",
+        "password": ""
+      },
+      "status": 400,
+      "message": "Az email cím kötelező. A jelszó kötelező.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Rossz jelszó",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request": {
+        "email": "student@system.local",
+        "password": "rossz"
+      },
+      "status": 401,
+      "message": "Hibás email vagy jelszó.",
+      "expected": 401,
+      "ok": true
+    },
+    {
+      "title": "Nem létező felhasználó",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request": {
+        "email": "nincs@ilyen.hu",
+        "password": "akarmi123"
+      },
+      "status": 401,
+      "message": "Hibás email vagy jelszó.",
+      "expected": 401,
+      "ok": true
+    },
+    {
+      "title": "Regisztráció érvénytelen e-maillel",
+      "method": "POST",
+      "path": "/api/auth/register-student",
+      "request": {
+        "name": "Teszt",
+        "email": "nem-email",
+        "password": "jelszo123"
+      },
+      "status": 400,
+      "message": "Érvénytelen email cím.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Regisztráció túl rövid jelszóval",
+      "method": "POST",
+      "path": "/api/auth/register-student",
+      "request": {
+        "name": "Teszt",
+        "email": "rovid@example.com",
+        "password": "123"
+      },
+      "status": 400,
+      "message": "A jelszónak legalább 8 karakteresnek kell lennie.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Regisztráció 1 karakteres névvel",
+      "method": "POST",
+      "path": "/api/auth/register-student",
+      "request": {
+        "name": "X",
+        "email": "x@example.com",
+        "password": "jelszo123"
+      },
+      "status": 400,
+      "message": "A név 2–100 karakter lehet.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Már létező e-mail cím",
+      "method": "POST",
+      "path": "/api/auth/register-student",
+      "request": {
+        "name": "Kis Pista",
+        "email": "STUDENT@system.local",
+        "password": "jelszo123"
+      },
+      "status": 409,
+      "message": "Ezzel az email címmel már regisztráltak.",
+      "expected": 409,
+      "ok": true
+    },
+    {
+      "title": "Hiányzó kéréstörzs (Content-Type nélkül)",
+      "method": "POST",
+      "path": "/api/subject/create",
+      "request": null,
+      "status": 415,
+      "message": "{\"type\": \"https://tools.ietf.org/html/rfc9110#section-15.5.16\", \"title\": \"Unsupported Media Type\", \"status\": 415, \"traceId\": \"00-90cb45534254d8e6fa02fb03ab1e845b-3c40be89f3c38e57-00\"}",
+      "expected": 415,
+      "ok": true
+    },
+    {
+      "title": "Üres tantárgynév",
+      "method": "POST",
+      "path": "/api/subject/create",
+      "request": {
+        "name": ""
+      },
+      "status": 400,
+      "message": "A név kötelező. A név legfeljebb 100 karakter lehet.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Már létező tantárgy",
+      "method": "POST",
+      "path": "/api/subject/create",
+      "request": {
+        "name": "Matematika"
+      },
+      "status": 409,
+      "message": "Már létezik ilyen nevű tantárgy.",
+      "expected": 409,
+      "ok": true
+    },
+    {
+      "title": "Vizsga: vége a kezdés előtt",
+      "method": "POST",
+      "path": "/api/exam/create",
+      "request": {
+        "name": "Hibás",
+        "subjectId": 1,
+        "organizationUnitId": 1,
+        "startTime": "2026-12-15T07:46:09Z",
+        "endTime": "2026-12-14T07:46:09Z"
+      },
+      "status": 400,
+      "message": "A záró időnek nagyobbnak kell lennie a kezdő időnél.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Vizsga: 0 perces időkorlát",
+      "method": "POST",
+      "path": "/api/exam/create",
+      "request": {
+        "name": "Hibás",
+        "subjectId": 1,
+        "organizationUnitId": 1,
+        "startTime": "2026-12-13T07:46:09Z",
+        "endTime": "2026-12-14T07:46:09Z",
+        "durationMinutes": 0
+      },
+      "status": 400,
+      "message": "Az időkorlát 1 és 1440 perc között lehet.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Kérdés: negatív pontszám",
+      "method": "POST",
+      "path": "/api/question/create",
+      "request": {
+        "examId": 3,
+        "text": "x",
+        "questionType": "essay",
+        "maxPoints": -5
+      },
+      "status": 400,
+      "message": "A pontszám 0 és 1000 között lehet.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Kérdés: ismeretlen típus",
+      "method": "POST",
+      "path": "/api/question/create",
+      "request": {
+        "examId": 3,
+        "text": "x",
+        "questionType": "rajz",
+        "maxPoints": 1
+      },
+      "status": 400,
+      "message": "Ismeretlen kérdéstípus. Lehetséges: multiple_choice, short_answer, essay.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Kérdés: helyes válasz nincs a lehetőségek között",
+      "method": "POST",
+      "path": "/api/question/create",
+      "request": {
+        "examId": 3,
+        "text": "x",
+        "questionType": "multiple_choice",
+        "options": "a, b",
+        "correctAnswer": "c",
+        "maxPoints": 1
+      },
+      "status": 400,
+      "message": "A helyes válasznak a lehetőségek egyikének kell lennie.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Elkezdett vizsga kérdésének módosítása",
+      "method": "PUT",
+      "path": "/api/question/update",
+      "request": {
+        "id": 5,
+        "text": "Módosított",
+        "questionType": "multiple_choice",
+        "options": "7, 12, 34",
+        "correctAnswer": "12",
+        "maxPoints": 2,
+        "order": 1
+      },
+      "status": 409,
+      "message": "A vizsgát már elkezdték, a kérdések nem módosíthatók.",
+      "expected": 409,
+      "ok": true
+    },
+    {
+      "title": "Pontozás: több pont, mint a maximum",
+      "method": "POST",
+      "path": "/api/examattempt/grade-answer",
+      "request": {
+        "answerId": 2,
+        "points": 99
+      },
+      "status": 400,
+      "message": "A pontszám nem lehet nagyobb, mint a maximum (5).",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Ugyanaz a vizsga másodszor",
+      "method": "POST",
+      "path": "/api/examattempt/start",
+      "request": {
+        "examId": 2
+      },
+      "status": 409,
+      "message": "Ezt a vizsgát már megírtad.",
+      "expected": 409,
+      "ok": true
+    },
+    {
+      "title": "Válasz beadott vizsgára",
+      "method": "POST",
+      "path": "/api/examattempt/submit-answer",
+      "request": {
+        "examAttemptId": 1,
+        "questionId": 5,
+        "responseText": "7"
+      },
+      "status": 409,
+      "message": "A vizsga már be lett adva, a válasz nem módosítható.",
+      "expected": 409,
+      "ok": true
+    },
+    {
+      "title": "10 001 karakteres válasz",
+      "method": "POST",
+      "path": "/api/examattempt/submit-answer",
+      "request": {
+        "examAttemptId": 1,
+        "questionId": 6,
+        "responseText": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": 400,
+      "message": "A válasz legfeljebb 10 000 karakter lehet.",
+      "expected": 400,
+      "ok": true
+    },
+    {
+      "title": "Nem létező vizsga",
+      "method": "GET",
+      "path": "/api/exam/999999",
+      "request": null,
+      "status": 404,
+      "message": "Vizsga nem található.",
+      "expected": 404,
+      "ok": true
+    },
+    {
+      "title": "Token nélküli kérés",
+      "method": "GET",
+      "path": "/api/user/me",
+      "request": null,
+      "status": 401,
+      "message": "",
+      "expected": 401,
+      "ok": true
+    },
+    {
+      "title": "Hamisított token",
+      "method": "GET",
+      "path": "/api/user/me",
+      "request": null,
+      "status": 401,
+      "message": "",
+      "expected": 401,
+      "ok": true
+    },
+    {
+      "title": "Diák admin végpontot hív",
+      "method": "POST",
+      "path": "/api/subject/create",
+      "request": {
+        "name": "Hack"
+      },
+      "status": 403,
+      "message": "",
+      "expected": 403,
+      "ok": true
+    },
+    {
+      "title": "SQL-injekció kísérlet a keresőben",
+      "method": "GET",
+      "path": "/api/user/list?q=%27%20OR%201%3D1%20--",
+      "request": null,
+      "status": 200,
+      "message": "{\"totalCount\": 0, \"page\": 1, \"pageSize\": 20, \"items\": []}",
+      "expected": 200,
+      "ok": true
+    },
+    {
+      "title": "HTML/script a névben (XSS kísérlet)",
+      "method": "POST",
+      "path": "/api/user/change-name",
+      "request": {
+        "userId": 2,
+        "newName": "<script>alert(1)</script>"
+      },
+      "status": 200,
+      "message": "Név módosítva.",
+      "expected": 200,
+      "ok": true
+    }
+  ]
+}

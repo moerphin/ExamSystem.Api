@@ -1,0 +1,73 @@
+{
+  "students": 30,
+  "concurrency": 30,
+  "questions": 10,
+  "essay_saves": 3,
+  "elapsed_s": 4.68,
+  "completed_sessions": 30,
+  "failed_sessions": 0,
+  "requests": 660,
+  "throughput_rps": 141.1,
+  "status_codes": {
+    "200": 660
+  },
+  "failures_sample": [],
+  "endpoints": {
+    "login": {
+      "count": 30,
+      "avg": 228.2,
+      "median": 165.4,
+      "p95": 328.0,
+      "max": 329.8,
+      "errors": 0
+    },
+    "exam/available": {
+      "count": 30,
+      "avg": 113.3,
+      "median": 132.9,
+      "p95": 150.9,
+      "max": 153.2,
+      "errors": 0
+    },
+    "examattempt/start": {
+      "count": 30,
+      "avg": 1228.4,
+      "median": 394.2,
+      "p95": 3727.4,
+      "max": 3892.4,
+      "errors": 0
+    },
+    "question/exam": {
+      "count": 30,
+      "avg": 64.7,
+      "median": 64.1,
+      "p95": 211.8,
+      "max": 217.2,
+      "errors": 0
+    },
+    "examattempt/submit-answer": {
+      "count": 480,
+      "avg": 77.3,
+      "median": 38.0,
+      "p95": 209.0,
+      "max": 2093.5,
+      "errors": 0
+    },
+    "examattempt/submit": {
+      "count": 30,
+      "avg": 127.7,
+      "median": 7.5,
+      "p95": 471.3,
+      "max": 2830.6,
+      "errors": 0
+    },
+    "examattempt/my-attempts": {
+      "count": 30,
+      "avg": 9.7,
+      "median": 2.9,
+      "p95": 42.9,
+      "max": 47.5,
+      "errors": 0
+    }
+  }
+}

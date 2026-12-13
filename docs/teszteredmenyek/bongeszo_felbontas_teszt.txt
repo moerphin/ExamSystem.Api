@@ -1,0 +1,22 @@
+﻿
+160 ellenőrzés, 160 rendben, 0 hibás
+Edge                     Full HD asztali     1920×1080  8/8 oldal rendben
+Edge                     Laptop               1366×768  8/8 oldal rendben
+Edge                     Tablet (álló)        768×1024  8/8 oldal rendben
+Edge                     Telefon               390×844  8/8 oldal rendben
+Edge                     Kis telefon           360×640  8/8 oldal rendben
+Chrome                   Full HD asztali     1920×1080  8/8 oldal rendben
+Chrome                   Laptop               1366×768  8/8 oldal rendben
+Chrome                   Tablet (álló)        768×1024  8/8 oldal rendben
+Chrome                   Telefon               390×844  8/8 oldal rendben
+Chrome                   Kis telefon           360×640  8/8 oldal rendben
+Firefox (Gecko)          Full HD asztali     1920×1080  8/8 oldal rendben
+Firefox (Gecko)          Laptop               1366×768  8/8 oldal rendben
+Firefox (Gecko)          Tablet (álló)        768×1024  8/8 oldal rendben
+Firefox (Gecko)          Telefon               390×844  8/8 oldal rendben
+Firefox (Gecko)          Kis telefon           360×640  8/8 oldal rendben
+WebKit (Safari-motor)    Full HD asztali     1920×1080  8/8 oldal rendben
+WebKit (Safari-motor)    Laptop               1366×768  8/8 oldal rendben
+WebKit (Safari-motor)    Tablet (álló)        768×1024  8/8 oldal rendben
+WebKit (Safari-motor)    Telefon               390×844  8/8 oldal rendben
+WebKit (Safari-motor)    Kis telefon           360×640  8/8 oldal rendben

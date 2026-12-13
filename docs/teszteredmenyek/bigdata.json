@@ -1,0 +1,41 @@
+{
+ "users": 333,
+ "rows": [
+  [
+   "Felhasználólista, 1. oldal (20 db)",
+   "/user/list?page=1&pageSize=20",
+   2.1,
+   4115
+  ],
+  [
+   "Felhasználólista, utolsó oldal",
+   "/user/list?page=17&pageSize=20",
+   2.1,
+   2756
+  ],
+  [
+   "Keresés névre",
+   "/user/list?q=Di%C3%A1k%200150",
+   1.8,
+   257
+  ],
+  [
+   "Vizsgák listája",
+   "/exam/list",
+   1.6,
+   1292
+  ],
+  [
+   "Kitöltések listája (200 kitöltésből 1 oldal)",
+   "/examattempt/exam/4/attempts?page=1&pageSize=20",
+   2.0,
+   5188
+  ],
+  [
+   "Eredmények CSV exportja (200 sor × 10 kérdés)",
+   "/examattempt/exam/4/export",
+   13.7,
+   24851
+  ]
+ ]
+}

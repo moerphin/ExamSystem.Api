@@ -1,0 +1,1154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="e484726a-133b-4496-ab9b-9be553e55525" name="fejleszto@fejlesztoi-gep 2026-12-13 08:37:59" runUser="fejleszto" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-13T08:37:59.5781149+01:00" queuing="2026-12-13T08:37:59.5781150+01:00" start="2026-12-13T08:37:58.9766840+01:00" finish="2026-12-13T08:38:16.6025099+01:00" />
+  <TestSettings name="default" id="e6c1f241-6b14-4640-80e1-4a0d41bb872d">
+    <Deployment runDeploymentRoot="fejleszto_fejlesztoi-gep_2026-12-13_08_37_59" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="616b25ef-64c1-4712-9ef8-0d496a896e31" testId="fbff6d12-39aa-767d-84b3-d0d52b071630" testName="ExamSystem.Tests.PermissionServiceTests.Nobody_can_deactivate_themselves_or_a_superadmin" computerName="fejlesztoi-gep" duration="00:00:00.0001772" startTime="2026-12-13T08:37:59.5607045+01:00" endTime="2026-12-13T08:37:59.5607380+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="616b25ef-64c1-4712-9ef8-0d496a896e31" />
+    <UnitTestResult executionId="9cc0d018-ed6b-495a-bdc9-4792004febbc" testId="70d30b90-3352-4ec9-d0f1-a17fc857b883" testName="ExamSystem.Tests.PermissionServiceTests.Role_checks_are_case_insensitive" computerName="fejlesztoi-gep" duration="00:00:00.0003222" startTime="2026-12-13T08:37:59.5608163+01:00" endTime="2026-12-13T08:37:59.5608466+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9cc0d018-ed6b-495a-bdc9-4792004febbc" />
+    <UnitTestResult executionId="826c9a83-5b4e-4884-92b2-97ba4eb3f219" testId="b3d357bd-d999-d01a-c15a-e14a1a3f177b" testName="ExamSystem.Tests.PermissionServiceTests.Nobody_can_change_own_role" computerName="fejlesztoi-gep" duration="00:00:00.0000732" startTime="2026-12-13T08:37:59.5656899+01:00" endTime="2026-12-13T08:37:59.5657406+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="826c9a83-5b4e-4884-92b2-97ba4eb3f219" />
+    <UnitTestResult executionId="78c3fbc9-5eb8-4455-8073-892c06724c01" testId="49df2765-99a4-b231-4231-dd16925be337" testName="ExamSystem.Tests.SecurityTests.Teacher_outside_scope_cannot_touch_exam_questions_or_attempts" computerName="fejlesztoi-gep" duration="00:00:01.1915569" startTime="2026-12-13T08:38:05.0611678+01:00" endTime="2026-12-13T08:38:06.2528824+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="78c3fbc9-5eb8-4455-8073-892c06724c01" />
+    <UnitTestResult executionId="89769951-ae5e-42e4-ade0-c0db9818a374" testId="aa7183f5-0d9a-0f9b-b95d-563d95d430cb" testName="ExamSystem.Tests.SecurityTests.Deactivated_user_token_stops_working_immediately" computerName="fejlesztoi-gep" duration="00:00:00.7450509" startTime="2026-12-13T08:38:08.6821301+01:00" endTime="2026-12-13T08:38:09.4274082+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="89769951-ae5e-42e4-ade0-c0db9818a374" />
+    <UnitTestResult executionId="4d03e621-4181-4502-942f-f9eb9fb2319d" testId="1898c794-24bd-a8ee-63b0-4d5c87f2e90a" testName="ExamSystem.Tests.AttemptManagementTests.Reopen_keeps_answers_and_regrades_on_submit" computerName="fejlesztoi-gep" duration="00:00:00.9568139" startTime="2026-12-13T08:38:03.5470976+01:00" endTime="2026-12-13T08:38:04.5041478+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4d03e621-4181-4502-942f-f9eb9fb2319d" />
+    <UnitTestResult executionId="1db4468e-4435-4ecb-8dc1-086fc5320a17" testId="22788e42-d978-2318-616f-bc941982488f" testName="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/index.html&quot;, contentType: &quot;text/html&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.5773623" startTime="2026-12-13T08:38:02.3510302+01:00" endTime="2026-12-13T08:38:02.9285885+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1db4468e-4435-4ecb-8dc1-086fc5320a17" />
+    <UnitTestResult executionId="ecad7b16-db18-43d9-919e-ac1f9a795c34" testId="0efbb761-a36d-b8ee-74b9-288ada3e8a72" testName="ExamSystem.Tests.FeatureTests.Superadmin_switches_terminology_for_everyone" computerName="fejlesztoi-gep" duration="00:00:00.6489648" startTime="2026-12-13T08:38:10.2906249+01:00" endTime="2026-12-13T08:38:10.9397600+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ecad7b16-db18-43d9-919e-ac1f9a795c34" />
+    <UnitTestResult executionId="0edb7f29-218c-4d33-ba65-a8a8298e115a" testId="00747589-74b9-e308-8428-a013a5fc9da0" testName="ExamSystem.Tests.GradingServiceTests.Multiple_choice_is_auto_graded(response: &quot;5&quot;, expected: 0)" computerName="fejlesztoi-gep" duration="00:00:00.0001885" startTime="2026-12-13T08:37:59.5681048+01:00" endTime="2026-12-13T08:37:59.5681401+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0edb7f29-218c-4d33-ba65-a8a8298e115a" />
+    <UnitTestResult executionId="8b11c60f-bf71-4a55-811b-df394700adb9" testId="b5067a1b-2c27-ca51-50f2-c92133ede9ef" testName="ExamSystem.Tests.UnassignTests.Inactive_subject_can_still_be_removed" computerName="fejlesztoi-gep" duration="00:00:01.1908710" startTime="2026-12-13T08:38:04.8731383+01:00" endTime="2026-12-13T08:38:06.0641601+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8b11c60f-bf71-4a55-811b-df394700adb9" />
+    <UnitTestResult executionId="0ff60a53-c4c7-4b79-b273-4e0da62fd2d1" testId="74b61249-ce91-2112-2c59-49a4067bdc81" testName="ExamSystem.Tests.GradingServiceTests.Finalize_adds_missing_answers_and_waits_for_manual_grading" computerName="fejlesztoi-gep" duration="00:00:00.0479690" startTime="2026-12-13T08:37:59.5231118+01:00" endTime="2026-12-13T08:37:59.5678563+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0ff60a53-c4c7-4b79-b273-4e0da62fd2d1" />
+    <UnitTestResult executionId="a56a52de-37c4-4937-a110-888388a36557" testId="49b05c36-2333-740b-da76-d45656cb38f0" testName="ExamSystem.Tests.GradingServiceTests.Attempt_becomes_graded_when_every_answer_has_points" computerName="fejlesztoi-gep" duration="00:00:00.0001618" startTime="2026-12-13T08:37:59.5705004+01:00" endTime="2026-12-13T08:37:59.5705367+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a56a52de-37c4-4937-a110-888388a36557" />
+    <UnitTestResult executionId="7bfdd6b7-012e-4a3c-9120-c8f480a55e23" testId="a6521f30-9812-e3fa-dabb-176e1b2118c6" testName="ExamSystem.Tests.PermissionServiceTests.Everyone_can_change_own_password(role: &quot;superadmin&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.0000673" startTime="2026-12-13T08:37:59.5603038+01:00" endTime="2026-12-13T08:37:59.5603409+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7bfdd6b7-012e-4a3c-9120-c8f480a55e23" />
+    <UnitTestResult executionId="c0eaaea4-b662-4882-b5d9-382c46ac60a6" testId="707d5b68-2839-9d74-7776-5c550576dd80" testName="ExamSystem.Tests.GradingServiceTests.Short_answer_comparison_ignores_case_and_extra_spaces" computerName="fejlesztoi-gep" duration="00:00:00.0001495" startTime="2026-12-13T08:37:59.5699771+01:00" endTime="2026-12-13T08:37:59.5700405+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c0eaaea4-b662-4882-b5d9-382c46ac60a6" />
+    <UnitTestResult executionId="60917b76-549d-42bb-81ce-c5a577715839" testId="ef54f32b-7ace-1630-5f63-23a2cba8acd0" testName="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/js/api.js&quot;, contentType: &quot;javascript&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.5423438" startTime="2026-12-13T08:38:02.9288306+01:00" endTime="2026-12-13T08:38:03.4712387+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="60917b76-549d-42bb-81ce-c5a577715839" />
+    <UnitTestResult executionId="801543e3-345a-44c6-98df-13184ed93576" testId="9d4bfdeb-f1a8-a041-3bae-17245d9256b3" testName="ExamSystem.Tests.SecurityTests.Role_change_invalidates_old_token" computerName="fejlesztoi-gep" duration="00:00:00.9621922" startTime="2026-12-13T08:38:07.7196553+01:00" endTime="2026-12-13T08:38:08.6819803+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="801543e3-345a-44c6-98df-13184ed93576" />
+    <UnitTestResult executionId="d6d3ee71-a918-4853-8e8f-585b7ed42d1a" testId="96c99c5e-4fc5-589e-cce0-31cd461d5358" testName="ExamSystem.Tests.ExamFlowTests.Concurrent_saves_of_the_same_new_answer_do_not_fail" computerName="fejlesztoi-gep" duration="00:00:01.4131021" startTime="2026-12-13T08:38:05.6064826+01:00" endTime="2026-12-13T08:38:07.0197607+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d6d3ee71-a918-4853-8e8f-585b7ed42d1a" />
+    <UnitTestResult executionId="5d3b65e6-f38b-43c9-a7bd-45cebb7420fd" testId="fcde97c2-ed3f-7ad7-ab41-187137fb8d0c" testName="ExamSystem.Tests.FeatureTests.Inactive_class_or_subject_hides_exam_from_students" computerName="fejlesztoi-gep" duration="00:00:00.7385722" startTime="2026-12-13T08:38:11.9625427+01:00" endTime="2026-12-13T08:38:12.7012401+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5d3b65e6-f38b-43c9-a7bd-45cebb7420fd" />
+    <UnitTestResult executionId="3ebbceca-896f-489c-9e8e-5e1fa9021133" testId="e4a77bf0-dd14-f003-10a5-75fac00e7511" testName="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/student/exam.html&quot;, contentType: &quot;text/html&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.5369589" startTime="2026-12-13T08:38:04.0490006+01:00" endTime="2026-12-13T08:38:04.5860702+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3ebbceca-896f-489c-9e8e-5e1fa9021133" />
+    <UnitTestResult executionId="66f3f0a8-0fc9-4561-beda-20a076691c83" testId="9c394592-ddda-3e34-ecd7-8868fa71e865" testName="ExamSystem.Tests.ExamFlowTests.Exam_times_are_returned_as_utc" computerName="fejlesztoi-gep" duration="00:00:00.6592308" startTime="2026-12-13T08:38:04.9468986+01:00" endTime="2026-12-13T08:38:05.6063320+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="66f3f0a8-0fc9-4561-beda-20a076691c83" />
+    <UnitTestResult executionId="90eab288-4fe8-4633-ad82-aca6e768937f" testId="2e9d18d9-9a3c-71e7-f858-d5eb95cc74ef" testName="ExamSystem.Tests.PermissionServiceTests.Admin_cannot_reset_other_admin_or_superadmin_password" computerName="fejlesztoi-gep" duration="00:00:00.0000782" startTime="2026-12-13T08:37:59.5601699+01:00" endTime="2026-12-13T08:37:59.5602085+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="90eab288-4fe8-4633-ad82-aca6e768937f" />
+    <UnitTestResult executionId="57e27cb8-035e-4008-932d-359d3139b730" testId="d704f65e-7e64-8b1e-99d9-8c4516a297ca" testName="ExamSystem.Tests.FeatureTests.Users_without_history_can_be_deleted_others_must_be_disabled" computerName="fejlesztoi-gep" duration="00:00:01.5176802" startTime="2026-12-13T08:38:14.2899933+01:00" endTime="2026-12-13T08:38:15.8078467+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="57e27cb8-035e-4008-932d-359d3139b730" />
+    <UnitTestResult executionId="de94895d-7099-4d57-9261-fb3b75a4c902" testId="2168911e-166a-de0a-5f4d-bb83e1bf0543" testName="ExamSystem.Tests.ExamFlowTests.Same_class_can_have_multiple_teachers" computerName="fejlesztoi-gep" duration="00:00:00.9770017" startTime="2026-12-13T08:38:07.0199542+01:00" endTime="2026-12-13T08:38:07.9971026+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="de94895d-7099-4d57-9261-fb3b75a4c902" />
+    <UnitTestResult executionId="be5792ef-ccdc-4b5c-9517-a819561fa255" testId="0d5b291e-ed05-ce1c-6f98-23bdf5329ea2" testName="ExamSystem.Tests.AttemptManagementTests.Extra_time_extends_running_attempt" computerName="fejlesztoi-gep" duration="00:00:00.9374147" startTime="2026-12-13T08:38:02.6093257+01:00" endTime="2026-12-13T08:38:03.5469405+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="be5792ef-ccdc-4b5c-9517-a819561fa255" />
+    <UnitTestResult executionId="a331f862-7eed-414e-933d-36a6923652da" testId="6c325dbd-6f31-c40e-ad17-58965b1febbc" testName="ExamSystem.Tests.AttemptManagementTests.Deleting_attempt_allows_retake" computerName="fejlesztoi-gep" duration="00:00:00.8987857" startTime="2026-12-13T08:38:04.5044784+01:00" endTime="2026-12-13T08:38:05.4032727+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a331f862-7eed-414e-933d-36a6923652da" />
+    <UnitTestResult executionId="a7ebfd3f-0676-41ea-8082-6ca2466f2d64" testId="4065495a-98b4-872a-a6d3-15b55d9e5f47" testName="ExamSystem.Tests.SecurityTests.Permission_denied_is_403_not_401" computerName="fejlesztoi-gep" duration="00:00:02.4265693" startTime="2026-12-13T08:37:59.5230476+01:00" endTime="2026-12-13T08:38:01.9330608+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a7ebfd3f-0676-41ea-8082-6ca2466f2d64" />
+    <UnitTestResult executionId="4112a1b1-880b-449b-accc-0c90be03e171" testId="9a2231f8-0b7c-0256-fee9-c766bc9c5634" testName="ExamSystem.Tests.GradingServiceTests.Multiple_choice_is_auto_graded(response: &quot; 4 &quot;, expected: 1)" computerName="fejlesztoi-gep" duration="00:00:00.0001388" startTime="2026-12-13T08:37:59.5679983+01:00" endTime="2026-12-13T08:37:59.5680350+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4112a1b1-880b-449b-accc-0c90be03e171" />
+    <UnitTestResult executionId="a8f91f26-c2bb-4204-a77e-10c397e33814" testId="57e5c0c9-dad4-53a9-fdef-c41b1da91bd4" testName="ExamSystem.Tests.FeatureTests.Only_superadmin_can_change_terminology" computerName="fejlesztoi-gep" duration="00:00:02.8560191" startTime="2026-12-13T08:37:59.5231430+01:00" endTime="2026-12-13T08:38:02.3625953+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a8f91f26-c2bb-4204-a77e-10c397e33814" />
+    <UnitTestResult executionId="2b13e7fd-ac40-4282-9875-cdbd63a6bc39" testId="66e86a20-6228-7344-915c-54f7b82bcf65" testName="ExamSystem.Tests.GradingServiceTests.Multiple_choice_is_auto_graded(response: &quot;4&quot;, expected: 1)" computerName="fejlesztoi-gep" duration="00:00:00.0000055" startTime="2026-12-13T08:37:59.5682066+01:00" endTime="2026-12-13T08:37:59.5682478+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2b13e7fd-ac40-4282-9875-cdbd63a6bc39" />
+    <UnitTestResult executionId="9e636b31-4af1-49f6-82c2-ad4ff83a600d" testId="eeff8775-a27e-229d-41c5-164739cbaba3" testName="ExamSystem.Tests.RateLimitTests.Too_many_login_attempts_are_rejected" computerName="fejlesztoi-gep" duration="00:00:00.9230693" startTime="2026-12-13T08:38:04.6867318+01:00" endTime="2026-12-13T08:38:05.6088589+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9e636b31-4af1-49f6-82c2-ad4ff83a600d" />
+    <UnitTestResult executionId="fef3d4d9-8041-4f13-b536-096907254777" testId="170951bf-4c66-979b-46e2-ba97056d972a" testName="ExamSystem.Tests.ExamFlowTests.Full_exam_flow_with_auto_and_manual_grading" computerName="fejlesztoi-gep" duration="00:00:01.1951854" startTime="2026-12-13T08:38:02.8744798+01:00" endTime="2026-12-13T08:38:04.0692614+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fef3d4d9-8041-4f13-b536-096907254777" />
+    <UnitTestResult executionId="2364c4ae-9890-4921-9217-299d71432c43" testId="5ba17e79-b67f-3e2f-df91-89df10721a01" testName="ExamSystem.Tests.ExamFlowTests.User_list_without_role_filter_returns_everyone" computerName="fejlesztoi-gep" duration="00:00:00.7811337" startTime="2026-12-13T08:38:02.0925190+01:00" endTime="2026-12-13T08:38:02.8737568+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2364c4ae-9890-4921-9217-299d71432c43" />
+    <UnitTestResult executionId="13e7cb18-4782-4d21-90f4-393a323a1abb" testId="d365720c-ca4a-f025-364b-f3ed8ef2a08a" testName="ExamSystem.Tests.GradingServiceTests.Empty_answer_is_zero_points_even_for_essay" computerName="fejlesztoi-gep" duration="00:00:00.0000992" startTime="2026-12-13T08:37:59.5703115+01:00" endTime="2026-12-13T08:37:59.5704034+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="13e7cb18-4782-4d21-90f4-393a323a1abb" />
+    <UnitTestResult executionId="3e6b73ec-892a-4f25-9bfd-b1c891049280" testId="da6da744-7754-a002-914c-32cd54b20a1b" testName="ExamSystem.Tests.PermissionServiceTests.Nobody_can_grant_superadmin(actor: &quot;superadmin&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.0000851" startTime="2026-12-13T08:37:59.5658957+01:00" endTime="2026-12-13T08:37:59.5659331+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3e6b73ec-892a-4f25-9bfd-b1c891049280" />
+    <UnitTestResult executionId="e6e61cbd-f864-4875-b395-99623ab16ee0" testId="8eb1bbad-6457-1cd7-6693-c05b2c9e9855" testName="ExamSystem.Tests.PermissionServiceTests.Admin_can_only_change_student_or_teacher_role_and_rejects_unknown_roles" computerName="fejlesztoi-gep" duration="00:00:00.0365926" startTime="2026-12-13T08:37:59.5229922+01:00" endTime="2026-12-13T08:37:59.5481629+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e6e61cbd-f864-4875-b395-99623ab16ee0" />
+    <UnitTestResult executionId="663637d5-fcdd-43b2-ab60-be14b331e83f" testId="42498d89-48af-b4cf-a1d9-bb14824871d0" testName="ExamSystem.Tests.AttemptManagementTests.Self_registration_can_be_disabled_by_superadmin" computerName="fejlesztoi-gep" duration="00:00:01.2318856" startTime="2026-12-13T08:38:11.2842944+01:00" endTime="2026-12-13T08:38:12.5163222+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="663637d5-fcdd-43b2-ab60-be14b331e83f" />
+    <UnitTestResult executionId="8bdbc202-bbc3-42e6-8eaa-e43d8dff16c9" testId="5ce70ce1-1ad3-72d4-a99f-2a3f7bdf223d" testName="ExamSystem.Tests.PermissionServiceTests.Teacher_cannot_change_another_teachers_password" computerName="fejlesztoi-gep" duration="00:00:00.0000698" startTime="2026-12-13T08:37:59.5662320+01:00" endTime="2026-12-13T08:37:59.5662655+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8bdbc202-bbc3-42e6-8eaa-e43d8dff16c9" />
+    <UnitTestResult executionId="ff047f13-6a46-491f-acd7-fc448bdced04" testId="ad5210d0-28fe-717a-29c6-fd3cf24b0f9d" testName="ExamSystem.Tests.EmbeddedFrontendTests.Readme_is_not_embedded" computerName="fejlesztoi-gep" duration="00:00:00.5862522" startTime="2026-12-13T08:38:01.7643623+01:00" endTime="2026-12-13T08:38:02.3508687+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ff047f13-6a46-491f-acd7-fc448bdced04" />
+    <UnitTestResult executionId="4a6f8558-b368-4cb5-8127-afb13eebf7c8" testId="796979f4-c409-b2a2-310a-3f8ea60e98cb" testName="ExamSystem.Tests.FeatureTests.User_list_supports_search_and_paging" computerName="fejlesztoi-gep" duration="00:00:06.9169846" startTime="2026-12-13T08:38:03.3733480+01:00" endTime="2026-12-13T08:38:10.2904754+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4a6f8558-b368-4cb5-8127-afb13eebf7c8" />
+    <UnitTestResult executionId="ac30e397-ebfb-45ab-b94a-72dada102a7c" testId="f7601bc4-06e5-f980-9b0e-c16afbcab32a" testName="ExamSystem.Tests.ExamFlowTests.Teacher_can_create_exam_only_in_own_class_and_subject" computerName="fejlesztoi-gep" duration="00:00:02.5858285" startTime="2026-12-13T08:37:59.5230940+01:00" endTime="2026-12-13T08:38:02.0923003+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ac30e397-ebfb-45ab-b94a-72dada102a7c" />
+    <UnitTestResult executionId="749293e8-7d5f-49f7-8c4f-59c02fa77e8e" testId="f5d2df3c-8d05-1e16-ace6-2c204feff4b3" testName="ExamSystem.Tests.PermissionServiceTests.Everyone_can_change_own_password(role: &quot;student&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.0000033" startTime="2026-12-13T08:37:59.5605016+01:00" endTime="2026-12-13T08:37:59.5605323+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="749293e8-7d5f-49f7-8c4f-59c02fa77e8e" />
+    <UnitTestResult executionId="ac074258-ac4b-4ec3-b1a2-6e322468c618" testId="13151264-6f22-f763-729f-58ee14cc0de9" testName="ExamSystem.Tests.FeatureTests.Login_info_shows_demo_accounts_only_when_they_exist" computerName="fejlesztoi-gep" duration="00:00:00.4688060" startTime="2026-12-13T08:38:13.8209034+01:00" endTime="2026-12-13T08:38:14.2898142+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ac074258-ac4b-4ec3-b1a2-6e322468c618" />
+    <UnitTestResult executionId="2bb2080f-8295-41bc-849d-028780d6e1fc" testId="563eef07-38cb-275a-b877-e87925b441fe" testName="ExamSystem.Tests.FeatureTests.Deactivating_a_running_exam_still_lets_started_students_save_and_submit" computerName="fejlesztoi-gep" duration="00:00:01.0102765" startTime="2026-12-13T08:38:02.3628626+01:00" endTime="2026-12-13T08:38:03.3731748+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2bb2080f-8295-41bc-849d-028780d6e1fc" />
+    <UnitTestResult executionId="a2c4e94f-1eb8-4356-b120-610ddebd542b" testId="e13791db-8fb7-8b8c-9e67-393e80cbcab5" testName="ExamSystem.Tests.SecurityTests.Student_cannot_change_another_students_password" computerName="fejlesztoi-gep" duration="00:00:00.8494451" startTime="2026-12-13T08:38:06.8698859+01:00" endTime="2026-12-13T08:38:07.7194883+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a2c4e94f-1eb8-4356-b120-610ddebd542b" />
+    <UnitTestResult executionId="1a8faaef-7d46-4010-a7c8-02c691d679df" testId="791d73f0-ae66-75f3-05f6-a2b9565a5b98" testName="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/lib/bootstrap/bootstrap.min.css&quot;, contentType: &quot;text/css&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.5772399" startTime="2026-12-13T08:38:03.4713821+01:00" endTime="2026-12-13T08:38:04.0488165+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1a8faaef-7d46-4010-a7c8-02c691d679df" />
+    <UnitTestResult executionId="81df98cf-03db-4bf5-8a30-2898ceb5cf8f" testId="4b293918-6800-a070-9bfd-9c71d62cc6e9" testName="ExamSystem.Tests.ExamFlowTests.Started_exam_cannot_be_moved_to_another_class_but_can_be_rescheduled" computerName="fejlesztoi-gep" duration="00:00:00.8771539" startTime="2026-12-13T08:38:04.0694031+01:00" endTime="2026-12-13T08:38:04.9467425+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="81df98cf-03db-4bf5-8a30-2898ceb5cf8f" />
+    <UnitTestResult executionId="e4b1b250-fd3d-4bfb-8047-0251dcb1de78" testId="0491931a-bb98-88e4-9d21-22f875b34a40" testName="ExamSystem.Tests.SecurityTests.Student_from_another_class_cannot_start_exam" computerName="fejlesztoi-gep" duration="00:00:01.1404259" startTime="2026-12-13T08:38:11.3631711+01:00" endTime="2026-12-13T08:38:12.5037917+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e4b1b250-fd3d-4bfb-8047-0251dcb1de78" />
+    <UnitTestResult executionId="fa0926a5-7c12-46b0-82e7-4295e397ab30" testId="7d1d4ca8-feb0-e2e2-7d19-849a3abd7c16" testName="ExamSystem.Tests.UnassignTests.Admin_can_remove_class_and_subject_from_teacher" computerName="fejlesztoi-gep" duration="00:00:01.1594733" startTime="2026-12-13T08:38:03.7137560+01:00" endTime="2026-12-13T08:38:04.8729316+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fa0926a5-7c12-46b0-82e7-4295e397ab30" />
+    <UnitTestResult executionId="a38f05c9-cc1b-4c2f-86e9-e67b44892f0d" testId="bf8654f4-95f0-7c27-320c-85e12b9999c5" testName="ExamSystem.Tests.AttemptManagementTests.Outsider_teacher_cannot_manage_attempts" computerName="fejlesztoi-gep" duration="00:00:03.1026205" startTime="2026-12-13T08:37:59.5230278+01:00" endTime="2026-12-13T08:38:02.6091375+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a38f05c9-cc1b-4c2f-86e9-e67b44892f0d" />
+    <UnitTestResult executionId="ea018d69-38e9-491b-ae63-8f2100d374cd" testId="1e02d23f-38aa-b802-de09-e5312ceeff8a" testName="ExamSystem.Tests.EmbeddedFrontendTests.Config_points_frontend_to_same_origin_api" computerName="fejlesztoi-gep" duration="00:00:02.2525533" startTime="2026-12-13T08:37:59.5217872+01:00" endTime="2026-12-13T08:38:01.7627146+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ea018d69-38e9-491b-ae63-8f2100d374cd" />
+    <UnitTestResult executionId="2aa2120c-4d43-43a7-b17f-0ffac8f188c3" testId="4b1ed14b-0cba-23ef-1b4b-ea77d84cf681" testName="ExamSystem.Tests.RateLimitTests.Blocking_one_account_does_not_block_others_from_same_ip" computerName="fejlesztoi-gep" duration="00:00:02.7620956" startTime="2026-12-13T08:37:59.5230794+01:00" endTime="2026-12-13T08:38:02.2685654+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2aa2120c-4d43-43a7-b17f-0ffac8f188c3" />
+    <UnitTestResult executionId="2e20dd49-7697-41db-bd07-983958c74c8b" testId="e5bc2076-4804-5f1a-c991-7fa79bc1d88d" testName="ExamSystem.Tests.SecurityTests.Inactive_registered_student_cannot_log_in_until_activated_by_teacher" computerName="fejlesztoi-gep" duration="00:00:00.9896951" startTime="2026-12-13T08:38:09.4275745+01:00" endTime="2026-12-13T08:38:10.4174429+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2e20dd49-7697-41db-bd07-983958c74c8b" />
+    <UnitTestResult executionId="4a0bdd66-7c6d-4835-9ca8-39cf84e2ffe0" testId="d57153d6-f18f-d3b5-a281-29478950a1d8" testName="ExamSystem.Tests.FirstRunTests.Clean_start_has_only_superadmin_and_no_demo_hint" computerName="fejlesztoi-gep" duration="00:00:02.3735259" startTime="2026-12-13T08:37:59.5230641+01:00" endTime="2026-12-13T08:38:01.8803197+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4a0bdd66-7c6d-4835-9ca8-39cf84e2ffe0" />
+    <UnitTestResult executionId="7a52a085-dde3-46c4-a44d-f3855d0fa3ca" testId="06aacc9d-970f-d54e-78ea-4c70062193b5" testName="ExamSystem.Tests.FeatureTests.Forgotten_superadmin_password_can_be_reset_offline" computerName="fejlesztoi-gep" duration="00:00:01.0222033" startTime="2026-12-13T08:38:10.9399166+01:00" endTime="2026-12-13T08:38:11.9623010+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a52a085-dde3-46c4-a44d-f3855d0fa3ca" />
+    <UnitTestResult executionId="e42681bd-aec6-4a59-b334-a5d768d77bda" testId="bf4cee34-bfdc-281c-3b01-955f6511de6d" testName="ExamSystem.Tests.PermissionServiceTests.Nobody_can_grant_superadmin(actor: &quot;admin&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.0001362" startTime="2026-12-13T08:37:59.5660662+01:00" endTime="2026-12-13T08:37:59.5661125+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e42681bd-aec6-4a59-b334-a5d768d77bda" />
+    <UnitTestResult executionId="bc5e628f-3c1c-4f8f-8c23-a6f42a00a20f" testId="258fe91d-09ca-5292-08c9-d5eaf409df4d" testName="ExamSystem.Tests.GradingServiceTests.Essay_and_short_answer_without_key_need_manual_grading" computerName="fejlesztoi-gep" duration="00:00:00.0000908" startTime="2026-12-13T08:37:59.5706242+01:00" endTime="2026-12-13T08:37:59.5706802+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bc5e628f-3c1c-4f8f-8c23-a6f42a00a20f" />
+    <UnitTestResult executionId="97309e93-8966-4a7b-828a-ea86ae5ffaa8" testId="a6a76483-c6fe-9a71-133d-3a5b8e9da6b6" testName="ExamSystem.Tests.RateLimitTests.Successful_logins_are_not_limited_so_a_whole_class_can_log_in" computerName="fejlesztoi-gep" duration="00:00:02.4165479" startTime="2026-12-13T08:38:02.2695370+01:00" endTime="2026-12-13T08:38:04.6854610+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="97309e93-8966-4a7b-828a-ea86ae5ffaa8" />
+    <UnitTestResult executionId="901ed003-bae1-4b41-a551-9c22ab9bdaaf" testId="b616edd6-0b54-71e0-1ae3-beb665585fce" testName="ExamSystem.Tests.FeatureTests.Results_export_is_excel_friendly_csv" computerName="fejlesztoi-gep" duration="00:00:01.1190795" startTime="2026-12-13T08:38:12.7014218+01:00" endTime="2026-12-13T08:38:13.8207008+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="901ed003-bae1-4b41-a551-9c22ab9bdaaf" />
+    <UnitTestResult executionId="b6e39e5a-8673-4c1b-a184-114186e1cb3d" testId="dfdb282d-f73a-871e-848c-61c319348c45" testName="ExamSystem.Tests.UnassignTests.Teacher_can_remove_own_class_and_subject_from_own_student_only" computerName="fejlesztoi-gep" duration="00:00:01.4971042" startTime="2026-12-13T08:38:02.2158914+01:00" endTime="2026-12-13T08:38:03.7131056+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b6e39e5a-8673-4c1b-a184-114186e1cb3d" />
+    <UnitTestResult executionId="0ea4715b-4f0a-4753-80ff-b0ecfed29018" testId="b8dd467f-0b01-9f89-0b14-32c44320a625" testName="ExamSystem.Tests.PermissionServiceTests.Student_cannot_change_another_students_password" computerName="fejlesztoi-gep" duration="00:00:00.0002274" startTime="2026-12-13T08:37:59.5587777+01:00" endTime="2026-12-13T08:37:59.5596158+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0ea4715b-4f0a-4753-80ff-b0ecfed29018" />
+    <UnitTestResult executionId="18597c66-5bb8-4793-bd89-81d546d03415" testId="9b90583b-fed2-ff25-a000-a4d192d84e2b" testName="ExamSystem.Tests.AttemptManagementTests.Teacher_can_reset_own_students_password_only" computerName="fejlesztoi-gep" duration="00:00:01.2165999" startTime="2026-12-13T08:38:10.0673698+01:00" endTime="2026-12-13T08:38:11.2841393+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="18597c66-5bb8-4793-bd89-81d546d03415" />
+    <UnitTestResult executionId="5f223c2c-26cf-47c8-9942-58fa1e3a02fc" testId="e7399cf8-d9f3-3c36-f897-5c3e4e964c9e" testName="ExamSystem.Tests.SecurityTests.Registration_validates_input_and_rejects_duplicate_email" computerName="fejlesztoi-gep" duration="00:00:00.6164682" startTime="2026-12-13T08:38:06.2530686+01:00" endTime="2026-12-13T08:38:06.8697024+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5f223c2c-26cf-47c8-9942-58fa1e3a02fc" />
+    <UnitTestResult executionId="dbf20389-a277-4aee-a83b-caec56b93e76" testId="7d84c3f7-3b6f-1c9d-3d18-6d69c127ab9e" testName="ExamSystem.Tests.SecurityTests.Admin_cannot_promote_anyone_or_self_to_superadmin" computerName="fejlesztoi-gep" duration="00:00:00.9954516" startTime="2026-12-13T08:38:02.7387149+01:00" endTime="2026-12-13T08:38:03.7341290+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="dbf20389-a277-4aee-a83b-caec56b93e76" />
+    <UnitTestResult executionId="e919f9d6-bf00-4d78-9052-d824126d7158" testId="ded3a75e-ba5d-c4a9-3131-d551c6e7e8a7" testName="ExamSystem.Tests.AttemptManagementTests.Makeup_can_be_revoked_and_requires_eligible_student" computerName="fejlesztoi-gep" duration="00:00:01.0239768" startTime="2026-12-13T08:38:09.0431634+01:00" endTime="2026-12-13T08:38:10.0672259+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e919f9d6-bf00-4d78-9052-d824126d7158" />
+    <UnitTestResult executionId="543ffc2e-bdb4-4dd1-bfa1-0c1acaf54926" testId="c81bfcf9-25ef-fefb-b1d7-c1d4caa92914" testName="ExamSystem.Tests.UnassignTests.Removing_unassigned_item_returns_not_found" computerName="fejlesztoi-gep" duration="00:00:02.7090795" startTime="2026-12-13T08:37:59.5231282+01:00" endTime="2026-12-13T08:38:02.2156475+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="543ffc2e-bdb4-4dd1-bfa1-0c1acaf54926" />
+    <UnitTestResult executionId="bce3e3cb-0aae-4b26-b42d-1fd138586755" testId="35844182-2b09-fa36-d824-298cf11b89bb" testName="ExamSystem.Tests.SecurityTests.Student_cannot_see_questions_before_starting_and_never_sees_correct_answers" computerName="fejlesztoi-gep" duration="00:00:00.8047425" startTime="2026-12-13T08:38:01.9332532+01:00" endTime="2026-12-13T08:38:02.7383419+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bce3e3cb-0aae-4b26-b42d-1fd138586755" />
+    <UnitTestResult executionId="e68c93d6-e5d4-4294-a451-4782ad005582" testId="552c736e-4b0c-1292-37c6-943e799a3ac7" testName="ExamSystem.Tests.SecurityTests.Demoted_teacher_loses_class_assignments_and_promoted_student_keeps_class" computerName="fejlesztoi-gep" duration="00:00:01.3264814" startTime="2026-12-13T08:38:03.7343581+01:00" endTime="2026-12-13T08:38:05.0609492+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e68c93d6-e5d4-4294-a451-4782ad005582" />
+    <UnitTestResult executionId="be148c3c-b243-4d82-b187-ccb641c63cda" testId="8d3c615c-5c4d-9954-92d4-d045cff2737f" testName="ExamSystem.Tests.FeatureTests.Server_messages_use_current_terminology" computerName="fejlesztoi-gep" duration="00:00:00.7310086" startTime="2026-12-13T08:38:15.8080432+01:00" endTime="2026-12-13T08:38:16.5392024+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="be148c3c-b243-4d82-b187-ccb641c63cda" />
+    <UnitTestResult executionId="20ac0cb1-b059-4900-9f63-967849946a99" testId="0e645bc1-e6a4-6ab6-6b8b-3af8f953d469" testName="ExamSystem.Tests.AttemptManagementTests.Duration_never_exceeds_exam_end" computerName="fejlesztoi-gep" duration="00:00:00.7447051" startTime="2026-12-13T08:38:07.4483137+01:00" endTime="2026-12-13T08:38:08.1932351+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="20ac0cb1-b059-4900-9f63-967849946a99" />
+    <UnitTestResult executionId="9ab33e5c-0a08-44fa-b5c6-d2c2d723db0f" testId="2b9212de-b0df-3b63-476f-6864efb46b85" testName="ExamSystem.Tests.PermissionServiceTests.Everyone_can_change_own_password(role: &quot;teacher&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.0001124" startTime="2026-12-13T08:37:59.5604025+01:00" endTime="2026-12-13T08:37:59.5604374+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9ab33e5c-0a08-44fa-b5c6-d2c2d723db0f" />
+    <UnitTestResult executionId="958af1ec-2879-4e6e-8040-62537bd3b813" testId="dca39c92-9508-9f9d-b04c-10248efcf4b0" testName="ExamSystem.Tests.GradingServiceTests.Finalize_keeps_points_already_given_by_teacher" computerName="fejlesztoi-gep" duration="00:00:00.0003253" startTime="2026-12-13T08:37:59.5683352+01:00" endTime="2026-12-13T08:37:59.5683684+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="958af1ec-2879-4e6e-8040-62537bd3b813" />
+    <UnitTestResult executionId="384f39f3-8d66-4a04-b1ff-bb7787a5a021" testId="e3f60f24-7a32-89c5-9f19-9416616aa0cc" testName="ExamSystem.Tests.SecurityTests.Changing_own_password_requires_current_password" computerName="fejlesztoi-gep" duration="00:00:00.9452382" startTime="2026-12-13T08:38:10.4175906+01:00" endTime="2026-12-13T08:38:11.3630183+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="384f39f3-8d66-4a04-b1ff-bb7787a5a021" />
+    <UnitTestResult executionId="a18f89df-fe33-47f6-92bd-56a43d9e6eac" testId="b81d84f1-2fd0-8d07-f945-912f99bd8c40" testName="ExamSystem.Tests.AttemptManagementTests.Duration_limits_the_personal_deadline" computerName="fejlesztoi-gep" duration="00:00:00.7688504" startTime="2026-12-13T08:38:06.6791715+01:00" endTime="2026-12-13T08:38:07.4481224+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a18f89df-fe33-47f6-92bd-56a43d9e6eac" />
+    <UnitTestResult executionId="b929aa24-34bf-4d27-93d6-0fa3e815f35e" testId="3895c95b-8a98-10b8-4e64-21e1111c60a2" testName="ExamSystem.Tests.AttemptManagementTests.Missing_students_and_makeup_after_exam_closed" computerName="fejlesztoi-gep" duration="00:00:00.8493981" startTime="2026-12-13T08:38:08.1933898+01:00" endTime="2026-12-13T08:38:09.0429614+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b929aa24-34bf-4d27-93d6-0fa3e815f35e" />
+    <UnitTestResult executionId="dc6e21d0-3883-4d4b-886e-b0c718106525" testId="9cd11c67-cffb-488b-9357-a944e4319dc5" testName="ExamSystem.Tests.AttemptManagementTests.Student_sees_feedback_and_correct_answers_only_after_exam_closed" computerName="fejlesztoi-gep" duration="00:00:01.2752769" startTime="2026-12-13T08:38:05.4041208+01:00" endTime="2026-12-13T08:38:06.6789651+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="dc6e21d0-3883-4d4b-886e-b0c718106525" />
+    <UnitTestResult executionId="583c3775-3c29-45d1-94a0-6d433c8d0e6d" testId="35c350d7-3836-a401-8dd5-45742cea5a6d" testName="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/&quot;, contentType: &quot;text/html&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.5054048" startTime="2026-12-13T08:38:04.5862037+01:00" endTime="2026-12-13T08:38:05.0917944+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="583c3775-3c29-45d1-94a0-6d433c8d0e6d" />
+    <UnitTestResult executionId="f7d2c1f4-8e8a-4413-a4f1-0f2f8c3aaad7" testId="f80c023d-a704-8b9f-1a9a-fc2c7282a40d" testName="ExamSystem.Tests.PermissionServiceTests.Everyone_can_change_own_password(role: &quot;admin&quot;)" computerName="fejlesztoi-gep" duration="00:00:00.0000009" startTime="2026-12-13T08:37:59.5605921+01:00" endTime="2026-12-13T08:37:59.5606252+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f7d2c1f4-8e8a-4413-a4f1-0f2f8c3aaad7" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.Inactive_class_or_subject_hides_exam_from_students" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="fcde97c2-ed3f-7ad7-ab41-187137fb8d0c">
+      <Execution id="5d3b65e6-f38b-43c9-a7bd-45cebb7420fd" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="Inactive_class_or_subject_hides_exam_from_students" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/js/api.js&quot;, contentType: &quot;javascript&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="ef54f32b-7ace-1630-5f63-23a2cba8acd0">
+      <Execution id="60917b76-549d-42bb-81ce-c5a577715839" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.EmbeddedFrontendTests" name="Frontend_files_are_served_from_the_binary" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.GradingServiceTests.Multiple_choice_is_auto_graded(response: &quot;4&quot;, expected: 1)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="66e86a20-6228-7344-915c-54f7b82bcf65">
+      <Execution id="2b13e7fd-ac40-4282-9875-cdbd63a6bc39" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.GradingServiceTests" name="Multiple_choice_is_auto_graded" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Role_checks_are_case_insensitive" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="70d30b90-3352-4ec9-d0f1-a17fc857b883">
+      <Execution id="9cc0d018-ed6b-495a-bdc9-4792004febbc" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Role_checks_are_case_insensitive" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/student/exam.html&quot;, contentType: &quot;text/html&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="e4a77bf0-dd14-f003-10a5-75fac00e7511">
+      <Execution id="3ebbceca-896f-489c-9e8e-5e1fa9021133" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.EmbeddedFrontendTests" name="Frontend_files_are_served_from_the_binary" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.ExamFlowTests.Teacher_can_create_exam_only_in_own_class_and_subject" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="f7601bc4-06e5-f980-9b0e-c16afbcab32a">
+      <Execution id="ac30e397-ebfb-45ab-b94a-72dada102a7c" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.ExamFlowTests" name="Teacher_can_create_exam_only_in_own_class_and_subject" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Teacher_cannot_change_another_teachers_password" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="5ce70ce1-1ad3-72d4-a99f-2a3f7bdf223d">
+      <Execution id="8bdbc202-bbc3-42e6-8eaa-e43d8dff16c9" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Teacher_cannot_change_another_teachers_password" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.EmbeddedFrontendTests.Readme_is_not_embedded" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="ad5210d0-28fe-717a-29c6-fd3cf24b0f9d">
+      <Execution id="ff047f13-6a46-491f-acd7-fc448bdced04" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.EmbeddedFrontendTests" name="Readme_is_not_embedded" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.RateLimitTests.Blocking_one_account_does_not_block_others_from_same_ip" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="4b1ed14b-0cba-23ef-1b4b-ea77d84cf681">
+      <Execution id="2aa2120c-4d43-43a7-b17f-0ffac8f188c3" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.RateLimitTests" name="Blocking_one_account_does_not_block_others_from_same_ip" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Admin_cannot_promote_anyone_or_self_to_superadmin" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="7d84c3f7-3b6f-1c9d-3d18-6d69c127ab9e">
+      <Execution id="dbf20389-a277-4aee-a83b-caec56b93e76" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Admin_cannot_promote_anyone_or_self_to_superadmin" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Inactive_registered_student_cannot_log_in_until_activated_by_teacher" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="e5bc2076-4804-5f1a-c991-7fa79bc1d88d">
+      <Execution id="2e20dd49-7697-41db-bd07-983958c74c8b" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Inactive_registered_student_cannot_log_in_until_activated_by_teacher" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Student_cannot_see_questions_before_starting_and_never_sees_correct_answers" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="35844182-2b09-fa36-d824-298cf11b89bb">
+      <Execution id="bce3e3cb-0aae-4b26-b42d-1fd138586755" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Student_cannot_see_questions_before_starting_and_never_sees_correct_answers" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Role_change_invalidates_old_token" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="9d4bfdeb-f1a8-a041-3bae-17245d9256b3">
+      <Execution id="801543e3-345a-44c6-98df-13184ed93576" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Role_change_invalidates_old_token" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.RateLimitTests.Successful_logins_are_not_limited_so_a_whole_class_can_log_in" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="a6a76483-c6fe-9a71-133d-3a5b8e9da6b6">
+      <Execution id="97309e93-8966-4a7b-828a-ea86ae5ffaa8" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.RateLimitTests" name="Successful_logins_are_not_limited_so_a_whole_class_can_log_in" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Teacher_outside_scope_cannot_touch_exam_questions_or_attempts" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="49df2765-99a4-b231-4231-dd16925be337">
+      <Execution id="78c3fbc9-5eb8-4455-8073-892c06724c01" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Teacher_outside_scope_cannot_touch_exam_questions_or_attempts" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Student_cannot_change_another_students_password" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="b8dd467f-0b01-9f89-0b14-32c44320a625">
+      <Execution id="0ea4715b-4f0a-4753-80ff-b0ecfed29018" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Student_cannot_change_another_students_password" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.Only_superadmin_can_change_terminology" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="57e5c0c9-dad4-53a9-fdef-c41b1da91bd4">
+      <Execution id="a8f91f26-c2bb-4204-a77e-10c397e33814" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="Only_superadmin_can_change_terminology" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Everyone_can_change_own_password(role: &quot;teacher&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="2b9212de-b0df-3b63-476f-6864efb46b85">
+      <Execution id="9ab33e5c-0a08-44fa-b5c6-d2c2d723db0f" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Everyone_can_change_own_password" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.GradingServiceTests.Short_answer_comparison_ignores_case_and_extra_spaces" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="707d5b68-2839-9d74-7776-5c550576dd80">
+      <Execution id="c0eaaea4-b662-4882-b5d9-382c46ac60a6" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.GradingServiceTests" name="Short_answer_comparison_ignores_case_and_extra_spaces" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.Server_messages_use_current_terminology" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="8d3c615c-5c4d-9954-92d4-d045cff2737f">
+      <Execution id="be148c3c-b243-4d82-b187-ccb641c63cda" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="Server_messages_use_current_terminology" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.Deactivating_a_running_exam_still_lets_started_students_save_and_submit" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="563eef07-38cb-275a-b877-e87925b441fe">
+      <Execution id="2bb2080f-8295-41bc-849d-028780d6e1fc" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="Deactivating_a_running_exam_still_lets_started_students_save_and_submit" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.GradingServiceTests.Finalize_keeps_points_already_given_by_teacher" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="dca39c92-9508-9f9d-b04c-10248efcf4b0">
+      <Execution id="958af1ec-2879-4e6e-8040-62537bd3b813" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.GradingServiceTests" name="Finalize_keeps_points_already_given_by_teacher" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.Login_info_shows_demo_accounts_only_when_they_exist" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="13151264-6f22-f763-729f-58ee14cc0de9">
+      <Execution id="ac074258-ac4b-4ec3-b1a2-6e322468c618" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="Login_info_shows_demo_accounts_only_when_they_exist" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.ExamFlowTests.Full_exam_flow_with_auto_and_manual_grading" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="170951bf-4c66-979b-46e2-ba97056d972a">
+      <Execution id="fef3d4d9-8041-4f13-b536-096907254777" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.ExamFlowTests" name="Full_exam_flow_with_auto_and_manual_grading" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Deactivated_user_token_stops_working_immediately" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="aa7183f5-0d9a-0f9b-b95d-563d95d430cb">
+      <Execution id="89769951-ae5e-42e4-ade0-c0db9818a374" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Deactivated_user_token_stops_working_immediately" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.ExamFlowTests.Same_class_can_have_multiple_teachers" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="2168911e-166a-de0a-5f4d-bb83e1bf0543">
+      <Execution id="de94895d-7099-4d57-9261-fb3b75a4c902" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.ExamFlowTests" name="Same_class_can_have_multiple_teachers" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Makeup_can_be_revoked_and_requires_eligible_student" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="ded3a75e-ba5d-c4a9-3131-d551c6e7e8a7">
+      <Execution id="e919f9d6-bf00-4d78-9052-d824126d7158" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Makeup_can_be_revoked_and_requires_eligible_student" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/lib/bootstrap/bootstrap.min.css&quot;, contentType: &quot;text/css&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="791d73f0-ae66-75f3-05f6-a2b9565a5b98">
+      <Execution id="1a8faaef-7d46-4010-a7c8-02c691d679df" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.EmbeddedFrontendTests" name="Frontend_files_are_served_from_the_binary" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.ExamFlowTests.User_list_without_role_filter_returns_everyone" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="5ba17e79-b67f-3e2f-df91-89df10721a01">
+      <Execution id="2364c4ae-9890-4921-9217-299d71432c43" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.ExamFlowTests" name="User_list_without_role_filter_returns_everyone" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.UnassignTests.Inactive_subject_can_still_be_removed" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="b5067a1b-2c27-ca51-50f2-c92133ede9ef">
+      <Execution id="8b11c60f-bf71-4a55-811b-df394700adb9" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.UnassignTests" name="Inactive_subject_can_still_be_removed" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.User_list_supports_search_and_paging" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="796979f4-c409-b2a2-310a-3f8ea60e98cb">
+      <Execution id="4a6f8558-b368-4cb5-8127-afb13eebf7c8" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="User_list_supports_search_and_paging" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.UnassignTests.Teacher_can_remove_own_class_and_subject_from_own_student_only" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="dfdb282d-f73a-871e-848c-61c319348c45">
+      <Execution id="b6e39e5a-8673-4c1b-a184-114186e1cb3d" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.UnassignTests" name="Teacher_can_remove_own_class_and_subject_from_own_student_only" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Admin_can_only_change_student_or_teacher_role_and_rejects_unknown_roles" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="8eb1bbad-6457-1cd7-6693-c05b2c9e9855">
+      <Execution id="e6e61cbd-f864-4875-b395-99623ab16ee0" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Admin_can_only_change_student_or_teacher_role_and_rejects_unknown_roles" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Changing_own_password_requires_current_password" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="e3f60f24-7a32-89c5-9f19-9416616aa0cc">
+      <Execution id="384f39f3-8d66-4a04-b1ff-bb7787a5a021" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Changing_own_password_requires_current_password" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Student_cannot_change_another_students_password" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="e13791db-8fb7-8b8c-9e67-393e80cbcab5">
+      <Execution id="a2c4e94f-1eb8-4356-b120-610ddebd542b" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Student_cannot_change_another_students_password" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Nobody_can_deactivate_themselves_or_a_superadmin" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="fbff6d12-39aa-767d-84b3-d0d52b071630">
+      <Execution id="616b25ef-64c1-4712-9ef8-0d496a896e31" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Nobody_can_deactivate_themselves_or_a_superadmin" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Duration_never_exceeds_exam_end" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="0e645bc1-e6a4-6ab6-6b8b-3af8f953d469">
+      <Execution id="20ac0cb1-b059-4900-9f63-967849946a99" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Duration_never_exceeds_exam_end" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.RateLimitTests.Too_many_login_attempts_are_rejected" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="eeff8775-a27e-229d-41c5-164739cbaba3">
+      <Execution id="9e636b31-4af1-49f6-82c2-ad4ff83a600d" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.RateLimitTests" name="Too_many_login_attempts_are_rejected" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Outsider_teacher_cannot_manage_attempts" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="bf8654f4-95f0-7c27-320c-85e12b9999c5">
+      <Execution id="a38f05c9-cc1b-4c2f-86e9-e67b44892f0d" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Outsider_teacher_cannot_manage_attempts" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.GradingServiceTests.Essay_and_short_answer_without_key_need_manual_grading" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="258fe91d-09ca-5292-08c9-d5eaf409df4d">
+      <Execution id="bc5e628f-3c1c-4f8f-8c23-a6f42a00a20f" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.GradingServiceTests" name="Essay_and_short_answer_without_key_need_manual_grading" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Reopen_keeps_answers_and_regrades_on_submit" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="1898c794-24bd-a8ee-63b0-4d5c87f2e90a">
+      <Execution id="4d03e621-4181-4502-942f-f9eb9fb2319d" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Reopen_keeps_answers_and_regrades_on_submit" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/index.html&quot;, contentType: &quot;text/html&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="22788e42-d978-2318-616f-bc941982488f">
+      <Execution id="1db4468e-4435-4ecb-8dc1-086fc5320a17" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.EmbeddedFrontendTests" name="Frontend_files_are_served_from_the_binary" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Permission_denied_is_403_not_401" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="4065495a-98b4-872a-a6d3-15b55d9e5f47">
+      <Execution id="a7ebfd3f-0676-41ea-8082-6ca2466f2d64" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Permission_denied_is_403_not_401" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.UnassignTests.Admin_can_remove_class_and_subject_from_teacher" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="7d1d4ca8-feb0-e2e2-7d19-849a3abd7c16">
+      <Execution id="fa0926a5-7c12-46b0-82e7-4295e397ab30" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.UnassignTests" name="Admin_can_remove_class_and_subject_from_teacher" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.ExamFlowTests.Concurrent_saves_of_the_same_new_answer_do_not_fail" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="96c99c5e-4fc5-589e-cce0-31cd461d5358">
+      <Execution id="d6d3ee71-a918-4853-8e8f-585b7ed42d1a" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.ExamFlowTests" name="Concurrent_saves_of_the_same_new_answer_do_not_fail" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Everyone_can_change_own_password(role: &quot;superadmin&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="a6521f30-9812-e3fa-dabb-176e1b2118c6">
+      <Execution id="7bfdd6b7-012e-4a3c-9120-c8f480a55e23" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Everyone_can_change_own_password" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Nobody_can_grant_superadmin(actor: &quot;superadmin&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="da6da744-7754-a002-914c-32cd54b20a1b">
+      <Execution id="3e6b73ec-892a-4f25-9bfd-b1c891049280" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Nobody_can_grant_superadmin" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.GradingServiceTests.Multiple_choice_is_auto_graded(response: &quot;5&quot;, expected: 0)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="00747589-74b9-e308-8428-a013a5fc9da0">
+      <Execution id="0edb7f29-218c-4d33-ba65-a8a8298e115a" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.GradingServiceTests" name="Multiple_choice_is_auto_graded" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.GradingServiceTests.Empty_answer_is_zero_points_even_for_essay" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="d365720c-ca4a-f025-364b-f3ed8ef2a08a">
+      <Execution id="13e7cb18-4782-4d21-90f4-393a323a1abb" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.GradingServiceTests" name="Empty_answer_is_zero_points_even_for_essay" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Student_from_another_class_cannot_start_exam" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="0491931a-bb98-88e4-9d21-22f875b34a40">
+      <Execution id="e4b1b250-fd3d-4bfb-8047-0251dcb1de78" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Student_from_another_class_cannot_start_exam" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Nobody_can_change_own_role" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="b3d357bd-d999-d01a-c15a-e14a1a3f177b">
+      <Execution id="826c9a83-5b4e-4884-92b2-97ba4eb3f219" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Nobody_can_change_own_role" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Nobody_can_grant_superadmin(actor: &quot;admin&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="bf4cee34-bfdc-281c-3b01-955f6511de6d">
+      <Execution id="e42681bd-aec6-4a59-b334-a5d768d77bda" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Nobody_can_grant_superadmin" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.Users_without_history_can_be_deleted_others_must_be_disabled" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="d704f65e-7e64-8b1e-99d9-8c4516a297ca">
+      <Execution id="57e27cb8-035e-4008-932d-359d3139b730" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="Users_without_history_can_be_deleted_others_must_be_disabled" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.UnassignTests.Removing_unassigned_item_returns_not_found" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="c81bfcf9-25ef-fefb-b1d7-c1d4caa92914">
+      <Execution id="543ffc2e-bdb4-4dd1-bfa1-0c1acaf54926" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.UnassignTests" name="Removing_unassigned_item_returns_not_found" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Everyone_can_change_own_password(role: &quot;admin&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="f80c023d-a704-8b9f-1a9a-fc2c7282a40d">
+      <Execution id="f7d2c1f4-8e8a-4413-a4f1-0f2f8c3aaad7" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Everyone_can_change_own_password" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.GradingServiceTests.Multiple_choice_is_auto_graded(response: &quot; 4 &quot;, expected: 1)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="9a2231f8-0b7c-0256-fee9-c766bc9c5634">
+      <Execution id="4112a1b1-880b-449b-accc-0c90be03e171" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.GradingServiceTests" name="Multiple_choice_is_auto_graded" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Extra_time_extends_running_attempt" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="0d5b291e-ed05-ce1c-6f98-23bdf5329ea2">
+      <Execution id="be5792ef-ccdc-4b5c-9517-a819561fa255" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Extra_time_extends_running_attempt" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Missing_students_and_makeup_after_exam_closed" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="3895c95b-8a98-10b8-4e64-21e1111c60a2">
+      <Execution id="b929aa24-34bf-4d27-93d6-0fa3e815f35e" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Missing_students_and_makeup_after_exam_closed" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.GradingServiceTests.Finalize_adds_missing_answers_and_waits_for_manual_grading" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="74b61249-ce91-2112-2c59-49a4067bdc81">
+      <Execution id="0ff60a53-c4c7-4b79-b273-4e0da62fd2d1" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.GradingServiceTests" name="Finalize_adds_missing_answers_and_waits_for_manual_grading" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Everyone_can_change_own_password(role: &quot;student&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="f5d2df3c-8d05-1e16-ace6-2c204feff4b3">
+      <Execution id="749293e8-7d5f-49f7-8c4f-59c02fa77e8e" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Everyone_can_change_own_password" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.ExamFlowTests.Started_exam_cannot_be_moved_to_another_class_but_can_be_rescheduled" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="4b293918-6800-a070-9bfd-9c71d62cc6e9">
+      <Execution id="81df98cf-03db-4bf5-8a30-2898ceb5cf8f" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.ExamFlowTests" name="Started_exam_cannot_be_moved_to_another_class_but_can_be_rescheduled" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.ExamFlowTests.Exam_times_are_returned_as_utc" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="9c394592-ddda-3e34-ecd7-8868fa71e865">
+      <Execution id="66f3f0a8-0fc9-4561-beda-20a076691c83" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.ExamFlowTests" name="Exam_times_are_returned_as_utc" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.Superadmin_switches_terminology_for_everyone" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="0efbb761-a36d-b8ee-74b9-288ada3e8a72">
+      <Execution id="ecad7b16-db18-43d9-919e-ac1f9a795c34" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="Superadmin_switches_terminology_for_everyone" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.PermissionServiceTests.Admin_cannot_reset_other_admin_or_superadmin_password" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="2e9d18d9-9a3c-71e7-f858-d5eb95cc74ef">
+      <Execution id="90eab288-4fe8-4633-ad82-aca6e768937f" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.PermissionServiceTests" name="Admin_cannot_reset_other_admin_or_superadmin_password" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Duration_limits_the_personal_deadline" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="b81d84f1-2fd0-8d07-f945-912f99bd8c40">
+      <Execution id="a18f89df-fe33-47f6-92bd-56a43d9e6eac" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Duration_limits_the_personal_deadline" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.EmbeddedFrontendTests.Config_points_frontend_to_same_origin_api" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="1e02d23f-38aa-b802-de09-e5312ceeff8a">
+      <Execution id="ea018d69-38e9-491b-ae63-8f2100d374cd" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.EmbeddedFrontendTests" name="Config_points_frontend_to_same_origin_api" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.EmbeddedFrontendTests.Frontend_files_are_served_from_the_binary(path: &quot;/&quot;, contentType: &quot;text/html&quot;)" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="35c350d7-3836-a401-8dd5-45742cea5a6d">
+      <Execution id="583c3775-3c29-45d1-94a0-6d433c8d0e6d" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.EmbeddedFrontendTests" name="Frontend_files_are_served_from_the_binary" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FirstRunTests.Clean_start_has_only_superadmin_and_no_demo_hint" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="d57153d6-f18f-d3b5-a281-29478950a1d8">
+      <Execution id="4a0bdd66-7c6d-4835-9ca8-39cf84e2ffe0" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FirstRunTests" name="Clean_start_has_only_superadmin_and_no_demo_hint" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.Results_export_is_excel_friendly_csv" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="b616edd6-0b54-71e0-1ae3-beb665585fce">
+      <Execution id="901ed003-bae1-4b41-a551-9c22ab9bdaaf" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="Results_export_is_excel_friendly_csv" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Student_sees_feedback_and_correct_answers_only_after_exam_closed" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="9cd11c67-cffb-488b-9357-a944e4319dc5">
+      <Execution id="dc6e21d0-3883-4d4b-886e-b0c718106525" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Student_sees_feedback_and_correct_answers_only_after_exam_closed" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Deleting_attempt_allows_retake" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="6c325dbd-6f31-c40e-ad17-58965b1febbc">
+      <Execution id="a331f862-7eed-414e-933d-36a6923652da" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Deleting_attempt_allows_retake" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Demoted_teacher_loses_class_assignments_and_promoted_student_keeps_class" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="552c736e-4b0c-1292-37c6-943e799a3ac7">
+      <Execution id="e68c93d6-e5d4-4294-a451-4782ad005582" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Demoted_teacher_loses_class_assignments_and_promoted_student_keeps_class" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Self_registration_can_be_disabled_by_superadmin" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="42498d89-48af-b4cf-a1d9-bb14824871d0">
+      <Execution id="663637d5-fcdd-43b2-ab60-be14b331e83f" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Self_registration_can_be_disabled_by_superadmin" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.SecurityTests.Registration_validates_input_and_rejects_duplicate_email" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="e7399cf8-d9f3-3c36-f897-5c3e4e964c9e">
+      <Execution id="5f223c2c-26cf-47c8-9942-58fa1e3a02fc" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.SecurityTests" name="Registration_validates_input_and_rejects_duplicate_email" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.GradingServiceTests.Attempt_becomes_graded_when_every_answer_has_points" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="49b05c36-2333-740b-da76-d45656cb38f0">
+      <Execution id="a56a52de-37c4-4937-a110-888388a36557" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.GradingServiceTests" name="Attempt_becomes_graded_when_every_answer_has_points" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.AttemptManagementTests.Teacher_can_reset_own_students_password_only" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="9b90583b-fed2-ff25-a000-a4d192d84e2b">
+      <Execution id="18597c66-5bb8-4793-bd89-81d546d03415" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.AttemptManagementTests" name="Teacher_can_reset_own_students_password_only" />
+    </UnitTest>
+    <UnitTest name="ExamSystem.Tests.FeatureTests.Forgotten_superadmin_password_can_be_reset_offline" storage="C:/ExamSystem\examsystem.tests\bin\debug\net10.0\examsystem.tests.dll" id="06aacc9d-970f-d54e-78ea-4c70062193b5">
+      <Execution id="7a52a085-dde3-46c4-a44d-f3855d0fa3ca" />
+      <TestMethod codeBase="C:\ExamSystem\ExamSystem.Tests\bin\Debug\net10.0\ExamSystem.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ExamSystem.Tests.FeatureTests" name="Forgotten_superadmin_password_can_be_reset_offline" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="fbff6d12-39aa-767d-84b3-d0d52b071630" executionId="616b25ef-64c1-4712-9ef8-0d496a896e31" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="70d30b90-3352-4ec9-d0f1-a17fc857b883" executionId="9cc0d018-ed6b-495a-bdc9-4792004febbc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b3d357bd-d999-d01a-c15a-e14a1a3f177b" executionId="826c9a83-5b4e-4884-92b2-97ba4eb3f219" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="49df2765-99a4-b231-4231-dd16925be337" executionId="78c3fbc9-5eb8-4455-8073-892c06724c01" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aa7183f5-0d9a-0f9b-b95d-563d95d430cb" executionId="89769951-ae5e-42e4-ade0-c0db9818a374" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1898c794-24bd-a8ee-63b0-4d5c87f2e90a" executionId="4d03e621-4181-4502-942f-f9eb9fb2319d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="22788e42-d978-2318-616f-bc941982488f" executionId="1db4468e-4435-4ecb-8dc1-086fc5320a17" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0efbb761-a36d-b8ee-74b9-288ada3e8a72" executionId="ecad7b16-db18-43d9-919e-ac1f9a795c34" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="00747589-74b9-e308-8428-a013a5fc9da0" executionId="0edb7f29-218c-4d33-ba65-a8a8298e115a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b5067a1b-2c27-ca51-50f2-c92133ede9ef" executionId="8b11c60f-bf71-4a55-811b-df394700adb9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="74b61249-ce91-2112-2c59-49a4067bdc81" executionId="0ff60a53-c4c7-4b79-b273-4e0da62fd2d1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="49b05c36-2333-740b-da76-d45656cb38f0" executionId="a56a52de-37c4-4937-a110-888388a36557" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a6521f30-9812-e3fa-dabb-176e1b2118c6" executionId="7bfdd6b7-012e-4a3c-9120-c8f480a55e23" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="707d5b68-2839-9d74-7776-5c550576dd80" executionId="c0eaaea4-b662-4882-b5d9-382c46ac60a6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ef54f32b-7ace-1630-5f63-23a2cba8acd0" executionId="60917b76-549d-42bb-81ce-c5a577715839" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9d4bfdeb-f1a8-a041-3bae-17245d9256b3" executionId="801543e3-345a-44c6-98df-13184ed93576" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="96c99c5e-4fc5-589e-cce0-31cd461d5358" executionId="d6d3ee71-a918-4853-8e8f-585b7ed42d1a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fcde97c2-ed3f-7ad7-ab41-187137fb8d0c" executionId="5d3b65e6-f38b-43c9-a7bd-45cebb7420fd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e4a77bf0-dd14-f003-10a5-75fac00e7511" executionId="3ebbceca-896f-489c-9e8e-5e1fa9021133" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9c394592-ddda-3e34-ecd7-8868fa71e865" executionId="66f3f0a8-0fc9-4561-beda-20a076691c83" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2e9d18d9-9a3c-71e7-f858-d5eb95cc74ef" executionId="90eab288-4fe8-4633-ad82-aca6e768937f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d704f65e-7e64-8b1e-99d9-8c4516a297ca" executionId="57e27cb8-035e-4008-932d-359d3139b730" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2168911e-166a-de0a-5f4d-bb83e1bf0543" executionId="de94895d-7099-4d57-9261-fb3b75a4c902" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0d5b291e-ed05-ce1c-6f98-23bdf5329ea2" executionId="be5792ef-ccdc-4b5c-9517-a819561fa255" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6c325dbd-6f31-c40e-ad17-58965b1febbc" executionId="a331f862-7eed-414e-933d-36a6923652da" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4065495a-98b4-872a-a6d3-15b55d9e5f47" executionId="a7ebfd3f-0676-41ea-8082-6ca2466f2d64" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9a2231f8-0b7c-0256-fee9-c766bc9c5634" executionId="4112a1b1-880b-449b-accc-0c90be03e171" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="57e5c0c9-dad4-53a9-fdef-c41b1da91bd4" executionId="a8f91f26-c2bb-4204-a77e-10c397e33814" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="66e86a20-6228-7344-915c-54f7b82bcf65" executionId="2b13e7fd-ac40-4282-9875-cdbd63a6bc39" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="eeff8775-a27e-229d-41c5-164739cbaba3" executionId="9e636b31-4af1-49f6-82c2-ad4ff83a600d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="170951bf-4c66-979b-46e2-ba97056d972a" executionId="fef3d4d9-8041-4f13-b536-096907254777" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5ba17e79-b67f-3e2f-df91-89df10721a01" executionId="2364c4ae-9890-4921-9217-299d71432c43" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d365720c-ca4a-f025-364b-f3ed8ef2a08a" executionId="13e7cb18-4782-4d21-90f4-393a323a1abb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="da6da744-7754-a002-914c-32cd54b20a1b" executionId="3e6b73ec-892a-4f25-9bfd-b1c891049280" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8eb1bbad-6457-1cd7-6693-c05b2c9e9855" executionId="e6e61cbd-f864-4875-b395-99623ab16ee0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="42498d89-48af-b4cf-a1d9-bb14824871d0" executionId="663637d5-fcdd-43b2-ab60-be14b331e83f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5ce70ce1-1ad3-72d4-a99f-2a3f7bdf223d" executionId="8bdbc202-bbc3-42e6-8eaa-e43d8dff16c9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ad5210d0-28fe-717a-29c6-fd3cf24b0f9d" executionId="ff047f13-6a46-491f-acd7-fc448bdced04" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="796979f4-c409-b2a2-310a-3f8ea60e98cb" executionId="4a6f8558-b368-4cb5-8127-afb13eebf7c8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f7601bc4-06e5-f980-9b0e-c16afbcab32a" executionId="ac30e397-ebfb-45ab-b94a-72dada102a7c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f5d2df3c-8d05-1e16-ace6-2c204feff4b3" executionId="749293e8-7d5f-49f7-8c4f-59c02fa77e8e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="13151264-6f22-f763-729f-58ee14cc0de9" executionId="ac074258-ac4b-4ec3-b1a2-6e322468c618" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="563eef07-38cb-275a-b877-e87925b441fe" executionId="2bb2080f-8295-41bc-849d-028780d6e1fc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e13791db-8fb7-8b8c-9e67-393e80cbcab5" executionId="a2c4e94f-1eb8-4356-b120-610ddebd542b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="791d73f0-ae66-75f3-05f6-a2b9565a5b98" executionId="1a8faaef-7d46-4010-a7c8-02c691d679df" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4b293918-6800-a070-9bfd-9c71d62cc6e9" executionId="81df98cf-03db-4bf5-8a30-2898ceb5cf8f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0491931a-bb98-88e4-9d21-22f875b34a40" executionId="e4b1b250-fd3d-4bfb-8047-0251dcb1de78" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7d1d4ca8-feb0-e2e2-7d19-849a3abd7c16" executionId="fa0926a5-7c12-46b0-82e7-4295e397ab30" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bf8654f4-95f0-7c27-320c-85e12b9999c5" executionId="a38f05c9-cc1b-4c2f-86e9-e67b44892f0d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1e02d23f-38aa-b802-de09-e5312ceeff8a" executionId="ea018d69-38e9-491b-ae63-8f2100d374cd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4b1ed14b-0cba-23ef-1b4b-ea77d84cf681" executionId="2aa2120c-4d43-43a7-b17f-0ffac8f188c3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e5bc2076-4804-5f1a-c991-7fa79bc1d88d" executionId="2e20dd49-7697-41db-bd07-983958c74c8b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d57153d6-f18f-d3b5-a281-29478950a1d8" executionId="4a0bdd66-7c6d-4835-9ca8-39cf84e2ffe0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="06aacc9d-970f-d54e-78ea-4c70062193b5" executionId="7a52a085-dde3-46c4-a44d-f3855d0fa3ca" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bf4cee34-bfdc-281c-3b01-955f6511de6d" executionId="e42681bd-aec6-4a59-b334-a5d768d77bda" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="258fe91d-09ca-5292-08c9-d5eaf409df4d" executionId="bc5e628f-3c1c-4f8f-8c23-a6f42a00a20f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a6a76483-c6fe-9a71-133d-3a5b8e9da6b6" executionId="97309e93-8966-4a7b-828a-ea86ae5ffaa8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b616edd6-0b54-71e0-1ae3-beb665585fce" executionId="901ed003-bae1-4b41-a551-9c22ab9bdaaf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dfdb282d-f73a-871e-848c-61c319348c45" executionId="b6e39e5a-8673-4c1b-a184-114186e1cb3d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b8dd467f-0b01-9f89-0b14-32c44320a625" executionId="0ea4715b-4f0a-4753-80ff-b0ecfed29018" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9b90583b-fed2-ff25-a000-a4d192d84e2b" executionId="18597c66-5bb8-4793-bd89-81d546d03415" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e7399cf8-d9f3-3c36-f897-5c3e4e964c9e" executionId="5f223c2c-26cf-47c8-9942-58fa1e3a02fc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7d84c3f7-3b6f-1c9d-3d18-6d69c127ab9e" executionId="dbf20389-a277-4aee-a83b-caec56b93e76" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ded3a75e-ba5d-c4a9-3131-d551c6e7e8a7" executionId="e919f9d6-bf00-4d78-9052-d824126d7158" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c81bfcf9-25ef-fefb-b1d7-c1d4caa92914" executionId="543ffc2e-bdb4-4dd1-bfa1-0c1acaf54926" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="35844182-2b09-fa36-d824-298cf11b89bb" executionId="bce3e3cb-0aae-4b26-b42d-1fd138586755" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="552c736e-4b0c-1292-37c6-943e799a3ac7" executionId="e68c93d6-e5d4-4294-a451-4782ad005582" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8d3c615c-5c4d-9954-92d4-d045cff2737f" executionId="be148c3c-b243-4d82-b187-ccb641c63cda" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0e645bc1-e6a4-6ab6-6b8b-3af8f953d469" executionId="20ac0cb1-b059-4900-9f63-967849946a99" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2b9212de-b0df-3b63-476f-6864efb46b85" executionId="9ab33e5c-0a08-44fa-b5c6-d2c2d723db0f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dca39c92-9508-9f9d-b04c-10248efcf4b0" executionId="958af1ec-2879-4e6e-8040-62537bd3b813" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e3f60f24-7a32-89c5-9f19-9416616aa0cc" executionId="384f39f3-8d66-4a04-b1ff-bb7787a5a021" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b81d84f1-2fd0-8d07-f945-912f99bd8c40" executionId="a18f89df-fe33-47f6-92bd-56a43d9e6eac" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3895c95b-8a98-10b8-4e64-21e1111c60a2" executionId="b929aa24-34bf-4d27-93d6-0fa3e815f35e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9cd11c67-cffb-488b-9357-a944e4319dc5" executionId="dc6e21d0-3883-4d4b-886e-b0c718106525" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="35c350d7-3836-a401-8dd5-45742cea5a6d" executionId="583c3775-3c29-45d1-94a0-6d433c8d0e6d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f80c023d-a704-8b9f-1a9a-fc2c7282a40d" executionId="f7d2c1f4-8e8a-4413-a4f1-0f2f8c3aaad7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="77" executed="77" passed="77" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.9)&#xD;
+[xUnit.net 00:00:00.07]   Discovering: ExamSystem.Tests&#xD;
+[xUnit.net 00:00:00.12]   Discovered:  ExamSystem.Tests&#xD;
+[xUnit.net 00:00:00.14]   Starting:    ExamSystem.Tests&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+warn: Microsoft.EntityFrameworkCore.Query[20504]&#xD;
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+warn: Microsoft.EntityFrameworkCore.Query[20504]&#xD;
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+warn: Microsoft.EntityFrameworkCore.Query[20504]&#xD;
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+warn: Microsoft.EntityFrameworkCore.Query[20504]&#xD;
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+warn: Microsoft.EntityFrameworkCore.Query[20504]&#xD;
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+fail: Microsoft.EntityFrameworkCore.Database.Command[20102]&#xD;
+      Failed executing DbCommand (162ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?', @p2='?' (DbType = Int32), @p3='?' (DbType = Int32), @p4='?' (Size = 8), @p5='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']&#xD;
+      INSERT INTO "Answers" ("ExamAttemptId", "GraderNotes", "PointsAwarded", "QuestionId", "ResponseText", "SubmittedAt")&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5)&#xD;
+      RETURNING "Id";&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+fail: Microsoft.EntityFrameworkCore.Update[10000]&#xD;
+      An exception occurred in the database while saving changes for context type 'ExamSystem.Api.Data.AppDbContext'.&#xD;
+      Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.&#xD;
+       ---&gt; Microsoft.Data.Sqlite.SqliteException (0x80004005): SQLite Error 19: 'UNIQUE constraint failed: Answers.ExamAttemptId, Answers.QuestionId'.&#xD;
+         at Microsoft.Data.Sqlite.SqliteException.ThrowExceptionForRC(Int32 rc, sqlite3 db)&#xD;
+         at Microsoft.Data.Sqlite.SqliteDataReader.NextResult()&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader(CommandBehavior behavior)&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+      Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.&#xD;
+       ---&gt; Microsoft.Data.Sqlite.SqliteException (0x80004005): SQLite Error 19: 'UNIQUE constraint failed: Answers.ExamAttemptId, Answers.QuestionId'.&#xD;
+         at Microsoft.Data.Sqlite.SqliteException.ThrowExceptionForRC(Int32 rc, sqlite3 db)&#xD;
+         at Microsoft.Data.Sqlite.SqliteDataReader.NextResult()&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader(CommandBehavior behavior)&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+fail: Microsoft.EntityFrameworkCore.Database.Command[20102]&#xD;
+      Failed executing DbCommand (318ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?', @p2='?' (DbType = Int32), @p3='?' (DbType = Int32), @p4='?' (Size = 8), @p5='?' (DbType = DateTime)], CommandType='Text', CommandTimeout='30']&#xD;
+      INSERT INTO "Answers" ("ExamAttemptId", "GraderNotes", "PointsAwarded", "QuestionId", "ResponseText", "SubmittedAt")&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5)&#xD;
+      RETURNING "Id";&#xD;
+fail: Microsoft.EntityFrameworkCore.Update[10000]&#xD;
+      An exception occurred in the database while saving changes for context type 'ExamSystem.Api.Data.AppDbContext'.&#xD;
+      Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.&#xD;
+       ---&gt; Microsoft.Data.Sqlite.SqliteException (0x80004005): SQLite Error 19: 'UNIQUE constraint failed: Answers.ExamAttemptId, Answers.QuestionId'.&#xD;
+         at Microsoft.Data.Sqlite.SqliteException.ThrowExceptionForRC(Int32 rc, sqlite3 db)&#xD;
+         at Microsoft.Data.Sqlite.SqliteDataReader.NextResult()&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader(CommandBehavior behavior)&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+      Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.&#xD;
+       ---&gt; Microsoft.Data.Sqlite.SqliteException (0x80004005): SQLite Error 19: 'UNIQUE constraint failed: Answers.ExamAttemptId, Answers.QuestionId'.&#xD;
+         at Microsoft.Data.Sqlite.SqliteException.ThrowExceptionForRC(Int32 rc, sqlite3 db)&#xD;
+         at Microsoft.Data.Sqlite.SqliteDataReader.NextResult()&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader(CommandBehavior behavior)&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)&#xD;
+         at Microsoft.Data.Sqlite.SqliteCommand.ExecuteDbDataReaderAsync(CommandBehavior behavior, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+warn: Microsoft.EntityFrameworkCore.Query[20504]&#xD;
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+warn: Microsoft.EntityFrameworkCore.Query[20504]&#xD;
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+  ╔══════════════════════════════════════════════════════════╗&#xD;
+  ║  Superadmin jelszó visszaállítva                         ║&#xD;
+  ║  Email:  superadmin@system.local                         ║&#xD;
+  ║  Jelszó: UjJelszo2026                                    ║&#xD;
+  ║  Jegyezd fel! Belépés után a jelszót megváltoztathatod.  ║&#xD;
+  ╚══════════════════════════════════════════════════════════╝&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+warn: Microsoft.EntityFrameworkCore.Query[20504]&#xD;
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+warn: Microsoft.EntityFrameworkCore.Query[20504]&#xD;
+      Compiling a query which loads related collections for more than one collection navigation, either via 'Include' or through projection, but no 'QuerySplittingBehavior' has been configured. By default, Entity Framework will use 'QuerySplittingBehavior.SingleQuery', which can potentially result in slow query performance. See https://go.microsoft.com/fwlink/?linkid=2134277 for more information. To identify the query that's triggering this warning call 'ConfigureWarnings(w =&gt; w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))'.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://localhost:5293&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Testing&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\ExamSystem\ExamSystem.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:17.20]   Finished:    ExamSystem.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

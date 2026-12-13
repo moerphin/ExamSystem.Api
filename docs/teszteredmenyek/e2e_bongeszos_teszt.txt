@@ -1,0 +1,83 @@
+﻿
+=== Üres indítás ===
+
+===== EREDMÉNY =====
+OK    Első indítás: csak a valódi superadmin-útmutató látszik, demo adat nem
+OK    Superadmin: vezérlőpult gyorsgombjai és menüpontjai
+OK    Admin: menüpontok (Felhasználók, Osztályok, Tantárgyak, Beállítások)
+OK    Osztályok és tantárgyak létrehozása, duplikáció, inaktiválás
+OK    Tanár, diák, admin létrehozása; osztály és tantárgy hozzárendelése
+OK    Felhasználó szerkesztése
+OK    Admin: osztály és tantárgy visszavonása a tanártól
+OK    Superadmin jelszócsere és kijelentkezés
+OK    Tanár: vizsga létrehozása a felületen
+OK    Tanár: kérdések hozzáadása, szerkesztése, törlése, validáció
+OK    Diák önregisztráció
+OK    Tanár: regisztrált diák besorolása, tantárgy visszavonása/újra, aktiválás, névjavítás, jelszó-visszaállítás
+OK    Diák: időkorlát, kitöltés, beadás, kérdésenkénti eredmény
+OK    Tanár: javítás megjegyzéssel, export, hiányzók, pótlás, inaktiválás, szerkesztés
+OK    Diák: javítás megtekintése (pont, megjegyzés, helyes válasz rejtve); tanár által beállított jelszó működik
+OK    Tanár: beadott kitöltés újranyitása, pótidő
+OK    Diák: újranyitott kitöltés folytatása a megmaradt válaszokkal, újra beadás
+OK    Superadmin: megnevezés-váltás, a menük és gyorsgombok vállalati módban is működnek; önregisztráció kikapcsolása
+OK    Felhasználó törlése és védelem
+
+El nem kapott JS-hibák: 0
+Konzol hibaüzenetek (szándékos negatív próbák is): 8
+   http://localhost:5480/admin.html#organizations: Failed to load resource: the server responded with a status of 409 (Conflict)
+   http://localhost:5480/admin.html#organizations: Error: Már létezik ilyen nevű osztály.
+    at apiCall (http://localhost:5480/js/api.js:71:23)
+    at async HTMLFormElement.<anonymous> (http://localhost:5480/admin.html:708:17)
+   http://localhost:5480/teacher/questions.html?exam=1: Failed to load resource: the server responded with a status of 400 (Bad Request)
+   http://localhost:5480/teacher/questions.html?exam=1: Error: A helyes válasznak a lehetőségek egyikének kell lennie.
+    at apiCall (http://localhost:5480/js/api.js:71:23)
+    at async HTMLFormElement.<anonymous> (http://localhost:5480/teacher/questions.html?exam=1:237:21)
+   http://localhost:5480/admin.html#organizations: Failed to load resource: the server responded with a status of 409 (Conflict)
+   http://localhost:5480/admin.html#organizations: Error: Már létezik ilyen nevű részleg.
+    at apiCall (http://localhost:5480/js/api.js:71:23)
+    at async HTMLFormElement.<anonymous> (http://localhost:5480/admin.html:708:17)
+   http://localhost:5480/admin.html#users: Failed to load resource: the server responded with a status of 409 (Conflict)
+   http://localhost:5480/admin.html#users: Error: A felhasználónak vannak vizsgaeredményei, ezért nem törölhető (az eredmények elvesznének). Tiltsd le helyette.
+    at apiCall (http://localhost:5480/js/api.js:71:23)
+    at async HTMLDivElement.<anonymous> (http://localhost:5480/admin.html:471:21)
+
+=== Demo adatokkal ===
+
+===== EREDMÉNY =====
+OK    Diák regisztráció
+OK    Inaktív fiók nem léphet be (érthető üzenettel)
+OK    Rossz jelszó üzenet
+OK    Tanár vezérlőpult
+OK    Tanár: diák besorolása, tantárgy, aktiválás, névjavítás
+OK    Tanár: diákkeresés
+OK    Tanár: kérdés hozzáadása
+OK    Tanár: vizsga szerkesztő ablak
+OK    Diák: vizsga kitöltése, automatikus mentés, beadás
+OK    Diák: beadott vizsga nem kezdhető újra
+OK    Jelszócsere
+OK      letöltött fájl: Matematika 1. dolgozat_eredmenyek.csv
+OK    Tanár: javítás és CSV export
+OK    Admin: lista, keresés, szűrés
+OK    Admin: létrehozás, szerkesztés, törlés (és védelem)
+OK    Superadmin: vállalati megnevezésekre váltás
+OK    Superadmin: egyedi megnevezés
+OK    Vállalati megnevezések a tanári és belépő felületen
+OK    Elkezdett vizsga: egység és tantárgy zárolva
+OK    Diák látja az eredményét (új jelszóval)
+
+Böngésző-konzol hibák: 6
+   [console] http://localhost:5481/index.html: Failed to load resource: the server responded with a status of 403 (Forbidden)
+   [console] http://localhost:5481/index.html: Error: A fiók még nincs aktiválva.
+    at apiCall (http://localhost:5481/js/api.js:71:23)
+    at async login (http://localhost:5481/js/auth.js:35:22)
+    at async HTMLFormElement.<anonymous> (http://localhost:5481/index.html:137:17)
+   [console] http://localhost:5481/index.html: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+   [console] http://localhost:5481/index.html: Error: Hibás email vagy jelszó.
+    at apiCall (http://localhost:5481/js/api.js:71:23)
+    at async login (http://localhost:5481/js/auth.js:35:22)
+    at async HTMLFormElement.<anonymous> (http://localhost:5481/index.html:137:17)
+   [console] http://localhost:5481/admin.html#users: Failed to load resource: the server responded with a status of 409 (Conflict)
+   [console] http://localhost:5481/admin.html#users: Error: A felhasználó vizsgákat hozott létre, ezért nem törölhető. Tiltsd le helyette.
+    at apiCall (http://localhost:5481/js/api.js:71:23)
+    at async HTMLDivElement.<anonymous> (http://localhost:5481/admin.html:471:21)
+
